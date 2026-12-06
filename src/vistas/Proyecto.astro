@@ -1,0 +1,438 @@
+---
+// Caso práctico, igual en los dos idiomas. Se lee como un informe: ficha, problema, papel,
+// cómo funciona, decisiones, cifras con fecha y límites.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Cifras from '../components/Cifras.astro';
+import DiagramaOrquestadores from '../components/DiagramaOrquestadores.astro';
+import Flecha from '../components/Flecha.astro';
+import Flujo from '../components/Flujo.astro';
+import VideoAutopilot from '../components/VideoAutopilot.astro';
+import { localeActual } from '../i18n/locale';
+import { alternativasProyecto, rutaInicio, rutaProyecto } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+import { dosCifras, proyectosDe } from '../proyectos';
+
+interface Props {
+  clave: string;
+}
+
+const { clave } = Astro.props;
+const locale = localeActual(Astro.currentLocale);
+const t = textos(locale).caso;
+
+const proyectos = await proyectosDe(locale);
+const indice = proyectos.findIndex((proyecto) => proyecto.clave === clave);
+const actual = proyectos[indice];
+if (!actual) throw new Error(`No existe el proyecto «${clave}» en ${locale}.`);
+const siguiente = proyectos[(indice + 1) % proyectos.length]!;
+
+const d = actual.entrada.data;
+const hayFigura = Boolean(d.flujo || d.figura);
+
+// Los apartados se numeran según los que tenga cada caso.
+let n = 0;
+const num = () => dosCifras(++n);
+---
+
+<BaseLayout
+  titulo={d.titulo}
+  descripcion={d.resumen}
+  imagenOg={`/og/${locale}/${clave}.png`}
+  tipoOg="article"
+  alternativas={alternativasProyecto(clave)}
+>
+  <article class="contenedor">
+    <header class="cabecera-caso">
+      <p class="migas rotulo">
+        <a class="enlace-flecha" href={`${rutaInicio(locale)}#proyectos`}>
+          <Flecha dir="izquierda" tam={13} />
+          {t.volver}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span>{t.caso} {dosCifras(indice + 1)} {t.de} {dosCifras(proyectos.length)}</span>
+      </p>
+      <h1>{d.titulo}</h1>
+      <p class="subtitulo">{d.subtitulo}</p>
+      <p class="entrada">{d.resumen}</p>
+
+      <dl class="ficha">
+        <div>
+          <dt class="rotulo">{t.estado}</dt>
+          <dd>{d.estado}</dd>
+        </div>
+        <div>
+          <dt class="rotulo">{t.stack}</dt>
+          <dd>
+            <ul class="ficha-lista" role="list">
+              {d.stack.map((pieza) => <li>{pieza}</li>)}
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt class="rotulo">{t.enlaces}</dt>
+          <dd>
+            {
+              d.enlaces.length > 0 ? (
+                <ul class="ficha-lista" role="list">
+                  {d.enlaces.map(({ etiqueta, url }) => (
+                    <li>
+                      <a class="enlace-flecha" href={url} rel="noopener">
+                        {etiqueta}
+                        <Flecha dir="fuera" tam={13} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span class="suave">{t.sinEnlaces}</span>
+              )
+            }
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <section class="bloque" aria-labelledby="s-problema">
+      <h2 class="rotulo" id="s-problema"><span class="rotulo-num">{num()}</span>{' '}{t.problema}</h2>
+      <div class="bloque-cuerpo prosa">
+        {d.problema.map((parrafo, i) => <p class:list={{ entrada: i === 0 }}>{parrafo}</p>)}
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="s-papel">
+      <h2 class="rotulo" id="s-papel"><span class="rotulo-num">{num()}</span>{' '}{t.papel}</h2>
+      <div class="bloque-cuerpo">
+        <ul class="papel" role="list">
+          {d.papel.map((accion) => <li>{accion}</li>)}
+        </ul>
+        <p class="autoria">{d.autoria}</p>
+      </div>
+    </section>
+
+    {
+      hayFigura && (
+        <section class="bloque" aria-labelledby="s-funciona">
+          <h2 class="rotulo" id="s-funciona">
+            <span class="rotulo-num">{num()}</span> {t.comoFunciona}
+          </h2>
+          <div class="bloque-cuerpo">
+            {d.flujo && <Flujo pasos={d.flujo.pasos} pie={d.flujo.pie} />}
+            {d.figura === 'orquestadores' && <DiagramaOrquestadores locale={locale} />}
+            {d.figura === 'autopilot' && <VideoAutopilot locale={locale} />}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="bloque" aria-labelledby="s-decisiones">
+      <h2 class="rotulo" id="s-decisiones"><span class="rotulo-num">{num()}</span>{' '}{t.decisiones}</h2>
+      <div class="bloque-cuerpo">
+        <ol class:list={['decisiones', { 'decisiones-muchas': d.decisiones.length > 4 }]} role="list">
+          {
+            d.decisiones.map(({ titulo, texto }, i) => (
+              <li>
+                <span class="mono decision-num" aria-hidden="true">
+                  {dosCifras(i + 1)}
+                </span>
+                <div>
+                  <h3>{titulo}</h3>
+                  <p>{texto}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="s-cifras">
+      <h2 class="rotulo" id="s-cifras"><span class="rotulo-num">{num()}</span>{' '}{t.cifras}</h2>
+      <div class="bloque-cuerpo">
+        {
+          d.cifras.fecha && (
+            <p class="rotulo">
+              {t.medidoEl} <time datetime={d.cifras.fecha}>{d.cifras.fecha}</time>
+            </p>
+          )
+        }
+        {d.cifras.intro && <p class="prosa suave">{d.cifras.intro}</p>}
+        <Cifras locale={locale} lista={d.cifras.lista} />
+      </div>
+    </section>
+
+    {
+      d.ejemplos && (
+        <section class="bloque" aria-labelledby="s-ejemplos">
+          <h2 class="rotulo" id="s-ejemplos">
+            <span class="rotulo-num">{num()}</span> {d.ejemplos.titulo}
+          </h2>
+          <div class="bloque-cuerpo">
+            {d.ejemplos.intro && <p class="entrada">{d.ejemplos.intro}</p>}
+            <ol class="decisiones" role="list">
+              {d.ejemplos.lista.map(({ titulo, texto }, i) => (
+                <li>
+                  <span class="mono decision-num" aria-hidden="true">
+                    {dosCifras(i + 1)}
+                  </span>
+                  <div>
+                    <h3>{titulo}</h3>
+                    <p>{texto}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="bloque" aria-labelledby="s-limites">
+      <h2 class="rotulo" id="s-limites"><span class="rotulo-num">{num()}</span>{' '}{t.limites}</h2>
+      <div class="bloque-cuerpo">
+        <p class="suave">{t.limitesIntro}</p>
+        <ul class="limites" role="list">
+          {d.limites.map((limite) => <li>{limite}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <nav class="siguiente" aria-label={t.otrosCasos}>
+      <p class="rotulo">{t.siguiente}</p>
+      <a href={rutaProyecto(siguiente.clave, locale)}>
+        <span>{siguiente.entrada.data.titulo}</span>
+        <Flecha tam={24} />
+      </a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .cabecera-caso {
+    padding-block: clamp(2rem, 6vw, 4.5rem) var(--esp-6);
+  }
+
+  .migas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75em;
+  }
+
+  .migas a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .migas a:hover {
+    color: var(--c-acento);
+  }
+
+  h1 {
+    margin-top: var(--esp-4);
+    max-width: 20ch;
+    font-size: var(--t-xxl);
+    font-weight: 640;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .subtitulo {
+    margin-top: var(--esp-3);
+    font-size: var(--t-xl);
+    font-weight: 520;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--c-acento);
+    max-width: 28ch;
+    text-wrap: balance;
+  }
+
+  .cabecera-caso .entrada {
+    margin-top: var(--esp-5);
+  }
+
+  /* Ficha: los datos fijos del caso */
+  .ficha {
+    display: grid;
+    margin-top: var(--esp-5);
+    border-top: 1px solid var(--c-linea);
+    font-size: var(--t-s);
+    line-height: 1.5;
+  }
+
+  .ficha > div {
+    display: grid;
+    gap: var(--esp-2);
+    align-content: start;
+    padding-block: var(--esp-3);
+    border-bottom: 1px solid var(--c-linea);
+  }
+
+  .ficha-lista {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Mi papel */
+  .papel {
+    display: grid;
+    padding: 0;
+    list-style: none;
+    max-width: var(--ancho-prosa);
+  }
+
+  .papel li {
+    position: relative;
+    padding: var(--esp-2) 0 var(--esp-2) var(--esp-4);
+  }
+
+  /* Marca de «hecho por mí»: la misma verificación que el signo de la cabecera */
+  .papel li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.95rem;
+    width: 0.3rem;
+    height: 0.6rem;
+    border: solid var(--c-acento);
+    border-width: 0 2px 2px 0;
+    transform: rotate(40deg);
+  }
+
+  .autoria {
+    max-width: var(--ancho-prosa);
+    padding: var(--esp-3) var(--esp-3) var(--esp-3) var(--esp-4);
+    border-left: 2px solid var(--c-acento);
+    background: var(--c-acento-fondo);
+    border-radius: 0 var(--radio) var(--radio) 0;
+  }
+
+  /* Decisiones y ejemplos */
+  .decisiones {
+    display: grid;
+    padding: 0;
+    list-style: none;
+    max-width: var(--ancho-prosa);
+  }
+
+  .decisiones li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    padding-block: var(--esp-4);
+    border-top: 1px solid var(--c-linea);
+  }
+
+  .decisiones li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .decision-num {
+    padding-top: 0.2rem;
+    font-size: var(--t-s);
+    font-weight: 500;
+    color: var(--c-acento);
+  }
+
+  .decisiones h3 {
+    font-size: var(--t-l);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .decisiones p {
+    margin-top: var(--esp-2);
+    color: var(--c-suave);
+  }
+
+  /* Límites */
+  .limites {
+    display: grid;
+    padding: 0;
+    list-style: none;
+    max-width: var(--ancho-prosa);
+    border-top: 1px dashed var(--c-aviso);
+  }
+
+  .limites li {
+    position: relative;
+    padding: var(--esp-3) 0 var(--esp-3) var(--esp-4);
+    border-bottom: 1px dashed var(--c-linea);
+  }
+
+  .limites li::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: 1.75rem;
+    width: 0.6rem;
+    height: 2px;
+    background: var(--c-aviso);
+  }
+
+  /* Siguiente caso */
+  .siguiente {
+    display: grid;
+    gap: var(--esp-2);
+    padding-top: var(--esp-4);
+    border-top: 1px solid var(--c-linea-fuerte);
+  }
+
+  .siguiente a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    justify-self: start;
+    font-size: var(--t-xl);
+    font-weight: 620;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--c-texto);
+    text-decoration: none;
+  }
+
+  .siguiente a:hover {
+    color: var(--c-acento);
+  }
+
+  .siguiente a :global(svg) {
+    flex: none;
+    color: var(--c-acento);
+  }
+
+  @media (min-width: 44rem) {
+    .ficha {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--esp-5);
+      border-bottom: 1px solid var(--c-linea);
+    }
+
+    .ficha > div {
+      border-bottom: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .decisiones-muchas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--esp-5);
+      max-width: none;
+    }
+
+    .decisiones-muchas li:nth-child(2) {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .cabecera-caso .entrada,
+    .ficha,
+    .siguiente {
+      margin-left: calc(var(--col-rotulo) + var(--col-hueco));
+    }
+  }
+</style>

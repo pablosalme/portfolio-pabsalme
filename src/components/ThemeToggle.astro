@@ -1,39 +1,64 @@
 ---
 // Conmutador claro/oscuro. El tema inicial lo fija el script inline de BaseLayout para evitar parpadeo.
+// Sin JavaScript no se muestra: el sitio sigue el tema del sistema.
+interface Props {
+  aOscuro: string;
+  aClaro: string;
+}
+
+const { aOscuro, aClaro } = Astro.props;
 ---
 
-<button type="button" class="tema-boton" data-tema-boton aria-label="Cambiar a modo oscuro">
-  <span class="tema-icono" aria-hidden="true"></span>
+<button
+  type="button"
+  class="tema-boton"
+  data-tema-boton
+  data-a-oscuro={aOscuro}
+  data-a-claro={aClaro}
+  aria-label={aOscuro}
+>
+  <!-- Luna: se ve en claro -->
+  <svg class="solo-claro" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path
+      d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linejoin="round"></path>
+  </svg>
+  <!-- Sol: se ve en oscuro -->
+  <svg class="solo-oscuro" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+    <path
+      d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"></path>
+  </svg>
 </button>
 
 <style>
   .tema-boton {
-    display: inline-grid;
+    display: none;
     place-items: center;
     width: 2.25rem;
     height: 2.25rem;
     padding: 0;
-    border: 1px solid var(--color-borde);
+    border: 1px solid var(--c-linea);
     border-radius: var(--radio);
-    background: var(--color-superficie);
-    color: var(--color-texto);
+    background: transparent;
+    color: var(--c-suave);
     cursor: pointer;
   }
 
-  /* Icono hecho con CSS: luna en claro, sol en oscuro. Fácil de sustituir por un SVG. */
-  .tema-icono {
-    width: 1rem;
-    height: 1rem;
-    border-radius: 50%;
-    box-shadow: inset -0.3rem -0.15rem 0 0 currentColor;
+  :global(.js) .tema-boton {
+    display: inline-grid;
   }
 
-  :global([data-tema-efectivo='dark']) .tema-icono {
-    box-shadow: none;
-    background: currentColor;
-    outline: 2px dotted currentColor;
-    outline-offset: 2px;
-    transform: scale(0.7);
+  .tema-boton:hover {
+    color: var(--c-texto);
+    background: var(--c-superficie);
   }
 </style>
 
@@ -41,6 +66,7 @@
   const CLAVE = 'tema';
   const raiz = document.documentElement;
   const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)');
+  const botones = document.querySelectorAll<HTMLButtonElement>('[data-tema-boton]');
 
   const temaEfectivo = (): 'light' | 'dark' => {
     const elegido = raiz.dataset.theme;
@@ -50,13 +76,13 @@
 
   const pintar = () => {
     const actual = temaEfectivo();
-    raiz.dataset.temaEfectivo = actual;
-    document.querySelectorAll<HTMLButtonElement>('[data-tema-boton]').forEach((boton) => {
-      boton.setAttribute('aria-label', actual === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    botones.forEach((boton) => {
+      const etiqueta = actual === 'dark' ? boton.dataset.aClaro : boton.dataset.aOscuro;
+      if (etiqueta) boton.setAttribute('aria-label', etiqueta);
     });
   };
 
-  document.querySelectorAll<HTMLButtonElement>('[data-tema-boton]').forEach((boton) => {
+  botones.forEach((boton) => {
     boton.addEventListener('click', () => {
       const nuevo = temaEfectivo() === 'dark' ? 'light' : 'dark';
       raiz.dataset.theme = nuevo;
