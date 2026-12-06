@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Proyecto from '../../../vistas/Proyecto.astro';
+import { slugDe } from '../../../i18n/rutas';
+import { proyectosDe } from '../../../proyectos';
+
+export const getStaticPaths = (async () =>
+  (await proyectosDe('en')).map(({ clave }) => ({
+    params: { slug: slugDe(clave, 'en') },
+    props: { clave },
+  }))) satisfies GetStaticPaths;
+
+const { clave } = Astro.props;
+---
+
+<Proyecto clave={clave} />

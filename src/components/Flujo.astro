@@ -1,0 +1,130 @@
+---
+// Diagrama de flujo: pasos en orden sobre un raíl. Vertical en móvil, horizontal en pantallas anchas.
+// Es HTML con texto real (una lista ordenada), no una imagen: se lee, se traduce y cambia con el tema.
+interface Props {
+  pasos: { titulo: string; detalle: string }[];
+  pie: string;
+}
+
+const { pasos, pie } = Astro.props;
+---
+
+<figure class="figura">
+  <ol class="flujo" style={`--pasos: ${pasos.length}`}>
+    {
+      pasos.map(({ titulo, detalle }, i) => (
+        <li class="paso">
+          <span class="paso-num mono" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <strong class="paso-titulo">{titulo}</strong>
+          <span class="paso-detalle">{detalle}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>{pie}</figcaption>
+</figure>
+
+<style>
+  .flujo {
+    --nodo: 0.6875rem;
+    display: grid;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .paso {
+    position: relative;
+    display: grid;
+    gap: 0.125rem;
+    padding: 0 0 var(--esp-4) var(--esp-5);
+    font-size: var(--t-s);
+    line-height: 1.45;
+  }
+
+  .paso:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Raíl */
+  .paso::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--nodo) / 2 - 0.5px);
+    top: 0.4rem;
+    bottom: -0.4rem;
+    width: 1px;
+    background: var(--c-linea-fuerte);
+  }
+
+  .paso:last-child::before {
+    display: none;
+  }
+
+  /* Nodo */
+  .paso::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.4rem;
+    width: var(--nodo);
+    height: var(--nodo);
+    border: 1px solid var(--c-linea-fuerte);
+    border-radius: 50%;
+    background: var(--c-fondo);
+  }
+
+  .paso:first-child::after,
+  .paso:last-child::after {
+    background: var(--c-linea-fuerte);
+  }
+
+  .paso-num {
+    font-size: var(--t-xs);
+    color: var(--c-acento);
+    letter-spacing: 0.06em;
+  }
+
+  .paso-titulo {
+    font-size: var(--t-m);
+    line-height: 1.3;
+  }
+
+  .paso-detalle {
+    color: var(--c-suave);
+  }
+
+  @media (min-width: 48rem) {
+    .flujo {
+      grid-template-columns: repeat(var(--pasos), minmax(0, 1fr));
+    }
+
+    .paso {
+      align-content: start;
+      padding: var(--esp-5) var(--esp-3) 0 0;
+    }
+
+    .paso:last-child {
+      padding-right: 0;
+    }
+
+    .paso::before {
+      left: 0;
+      right: 0;
+      top: calc(var(--nodo) / 2 - 0.5px);
+      bottom: auto;
+      width: auto;
+      height: 1px;
+    }
+
+    .paso::after {
+      top: 0;
+    }
+
+    .paso-titulo {
+      font-size: 1rem;
+    }
+  }
+</style>

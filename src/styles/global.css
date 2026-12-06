@@ -1,30 +1,36 @@
 /*
- * Base sobria y fácil de rediseñar.
- * Todo el aspecto sale de las variables de :root; el tema oscuro solo cambia variables.
+ * Base del sitio. Todo el aspecto sale de las variables de :root; el tema oscuro solo cambia variables.
  * Tema: sigue al sistema (prefers-color-scheme) salvo que el conmutador fije data-theme en <html>.
+ * Idea visual: informe técnico. Papel cálido, tinta, un solo acento, rótulos en monoespaciada y filetes.
  */
 
 :root {
   color-scheme: light;
 
-  /* Color */
-  --color-fondo: #ffffff;
-  --color-superficie: #f5f5f4;
-  --color-texto: #1c1917;
-  --color-texto-suave: #57534e;
-  --color-borde: #e7e5e4;
-  --color-acento: #1d4ed8;
-  --color-acento-texto: #ffffff;
-  --color-todo: #b45309;
+  /* Color (contraste AA comprobado sobre fondo y superficie) */
+  --c-fondo: #faf9f6;
+  --c-superficie: #f1efe9;
+  --c-texto: #1b1a18;
+  --c-suave: #57534c;
+  --c-linea: #dbd7ce;
+  --c-linea-fuerte: #1b1a18;
+  --c-acento: #1a5276;
+  --c-acento-fondo: #e3ecf2;
+  --c-aviso: #8a4a0b;
 
-  /* Tipografía */
-  --fuente-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --fuente-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --texto-xs: 0.8125rem;
-  --texto-s: 0.9375rem;
-  --texto-m: 1.0625rem;
-  --texto-l: 1.375rem;
-  --texto-xl: clamp(1.75rem, 4vw, 2.5rem);
+  /* Lo que solo se ve en un tema (iconos, vídeos con versión clara y oscura) */
+  --solo-claro: block;
+  --solo-oscuro: none;
+
+  /* Tipografía. Las familias las define Astro (astro.config.mjs → fonts). */
+  --fuente-base: var(--fuente-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-mono: var(--fuente-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --t-xs: 0.75rem;
+  --t-s: 0.875rem;
+  --t-m: 1.0625rem;
+  --t-l: clamp(1.1875rem, 0.95rem + 1vw, 1.375rem);
+  --t-xl: clamp(1.5rem, 1.1rem + 1.8vw, 2.125rem);
+  --t-xxl: clamp(2.125rem, 1.1rem + 4.6vw, 4rem);
   --interlineado: 1.6;
 
   /* Espaciado y forma */
@@ -34,36 +40,49 @@
   --esp-4: 1.5rem;
   --esp-5: 2.5rem;
   --esp-6: 4rem;
-  --radio: 8px;
-  --ancho-max: 46rem;
+  --esp-7: 6rem;
+  --radio: 3px;
+
+  /* Retícula: columna de rótulos a la izquierda y columna de contenido */
+  --ancho-max: 70rem;
+  --margen: clamp(1rem, 4vw, 2.5rem);
+  --col-rotulo: 11rem;
+  --col-hueco: 2.5rem;
+  --ancho-prosa: 41rem;
 }
 
 /* Oscuro por sistema, si el usuario no ha elegido claro */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --color-fondo: #111110;
-    --color-superficie: #1c1b1a;
-    --color-texto: #f5f5f4;
-    --color-texto-suave: #a8a29e;
-    --color-borde: #2e2c2a;
-    --color-acento: #93b4ff;
-    --color-acento-texto: #111110;
-    --color-todo: #fbbf24;
+    --c-fondo: #131412;
+    --c-superficie: #1d1e1b;
+    --c-texto: #ecebe6;
+    --c-suave: #a8a59c;
+    --c-linea: #30312d;
+    --c-linea-fuerte: #ecebe6;
+    --c-acento: #8cc0e0;
+    --c-acento-fondo: #17262f;
+    --c-aviso: #e0a458;
+    --solo-claro: none;
+    --solo-oscuro: block;
   }
 }
 
 /* Oscuro elegido con el conmutador */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-fondo: #111110;
-  --color-superficie: #1c1b1a;
-  --color-texto: #f5f5f4;
-  --color-texto-suave: #a8a29e;
-  --color-borde: #2e2c2a;
-  --color-acento: #93b4ff;
-  --color-acento-texto: #111110;
-  --color-todo: #fbbf24;
+  --c-fondo: #131412;
+  --c-superficie: #1d1e1b;
+  --c-texto: #ecebe6;
+  --c-suave: #a8a59c;
+  --c-linea: #30312d;
+  --c-linea-fuerte: #ecebe6;
+  --c-acento: #8cc0e0;
+  --c-acento-fondo: #17262f;
+  --c-aviso: #e0a458;
+  --solo-claro: none;
+  --solo-oscuro: block;
 }
 
 /* Reset mínimo */
@@ -80,29 +99,32 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: var(--esp-4);
 }
 
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-fondo);
-  color: var(--color-texto);
+  background: var(--c-fondo);
+  color: var(--c-texto);
   font-family: var(--fuente-base);
-  font-size: var(--texto-m);
+  font-size: var(--t-m);
   line-height: var(--interlineado);
   -webkit-font-smoothing: antialiased;
 }
 
 img,
-svg {
+svg,
+video {
   display: block;
   max-width: 100%;
 }
 
 a {
-  color: var(--color-acento);
-  text-underline-offset: 0.2em;
+  color: var(--c-acento);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
 
 a:hover {
@@ -110,89 +132,153 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-acento);
-  outline-offset: 2px;
+  outline: 2px solid var(--c-acento);
+  outline-offset: 3px;
+  border-radius: 1px;
 }
 
 h1,
 h2,
 h3 {
-  line-height: 1.2;
+  line-height: 1.15;
+  font-weight: 620;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-h1 {
-  font-size: var(--texto-xl);
-}
-
-h2 {
-  font-size: var(--texto-l);
-}
-
-h3 {
-  font-size: var(--texto-m);
-}
-
 p,
-li {
+li,
+dd {
   text-wrap: pretty;
 }
 
-code {
+strong {
+  font-weight: 620;
+}
+
+code,
+.mono {
   font-family: var(--fuente-mono);
-  font-size: 0.9em;
+  font-size: 0.92em;
+}
+
+::selection {
+  background: var(--c-acento);
+  color: var(--c-fondo);
 }
 
 /* Layout */
-.contenedor {
-  width: 100%;
-  max-width: var(--ancho-max);
-  margin-inline: auto;
-  padding-inline: var(--esp-3);
-}
-
 main {
   flex: 1;
-  padding-block: var(--esp-5) var(--esp-6);
 }
 
-.pila > * + * {
+.contenedor {
+  width: 100%;
+  max-width: calc(var(--ancho-max) + 2 * var(--margen));
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+/* Rótulo: etiqueta pequeña en monoespaciada. Es la voz «de ficha» del sitio. */
+.rotulo {
+  font-family: var(--fuente-mono);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-suave);
+}
+
+.rotulo-num {
+  color: var(--c-acento);
+  margin-right: 0.35em;
+}
+
+/*
+ * Bloque: unidad de sección. Un filete fuerte arriba, el rótulo a la izquierda y el contenido a la derecha.
+ * En móvil el rótulo va encima.
+ */
+.bloque {
+  display: grid;
+  gap: var(--esp-3);
+  padding-block: var(--esp-4) var(--esp-6);
+  border-top: 1px solid var(--c-linea-fuerte);
+}
+
+.bloque > .rotulo {
+  align-self: start;
+}
+
+.bloque-cuerpo {
+  min-width: 0;
+}
+
+.bloque-cuerpo > * + * {
+  margin-top: var(--esp-4);
+}
+
+@media (min-width: 56rem) {
+  .bloque {
+    grid-template-columns: var(--col-rotulo) minmax(0, 1fr);
+    column-gap: var(--col-hueco);
+  }
+
+  .bloque > .rotulo {
+    position: sticky;
+    top: var(--esp-4);
+  }
+}
+
+/* Prosa: ancho de lectura */
+.prosa {
+  max-width: var(--ancho-prosa);
+}
+
+.prosa > * + * {
   margin-top: var(--esp-3);
 }
 
-.seccion + .seccion {
-  margin-top: var(--esp-5);
+.entrada {
+  font-size: var(--t-l);
+  line-height: 1.45;
+  max-width: var(--ancho-prosa);
 }
 
-.texto-suave {
-  color: var(--color-texto-suave);
+.suave {
+  color: var(--c-suave);
 }
 
-/* Marcador de contenido pendiente: visible a propósito */
-.todo {
-  color: var(--color-todo);
-  font-style: italic;
+/* Figura con pie */
+.figura {
+  margin: 0;
 }
 
-.lista-sin-estilo {
-  list-style: none;
-  padding: 0;
+.figura figcaption {
+  margin-top: var(--esp-3);
+  max-width: var(--ancho-prosa);
+  font-size: var(--t-s);
+  color: var(--c-suave);
 }
 
-.etiquetas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2);
-  list-style: none;
-  padding: 0;
+/* Enlace con flecha */
+.enlace-flecha {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
 }
 
-.etiquetas li {
-  font-size: var(--texto-xs);
-  padding: var(--esp-1) var(--esp-2);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio);
-  background: var(--color-superficie);
+.enlace-flecha svg {
+  flex: none;
+  align-self: center;
+}
+
+.solo-claro {
+  display: var(--solo-claro);
+}
+
+.solo-oscuro {
+  display: var(--solo-oscuro);
 }
 
 .visualmente-oculto {
@@ -202,9 +288,18 @@ main {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button {
+    transition:
+      color 120ms ease,
+      background-color 120ms ease;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -213,5 +308,13 @@ main {
   *::after {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .cabecera-acciones,
+  .saltar {
+    display: none;
   }
 }

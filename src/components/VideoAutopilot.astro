@@ -1,0 +1,58 @@
+---
+// Animación «cómo funciona» de t3-autopilot. Sale de los GIF públicos de su repositorio, pasados a MP4.
+// No se reproduce sola: el vídeo lleva controles y solo se descarga al darle a reproducir (preload="none").
+// Hay una versión por idioma y por tema; la del tema que no toca queda oculta por CSS.
+import type { Locale } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = textos(locale).autopilot;
+const base = `/media/t3-autopilot/como-funciona-${locale}`;
+const versiones = [
+  { tema: 'light', clase: 'solo-claro' },
+  { tema: 'dark', clase: 'solo-oscuro' },
+];
+---
+
+<figure class="figura">
+  <div class="marco">
+    {
+      versiones.map(({ tema, clase }) => (
+        <video
+          class={clase}
+          controls
+          muted
+          playsinline
+          preload="none"
+          width="880"
+          height="500"
+          poster={`${base}-${tema}.png`}
+          aria-label={t.etiqueta}
+        >
+          <source src={`${base}-${tema}.mp4`} type="video/mp4" />
+        </video>
+      ))
+    }
+  </div>
+  <figcaption>{t.pie}</figcaption>
+</figure>
+
+<style>
+  .marco {
+    max-width: 55rem;
+    border: 1px solid var(--c-linea);
+    border-radius: var(--radio);
+    overflow: hidden;
+    background: var(--c-superficie);
+  }
+
+  video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 880 / 500;
+  }
+</style>

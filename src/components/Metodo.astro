@@ -1,0 +1,207 @@
+---
+// Reparto del trabajo en una entrega: qué hago yo y qué hacen los agentes.
+// Móvil: lista vertical con el actor en cada paso. Pantalla ancha: dos carriles a los lados de un raíl
+// (arriba yo, abajo los agentes). Es una lista ordenada con texto real.
+import type { Locale } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { pasos, actores, metodoPie } = textos(locale).portada;
+---
+
+<figure class="figura">
+  <ol class="metodo" data-yo={actores.yo} data-agentes={actores.agentes} style={`--pasos: ${pasos.length}`}>
+    {
+      pasos.map(({ actor, titulo, texto }, i) => (
+        <li class:list={['paso', `paso-${actor}`]} style={`--col: ${i + 2}`}>
+          <span class="paso-actor rotulo">{actor === 'yo' ? actores.yo : actores.agentes}</span>
+          <strong class="paso-titulo">
+            <span class="paso-num mono" aria-hidden="true">
+              {i + 1}
+            </span>
+            {titulo}
+          </strong>
+          <span class="paso-texto">{texto}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>{metodoPie}</figcaption>
+</figure>
+
+<style>
+  .metodo {
+    --nodo: 0.6875rem;
+    display: grid;
+    margin-top: var(--esp-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .paso {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0 0 var(--esp-4) var(--esp-5);
+  }
+
+  .paso:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Raíl */
+  .paso::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--nodo) / 2 - 0.5px);
+    top: 0.4rem;
+    bottom: -0.4rem;
+    width: 1px;
+    background: var(--c-linea-fuerte);
+  }
+
+  .paso:last-child::before {
+    display: none;
+  }
+
+  /* Nodo: relleno si el paso es mío, hueco si es de los agentes */
+  .paso::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.4rem;
+    width: var(--nodo);
+    height: var(--nodo);
+    border: 1px solid var(--c-linea-fuerte);
+    border-radius: 50%;
+    background: var(--c-fondo);
+  }
+
+  .paso-yo::after {
+    border-color: var(--c-acento);
+    background: var(--c-acento);
+  }
+
+  .paso-yo .paso-actor {
+    color: var(--c-acento);
+  }
+
+  .paso-titulo {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+    font-size: var(--t-l);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .paso-num {
+    font-size: var(--t-s);
+    font-weight: 500;
+    color: var(--c-suave);
+  }
+
+  .paso-texto {
+    color: var(--c-suave);
+    font-size: var(--t-s);
+    line-height: 1.5;
+    max-width: 24rem;
+  }
+
+  @media (min-width: 56rem) {
+    .metodo {
+      grid-template-columns: auto repeat(var(--pasos), minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      column-gap: 0;
+    }
+
+    /* Rótulos de carril */
+    .metodo::before,
+    .metodo::after {
+      grid-column: 1;
+      padding-right: var(--esp-4);
+      font-family: var(--fuente-mono);
+      font-size: var(--t-xs);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .metodo::before {
+      content: attr(data-yo);
+      grid-row: 1;
+      align-self: end;
+      padding-bottom: var(--esp-4);
+      color: var(--c-acento);
+    }
+
+    .metodo::after {
+      content: attr(data-agentes);
+      grid-row: 2;
+      align-self: start;
+      padding-top: var(--esp-4);
+      color: var(--c-suave);
+    }
+
+    .paso {
+      grid-column: var(--col);
+      padding: 0 var(--esp-4) 0 0;
+    }
+
+    .paso-yo,
+    .paso-yo:last-child {
+      grid-row: 1;
+      align-content: end;
+      padding-bottom: var(--esp-4);
+    }
+
+    .paso-agentes {
+      grid-row: 2;
+      align-content: start;
+      padding-top: var(--esp-4);
+    }
+
+    /* El actor ya lo dice el carril; se deja solo para lectores de pantalla */
+    .paso-actor {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Raíl horizontal: cada paso dibuja su tramo sobre la misma línea */
+    .paso::before,
+    .paso:last-child::before {
+      display: block;
+      left: 0;
+      right: 0;
+      width: auto;
+      height: 1px;
+    }
+
+    .paso-yo::before {
+      top: auto;
+      bottom: 0;
+    }
+
+    .paso-agentes::before {
+      top: -1px;
+      bottom: auto;
+    }
+
+    .paso-yo::after {
+      top: auto;
+      bottom: calc(var(--nodo) / -2 + 0.5px);
+    }
+
+    .paso-agentes::after {
+      top: calc(var(--nodo) / -2 - 0.5px);
+    }
+  }
+</style>

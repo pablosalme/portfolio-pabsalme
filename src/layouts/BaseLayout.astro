@@ -1,38 +1,62 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
+import SelectorIdioma from '../components/SelectorIdioma.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { SITIO, X_USUARIO } from '../consts';
+import { CONTACTO, SITIO } from '../consts';
+import { localeActual } from '../i18n/locale';
+import {
+  alternativasInicio,
+  HREFLANG,
+  LOCALE_POR_DEFECTO,
+  LOCALES,
+  OG_LOCALE,
+  rutaInicio,
+  type Locale,
+} from '../i18n/rutas';
+import { textos } from '../i18n/ui';
 
 interface Props {
-  /** Título de la página, sin el nombre del sitio. Si falta, solo el nombre del sitio. */
+  /** Título de la página, sin el nombre del sitio. Si falta, nombre y puesto. */
   titulo?: string;
   descripcion?: string;
-  /** Ruta de la imagen OG dentro del sitio, p. ej. /og/proyectos/slug.png */
+  /** Ruta de la imagen OG dentro del sitio. Por defecto, la portada del idioma. */
   imagenOg?: string;
   tipoOg?: 'website' | 'article';
   noIndexar?: boolean;
+  /** Ruta de esta página en cada idioma. `null` si no tiene traducción propia (404). */
+  alternativas?: Record<Locale, string> | null;
+  /** Datos estructurados (JSON-LD) opcionales. */
+  datosEstructurados?: Record<string, unknown>;
 }
+
+const locale = localeActual(Astro.currentLocale);
+const t = textos(locale);
 
 const {
   titulo,
-  descripcion = SITIO.descripcion,
-  imagenOg = '/og/portada.png',
+  descripcion = t.descripcion,
+  imagenOg = `/og/${locale}/portada.png`,
   tipoOg = 'website',
   noIndexar = false,
+  alternativas = null,
+  datosEstructurados,
 } = Astro.props;
 
-const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : SITIO.nombre;
+const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : `${SITIO.nombre} · ${SITIO.rol}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const imagenAbsoluta = new URL(imagenOg, Astro.site);
+const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
 ---
 
 <!doctype html>
-<html lang={SITIO.idioma}>
+<html lang={HREFLANG[locale]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Tema antes de pintar, para evitar parpadeo -->
+    <!-- Tema antes de pintar, para evitar parpadeo. La clase `js` enseña el conmutador de tema. -->
     <script is:inline>
+      document.documentElement.classList.add('js');
       try {
         const t = localStorage.getItem('tema');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
@@ -42,17 +66,38 @@ const imagenAbsoluta = new URL(imagenOg, Astro.site);
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
+    {
+      alternativas && (
+        <>
+          {LOCALES.map((otro) => (
+            <link rel="alternate" hreflang={HREFLANG[otro]} href={new URL(alternativas[otro], Astro.site)} />
+          ))}
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={new URL(alternativas[LOCALE_POR_DEFECTO], Astro.site)}
+          />
+        </>
+      )
+    }
     {noIndexar && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131412" media="(prefers-color-scheme: dark)" />
+
+    <Font cssVariable="--fuente-inter" preload />
+    <Font cssVariable="--fuente-plex-mono" />
 
     <!-- Open Graph -->
     <meta property="og:type" content={tipoOg} />
     <meta property="og:site_name" content={SITIO.nombre} />
-    <meta property="og:locale" content={SITIO.locale} />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    {
+      alternativas &&
+        otrosIdiomas.map((otro) => <meta property="og:locale:alternate" content={OG_LOCALE[otro]} />)
+    }
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonica} />
@@ -68,67 +113,145 @@ const imagenAbsoluta = new URL(imagenOg, Astro.site);
     <meta name="twitter:description" content={descripcion} />
     <meta name="twitter:image" content={imagenAbsoluta} />
     <meta name="twitter:image:alt" content={tituloCompleto} />
-    {X_USUARIO && <meta name="twitter:site" content={X_USUARIO} />}
-    {X_USUARIO && <meta name="twitter:creator" content={X_USUARIO} />}
+
+    {
+      datosEstructurados && (
+        <script type="application/ld+json" is:inline set:html={JSON.stringify(datosEstructurados)} />
+      )
+    }
   </head>
   <body>
-    <a class="visualmente-oculto" href="#contenido">Saltar al contenido</a>
+    <a class="saltar" href="#contenido">{t.saltar}</a>
     <header class="cabecera">
       <div class="contenedor cabecera-interior">
-        <a class="marca" href="/">{SITIO.nombre}</a>
-        <ThemeToggle />
+        <a class="marca" href={rutaInicio(locale)} aria-label={`${SITIO.nombre}: ${t.irAlInicio}`}>
+          <span class="marca-signo" aria-hidden="true"></span>
+          {SITIO.nombre}
+        </a>
+        <div class="cabecera-acciones">
+          <SelectorIdioma locale={locale} alternativas={alternativas ?? alternativasInicio()} />
+          <ThemeToggle aOscuro={t.tema.aOscuro} aClaro={t.tema.aClaro} />
+        </div>
       </div>
     </header>
 
     <main id="contenido">
-      <div class="contenedor">
-        <slot />
-      </div>
+      <slot />
     </main>
 
     <footer class="pie">
-      <div class="contenedor texto-suave">
-        <small>© {new Date().getFullYear()} {SITIO.nombre}</small>
+      <div class="contenedor pie-interior">
+        <p>© {new Date().getFullYear()} {SITIO.nombre}</p>
+        <p class="pie-nota">{t.pie.nota}</p>
+        <ul class="pie-enlaces" role="list">
+          {
+            CONTACTO.map(({ etiqueta, url }) => (
+              <li>
+                <a href={url} rel="me noopener">
+                  {etiqueta}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </footer>
   </body>
 </html>
 
 <style>
+  .saltar {
+    position: absolute;
+    left: var(--esp-3);
+    top: var(--esp-2);
+    z-index: 10;
+    padding: var(--esp-2) var(--esp-3);
+    background: var(--c-texto);
+    color: var(--c-fondo);
+    border-radius: var(--radio);
+    text-decoration: none;
+    transform: translateY(-300%);
+  }
+
+  .saltar:focus {
+    transform: none;
+  }
+
   .cabecera {
-    border-bottom: 1px solid var(--color-borde);
+    border-bottom: 1px solid var(--c-linea);
   }
 
   .cabecera-interior {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 3.5rem;
+    gap: var(--esp-3);
+    min-height: 3.75rem;
   }
 
   .marca {
-    font-weight: 700;
-    color: var(--color-texto);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--c-texto);
+    font-weight: 620;
+    letter-spacing: -0.01em;
     text-decoration: none;
   }
 
-  .pie {
-    border-top: 1px solid var(--color-borde);
-    padding-block: var(--esp-4);
+  /* Signo de la marca: una marca de verificación reducida a dos trazos. */
+  .marca-signo {
+    width: 0.5rem;
+    height: 0.875rem;
+    border: solid var(--c-acento);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.15rem) rotate(40deg);
   }
 
-  a.visualmente-oculto:focus {
-    position: fixed;
-    top: var(--esp-2);
-    left: var(--esp-2);
-    width: auto;
-    height: auto;
-    padding: var(--esp-2) var(--esp-3);
+  .cabecera-acciones {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+  }
+
+  .pie {
+    margin-top: var(--esp-7);
+    border-top: 1px solid var(--c-linea);
+    padding-block: var(--esp-5);
+    color: var(--c-suave);
+    font-size: var(--t-s);
+  }
+
+  .pie-interior {
+    display: grid;
+    gap: var(--esp-2);
+  }
+
+  .pie-nota {
+    max-width: 34rem;
+  }
+
+  .pie-enlaces {
+    display: flex;
+    gap: var(--esp-4);
+    padding: 0;
     margin: 0;
-    clip: auto;
-    z-index: 10;
-    background: var(--color-acento);
-    color: var(--color-acento-texto);
-    border-radius: var(--radio);
+    list-style: none;
+  }
+
+  .pie a {
+    color: inherit;
+  }
+
+  .pie a:hover {
+    color: var(--c-texto);
+  }
+
+  @media (min-width: 56rem) {
+    .pie-interior {
+      grid-template-columns: var(--col-rotulo) minmax(0, 1fr) auto;
+      column-gap: var(--col-hueco);
+      align-items: start;
+    }
   }
 </style>

@@ -1,0 +1,83 @@
+---
+// Selector de idioma: enlaza a la misma página en el otro idioma. Sin JavaScript.
+import { HREFLANG, LOCALES, type Locale } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  /** Ruta de la página actual en cada idioma. */
+  alternativas: Record<Locale, string>;
+}
+
+const { locale, alternativas } = Astro.props;
+const t = textos(locale);
+---
+
+<nav class="idiomas" aria-label={t.idioma}>
+  <ul role="list">
+    {
+      LOCALES.map((otro) => (
+        <li>
+          {otro === locale ? (
+            <span class="idioma" aria-current="true">
+              <span aria-hidden="true">{otro.toUpperCase()}</span>
+              <span class="visualmente-oculto">{t.idiomas[otro]}</span>
+            </span>
+          ) : (
+            <a class="idioma" href={alternativas[otro]} hreflang={HREFLANG[otro]} lang={HREFLANG[otro]}>
+              <span aria-hidden="true">{otro.toUpperCase()}</span>
+              <span class="visualmente-oculto">{t.idiomas[otro]}</span>
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    border: 1px solid var(--c-linea);
+    border-radius: var(--radio);
+  }
+
+  li + li {
+    border-left: 1px solid var(--c-linea);
+  }
+
+  .idioma {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.25rem;
+    padding-inline: var(--esp-2);
+    font-family: var(--fuente-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--c-suave);
+    text-decoration: none;
+  }
+
+  a.idioma:hover {
+    color: var(--c-texto);
+    background: var(--c-superficie);
+  }
+
+  .idioma[aria-current] {
+    color: var(--c-fondo);
+    background: var(--c-texto);
+  }
+
+  li:first-child .idioma {
+    border-radius: calc(var(--radio) - 1px) 0 0 calc(var(--radio) - 1px);
+  }
+
+  li:last-child .idioma {
+    border-radius: 0 calc(var(--radio) - 1px) calc(var(--radio) - 1px) 0;
+  }
+</style>

@@ -1,34 +1,53 @@
 ---
-import { CONTACTO, EMAIL } from '../consts';
+// Contacto: GitHub y LinkedIn. El email no es público.
+import Flecha from './Flecha.astro';
+import { CONTACTO } from '../consts';
 ---
 
-<ul class="contacto lista-sin-estilo">
+<ul class="contacto" role="list">
   {
-    CONTACTO.map(({ etiqueta, url }) => (
+    CONTACTO.map(({ etiqueta, usuario, url }) => (
       <li>
-        {url ? (
-          <a href={url} rel="me noopener" target="_blank">
-            {etiqueta}
-          </a>
-        ) : (
-          <span class="todo">{etiqueta} (TODO: URL)</span>
-        )}
+        <span class="rotulo">{etiqueta}</span>
+        <a class="enlace-flecha" href={url} rel="me noopener">
+          {usuario}
+          <Flecha dir="fuera" tam={16} />
+        </a>
       </li>
     ))
-  }
-  {
-    EMAIL.activo && EMAIL.direccion && (
-      <li>
-        <a href={`mailto:${EMAIL.direccion}`}>Email</a>
-      </li>
-    )
   }
 </ul>
 
 <style>
   .contacto {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--esp-2) var(--esp-4);
+    display: grid;
+    padding: 0;
+    list-style: none;
+    max-width: var(--ancho-prosa);
+  }
+
+  li {
+    display: grid;
+    gap: var(--esp-1);
+    padding-block: var(--esp-3);
+    border-top: 1px solid var(--c-linea);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--c-linea);
+  }
+
+  a {
+    font-size: var(--t-l);
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 36rem) {
+    li {
+      grid-template-columns: 7rem minmax(0, 1fr);
+      align-items: baseline;
+    }
   }
 </style>

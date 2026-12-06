@@ -1,0 +1,128 @@
+---
+// Cifras de un caso: valor grande en monoespaciada, qué mide y el matiz que hace falta para leerla bien.
+import type { CollectionEntry } from 'astro:content';
+import Flecha from './Flecha.astro';
+import type { Locale } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  lista: CollectionEntry<'proyectos'>['data']['cifras']['lista'];
+}
+
+const { locale, lista } = Astro.props;
+const t = textos(locale).caso;
+---
+
+<ul class="cifras" role="list">
+  {
+    lista.map(({ valor, antes, etiqueta, nota, origen }) => (
+      <li class="cifra">
+        <p class="cifra-valor mono">
+          {antes ? (
+            <>
+              <span class="visualmente-oculto">{t.deA(antes, valor)}</span>
+              <span class="cifra-par" aria-hidden="true">
+                <span class="cifra-antes">{antes}</span>
+                <span class="cifra-despues">
+                  <Flecha tam={18} />
+                  {valor}
+                </span>
+              </span>
+            </>
+          ) : (
+            valor
+          )}
+        </p>
+        <p class="cifra-etiqueta">{etiqueta}</p>
+        {nota && <p class="cifra-nota">{nota}</p>}
+        {origen && <p class:list={['cifra-origen', 'rotulo', `origen-${origen}`]}>{t.origen[origen]}</p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    column-gap: var(--esp-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cifra {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    padding-block: var(--esp-3) var(--esp-4);
+    border-top: 1px solid var(--c-linea);
+  }
+
+  .cifra-valor {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    /* El espacio de la monoespaciada es muy ancho entre la cifra y su unidad */
+    word-spacing: -0.3em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Si el par no cabe en una línea, la flecha baja con el valor nuevo */
+  .cifra-despues {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    white-space: nowrap;
+  }
+
+  .cifra-par {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .cifra-par :global(svg) {
+    color: var(--c-acento);
+  }
+
+  .cifra-antes {
+    color: var(--c-suave);
+  }
+
+  .cifra-etiqueta {
+    font-weight: 560;
+    line-height: 1.35;
+  }
+
+  .cifra-nota {
+    font-size: var(--t-s);
+    line-height: 1.5;
+    color: var(--c-suave);
+  }
+
+  .cifra-origen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: var(--esp-1);
+  }
+
+  .cifra-origen::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .origen-comprobado {
+    color: var(--c-acento);
+  }
+
+  .origen-comprobado::before {
+    background: currentColor;
+  }
+</style>

@@ -1,0 +1,185 @@
+---
+// Esquema del sistema de orquestadores. HTML con texto real: se lee en orden, se traduce y sigue el tema.
+// Móvil: columna única. Pantalla ancha: la cadena a la izquierda y el Supervisor a la derecha, a la altura
+// del orquestador que audita.
+import type { Locale } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = textos(locale).orquestadores;
+---
+
+<figure class="figura">
+  <div class="esquema">
+    <div class="nodo nodo-yo">
+      <strong>{t.yo.titulo}</strong>
+      <span>{t.yo.texto}</span>
+    </div>
+    <p class="union union-1 rotulo">{t.hablo}</p>
+    <div class="nodo nodo-orq">
+      <strong>{t.orquestador.titulo}</strong>
+      <span>{t.orquestador.texto}</span>
+    </div>
+    <p class="union union-2 rotulo">{t.delega}</p>
+    <div class="nodo nodo-hijos">
+      <strong>{t.hijos.titulo}</strong>
+      <span>{t.hijos.texto}</span>
+    </div>
+    <p class="audita rotulo">{t.audita}</p>
+    <div class="nodo nodo-sup">
+      <strong>{t.supervisor.titulo}</strong>
+      <span>{t.supervisor.texto}</span>
+    </div>
+    <ul class="base" role="list">
+      {
+        t.base.map(({ titulo, texto }) => (
+          <li>
+            <strong>{titulo}</strong>
+            <span>{texto}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <figcaption>{t.pie}</figcaption>
+</figure>
+
+<style>
+  .esquema {
+    display: grid;
+    font-size: var(--t-s);
+    line-height: 1.45;
+  }
+
+  .nodo {
+    display: grid;
+    gap: 0.125rem;
+    padding: var(--esp-3);
+    border: 1px solid var(--c-linea-fuerte);
+    border-radius: var(--radio);
+    background: var(--c-fondo);
+  }
+
+  .nodo strong {
+    font-size: var(--t-m);
+  }
+
+  .nodo span {
+    color: var(--c-suave);
+  }
+
+  /* Yo: el único nodo relleno */
+  .nodo-yo {
+    background: var(--c-texto);
+    color: var(--c-fondo);
+  }
+
+  .nodo-yo span {
+    color: inherit;
+    opacity: 0.82;
+  }
+
+  /* Varios agentes hijo: caja apilada */
+  .nodo-hijos {
+    box-shadow:
+      5px 5px 0 -1px var(--c-fondo),
+      5px 5px 0 0 var(--c-linea-fuerte);
+    margin-right: 5px;
+    margin-bottom: 5px;
+  }
+
+  /* El Supervisor es independiente: borde discontinuo */
+  .nodo-sup {
+    border-style: dashed;
+    border-color: var(--c-acento);
+  }
+
+  /* Unión vertical con su etiqueta */
+  .union {
+    margin-left: var(--esp-4);
+    padding: var(--esp-3) 0 var(--esp-3) var(--esp-3);
+    border-left: 1px solid var(--c-linea-fuerte);
+  }
+
+  .audita {
+    margin-top: var(--esp-5);
+    padding-bottom: var(--esp-2);
+    color: var(--c-acento);
+  }
+
+  .base {
+    display: grid;
+    gap: 1px;
+    margin: var(--esp-5) 0 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--c-linea);
+    border-radius: var(--radio);
+    background: var(--c-linea);
+    overflow: hidden;
+  }
+
+  .base li {
+    display: grid;
+    gap: 0.125rem;
+    padding: var(--esp-3);
+    background: var(--c-superficie);
+  }
+
+  .base span {
+    color: var(--c-suave);
+  }
+
+  @media (min-width: 44rem) {
+    .esquema {
+      grid-template-columns: minmax(0, 1fr) clamp(6rem, 14vw, 10rem) minmax(0, 1fr);
+    }
+
+    .nodo-yo,
+    .union,
+    .nodo-orq,
+    .nodo-hijos {
+      grid-column: 1;
+    }
+
+    .nodo-orq {
+      grid-row: 3;
+    }
+
+    /* Flecha horizontal del Supervisor al orquestador */
+    .audita {
+      position: relative;
+      grid-column: 2;
+      grid-row: 3;
+      align-self: center;
+      margin: 0;
+      padding: 0 var(--esp-2) var(--esp-2);
+      text-align: center;
+      border-bottom: 1px dashed var(--c-acento);
+    }
+
+    .audita::after {
+      content: '';
+      position: absolute;
+      left: -1px;
+      bottom: -4.5px;
+      border: 4px solid transparent;
+      border-left: 0;
+      border-right: 7px solid var(--c-acento);
+    }
+
+    .nodo-sup {
+      grid-column: 3;
+      grid-row: 3;
+    }
+
+    .base {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
