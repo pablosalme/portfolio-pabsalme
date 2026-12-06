@@ -1,6 +1,6 @@
 ---
 // Portada, igual en los dos idiomas: el idioma sale de la URL (Astro.currentLocale).
-// Es un índice de pantalla y media: rol, nombre y una línea de hechos, datos en pares, «Ahora», los casos con una
+// Es un índice de pantalla y media: rol, nombre y una línea de hechos, tres datos en pares, los casos con una
 // línea cada uno y los enlaces al resto del sitio.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Contacto from '../components/Contacto.astro';
@@ -53,17 +53,6 @@ const datosEstructurados = {
           ))
         }
       </dl>
-    </section>
-
-    <section class="bloque bloque-denso" data-aparece aria-labelledby="t-ahora">
-      <h2 class="rotulo" id="t-ahora">
-        {p.ahora}{' '}<time class="rotulo-fecha" datetime={p.ahoraFecha}>{p.ahoraFecha}</time>
-      </h2>
-      <div class="bloque-cuerpo">
-        <div class="ahora prosa">
-          {p.ahoraTexto.map((parrafo) => <p>{parrafo}</p>)}
-        </div>
-      </div>
     </section>
 
     <section class="bloque bloque-denso" data-aparece id="casos" aria-labelledby="t-casos">
@@ -149,17 +138,7 @@ const datosEstructurados = {
     order: -1;
   }
 
-  /* «Ahora» es el único bloque de la portada sobre el color de acento. */
-  .ahora {
-    padding: var(--esp-3) var(--esp-4);
-    border-left: 2px solid var(--c-acento);
-    border-radius: 0 var(--radio) var(--radio) 0;
-    background: var(--c-acento-fondo);
-    font-size: var(--t-l);
-    line-height: 1.45;
-  }
-
-  /* Datos en pares */
+  /* Datos en pares: tres. En móvil el rol ocupa la primera fila entera. */
   .datos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -178,13 +157,12 @@ const datosEstructurados = {
     border-bottom: 1px solid var(--c-linea);
   }
 
-  .datos dd {
-    font-weight: 560;
+  .datos > div:first-child {
+    grid-column: 1 / -1;
   }
 
-  .rotulo-fecha {
-    display: block;
-    color: var(--c-acento);
+  .datos dd {
+    font-weight: 560;
   }
 
   .casos-nota {
@@ -232,7 +210,11 @@ const datosEstructurados = {
 
   @media (min-width: 44rem) {
     .datos {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .datos > div:first-child {
+      grid-column: auto;
     }
 
     .mas {

@@ -53,13 +53,7 @@ const es = {
     datos: [
       { etiqueta: 'Rol', valor: 'Software & Validation Engineer' },
       { etiqueta: 'Desde', valor: '2026-08' },
-      { etiqueta: 'Formación', valor: 'ASIR y máster en Data and Process Analysis' },
       { etiqueta: 'Idiomas', valor: 'Español e inglés' },
-    ],
-    ahora: 'Ahora',
-    ahoraFecha: '2026-12-06',
-    ahoraTexto: [
-      'Fuera del trabajo construyo software con agentes de IA: un sistema de 13 orquestadores con auditoría diaria, un panel local que monitoriza a los agentes y un editor que monta mis vídeos.',
     ],
     resumen: { abrir: 'Ver resumen', cerrar: 'Cerrar resumen', leer: 'Leer el caso' },
     repo: 'GitHub',
@@ -223,13 +217,6 @@ const es = {
           'Formación dual: cuadros de mando en Power BI y automatización con Python para el sector ferroviario. Dentro del máster en Data and Process Analysis (Big Data & AWS) del CES Juan Pablo II, de 2023-09 a 2024-05.',
       },
       {
-        desde: '2021-09',
-        hasta: '2023-06',
-        titulo: 'ASIR · FP José Ramón Otero, Madrid',
-        texto:
-          'Grado superior en Administración de Sistemas Informáticos en Red. Antes, grado medio en Sistemas Microinformáticos y Redes en el Colegio Areteia, de 2018-09 a 2020-06.',
-      },
-      {
         desde: '2021-04',
         hasta: '2021-06',
         titulo: 'PhoneCloud, Madrid · Especialista IT',
@@ -304,13 +291,7 @@ const en: Textos = {
     datos: [
       { etiqueta: 'Role', valor: 'Software & Validation Engineer' },
       { etiqueta: 'Since', valor: '2026-08' },
-      { etiqueta: 'Education', valor: "Systems administration (ASIR) and a master's in Data and Process Analysis" },
       { etiqueta: 'Languages', valor: 'Spanish and English' },
-    ],
-    ahora: 'Now',
-    ahoraFecha: '2026-12-06',
-    ahoraTexto: [
-      'Outside work I build software with AI agents: a system of 13 orchestrators with a daily audit, a local dashboard that monitors the agents and an editor that cuts my videos.',
     ],
     resumen: { abrir: 'Show summary', cerrar: 'Hide summary', leer: 'Read the case' },
     repo: 'GitHub',
@@ -471,13 +452,6 @@ const en: Textos = {
         titulo: 'Siemens, Madrid · Junior Data Scientist',
         texto:
           "Dual training: Power BI dashboards and Python automation for the railway sector. Part of the master's in Data and Process Analysis (Big Data & AWS) at CES Juan Pablo II, from 2023-09 to 2024-05.",
-      },
-      {
-        desde: '2021-09',
-        hasta: '2023-06',
-        titulo: 'ASIR · FP José Ramón Otero, Madrid',
-        texto:
-          'Higher vocational degree in network systems administration. Before that, an intermediate vocational degree in microcomputer systems and networks at Colegio Areteia, from 2018-09 to 2020-06.',
       },
       {
         desde: '2021-04',

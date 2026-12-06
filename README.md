@@ -22,7 +22,7 @@ npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 
 - `src/consts.ts`: nombre, puesto y enlaces de contacto (GitHub y LinkedIn; el email no es público).
 - `src/i18n/rutas.ts`: idiomas, rutas de las páginas fijas (`PAGINAS`) y slug de cada caso en cada idioma (`SLUGS`).
-- `src/i18n/ui.ts`: textos de interfaz y de las páginas fijas en los dos idiomas: el subtítulo de la portada (una línea), los datos en pares, el bloque «Ahora» (con su fecha), las reglas de «Cómo trabajo» y las etapas de «Trayectoria».
+- `src/i18n/ui.ts`: textos de interfaz y de las páginas fijas en los dos idiomas: el subtítulo de la portada (una línea), los datos en pares, las reglas de «Cómo trabajo» y las etapas de «Trayectoria».
 - `src/actualizado.ts`: fecha de «Última actualización» del pie y commit del que sale, leídos de git al construir.
 - `src/content.config.ts`: esquema de la colección `proyectos`.
 - `src/content/proyectos/<idioma>/<clave>.md`: un caso por fichero y por idioma.
@@ -47,7 +47,7 @@ npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 
 Cada página declara su equivalente con `hreflang` (también en el sitemap) y el selector de idioma lleva a la misma página en el otro idioma. Astro solo emite `404.html` en la raíz; una integración de `astro.config.mjs` mueve la inglesa a `/en/404.html` para que Cloudflare la sirva bajo `/en/`.
 
-La portada es un índice de pantalla y media: el rol, el nombre en grande y una línea de hechos junto al retrato, datos en pares, «Ahora» sobre el color de acento, los casos con una línea y una viñeta cada uno y los enlaces a «Cómo trabajo», «Trayectoria» y contacto. No hay más páginas que estas: nada de secciones vacías ni «próximamente».
+La portada es un índice de pantalla y media: el rol, el nombre en grande y una línea de hechos junto al retrato, tres datos en pares, los casos con una línea y una viñeta cada uno y los enlaces a «Cómo trabajo», «Trayectoria» y contacto. No hay más páginas que estas: nada de secciones vacías ni «próximamente».
 
 ## Retrato
 
