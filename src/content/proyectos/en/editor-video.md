@@ -39,7 +39,7 @@ flujo:
       detalle: "Reel or YouTube."
 decisiones:
   - titulo: "Scribe for the text, MFA for the timing"
-    texto: "One tool transcribes and another sets when each word is spoken: a mean error of 19.1 ms, against 43.2 ms for the alternative it was compared with."
+    texto: "Scribe transcribes and Montreal Forced Aligner sets when each word is spoken. On a real YouTube take, the mean error of the per-word timings is 19.1 ms with Montreal Forced Aligner, against 43.2 ms with ElevenLabs Scribe's own timings."
   - titulo: "A single ffmpeg pass with VideoToolbox"
     texto: "118 s of 1080p video encode in 20.4 s, using 12.8 s of CPU against 117 s with x264."
   - titulo: "Align camera, screen and microphone by audio"
