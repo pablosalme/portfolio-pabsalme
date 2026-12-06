@@ -15,26 +15,26 @@ const t = textos(locale).orquestadores;
 
 <figure class="figura">
   <div class="esquema">
-    <div class="nodo nodo-yo">
+    <div class="nodo nodo-yo" data-aparece>
       <strong>{t.yo.titulo}</strong>
       <span>{t.yo.texto}</span>
     </div>
-    <p class="union union-1 rotulo">{t.hablo}</p>
-    <div class="nodo nodo-orq">
+    <p class="union union-1 rotulo" data-aparece>{t.hablo}</p>
+    <div class="nodo nodo-orq" data-aparece>
       <strong>{t.orquestador.titulo}</strong>
       <span>{t.orquestador.texto}</span>
     </div>
-    <p class="union union-2 rotulo">{t.delega}</p>
-    <div class="nodo nodo-hijos">
+    <p class="union union-2 rotulo" data-aparece>{t.delega}</p>
+    <div class="nodo nodo-hijos" data-aparece>
       <strong>{t.hijos.titulo}</strong>
       <span>{t.hijos.texto}</span>
     </div>
-    <p class="audita rotulo">{t.audita}</p>
-    <div class="nodo nodo-sup">
+    <p class="audita rotulo" data-aparece>{t.audita}</p>
+    <div class="nodo nodo-sup" data-aparece>
       <strong>{t.supervisor.titulo}</strong>
       <span>{t.supervisor.texto}</span>
     </div>
-    <ul class="base" role="list">
+    <ul class="base" role="list" data-aparece>
       {
         t.base.map(({ titulo, texto }) => (
           <li>

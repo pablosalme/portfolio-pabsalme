@@ -17,7 +17,7 @@ const { pasos, actores, repartoPie } = textos(locale).metodo;
   <ol class="metodo" role="list" data-yo={actores.yo} data-agentes={actores.agentes} style={`--pasos: ${pasos.length}`}>
     {
       pasos.map(({ actor, titulo, texto }, i) => (
-        <li class:list={['paso', `paso-${actor}`]} style={`--col: ${i + 2}`}>
+        <li class:list={['paso', `paso-${actor}`]} style={`--col: ${i + 2}`} data-aparece>
           <span class="paso-actor rotulo">{actor === 'yo' ? actores.yo : actores.agentes}</span>
           <strong class="paso-titulo">
             <span class="paso-num mono" aria-hidden="true">

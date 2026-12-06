@@ -3,9 +3,6 @@ titulo: "Editor de vídeo"
 subtitulo: "De la grabación en bruto al MP4 final, sin borradores"
 hallazgo: "Los tiempos por palabra de la transcripción erraban 43,2\u00A0ms; con un alineador, 19,1\u00A0ms"
 resumen: "Motor que convierte cada grabación en bruto de OBS en un único MP4 final, en vertical o en horizontal, con subtítulos y autorrevisión."
-estadoTipo: en-uso
-estadoCorto: "En uso"
-estado: "En uso, solo por mí. No tiene repositorio público ni control de versiones."
 orden: 4
 fecha: 2026-11-23
 stack:

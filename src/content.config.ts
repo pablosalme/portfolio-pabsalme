@@ -33,12 +33,10 @@ const proyectos = defineCollection({
     hallazgo: z.string().min(1).max(110),
     /** Resumen de una línea: entradilla, meta description e imagen OG. */
     resumen: z.string().min(1).max(160),
-    /** Estado del proyecto: decide la marca que lo acompaña. */
-    estadoTipo: z.enum(['en-uso', 'retirado', 'privado']),
-    /** Estado en dos o tres palabras, con fecha si se retiró. */
-    estadoCorto: z.string().min(1),
-    /** Estado explicado. */
-    estado: z.string().min(1),
+    /** Repositorio en GitHub, si el proyecto tiene uno. */
+    repo: z.url().optional(),
+    /** El enlace al repositorio solo se pinta (en la portada y en el caso) si es público. */
+    repoPublico: z.boolean().default(false),
     /** Tecnologías o piezas del sistema. */
     stack: z.array(z.string().min(1)).min(1),
     /** Qué problema resuelve, un párrafo por elemento. */

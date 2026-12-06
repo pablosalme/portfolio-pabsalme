@@ -2,10 +2,9 @@
 titulo: "t3-autopilot"
 subtitulo: "Qué modelo usar para cada subtarea"
 hallazgo: "Un plan se agotó en 3\u00A0minutos: quedarse sin cuota no es fallar"
-resumen: "Servidor MCP de código abierto que recomienda proveedor, modelo y esfuerzo para cada subtarea de un orquestador de IA. Dejé de usarlo el 2026-11-23."
-estadoTipo: retirado
-estadoCorto: "Retirado el 2026-11-23"
-estado: "Retirado: dejé de usarlo el 2026-11-23. Sigue publicado en npm (0.2.0) como código abierto."
+resumen: "Servidor MCP de código abierto que recomienda proveedor, modelo y esfuerzo para cada subtarea de un orquestador de IA."
+repo: "https://github.com/pablosalme/t3-autopilot"
+repoPublico: true
 orden: 1
 fecha: 2026-11-19
 stack:
@@ -66,13 +65,11 @@ evidencia:
       etiqueta: "versiones en npm en 3 días"
       nota: "Desde el 2026-11-19. La publicada es la 0.2.0."
       mide: "El ritmo de publicación de esos días."
-      noMide: "Madurez: después dejé de usarlo."
+      noMide: "La madurez del proyecto."
 limites:
   - "El adaptador de Orca no está verificado: la prueba con un modelo real no llegó a terminar."
   - "Los arreglos de la revisión externa, previstos para la 0.2.1, están sin aplicar."
 enlaces:
-  - etiqueta: "Repositorio en GitHub"
-    url: "https://github.com/pablosalme/t3-autopilot"
   - etiqueta: "Paquete en npm"
     url: "https://www.npmjs.com/package/t3-autopilot"
   - etiqueta: "Release v0.2.0"

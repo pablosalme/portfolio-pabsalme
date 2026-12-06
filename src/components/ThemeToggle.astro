@@ -1,6 +1,6 @@
 ---
 // Conmutador claro/oscuro. El tema inicial lo fija el script inline de BaseLayout para evitar parpadeo.
-// Sin JavaScript no se muestra: el sitio sigue el tema del sistema.
+// Sin JavaScript no se muestra: el sitio sigue el tema del sistema. El clic lo atiende src/scripts/sitio.ts.
 interface Props {
   aOscuro: string;
   aClaro: string;
@@ -60,41 +60,18 @@ const { aOscuro, aClaro } = Astro.props;
     color: var(--c-texto);
     background: var(--c-superficie);
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tema-boton svg {
+      transition: transform var(--dur-3) var(--curva);
+    }
+
+    .tema-boton:hover svg {
+      transform: rotate(18deg);
+    }
+
+    .tema-boton:active svg {
+      transform: rotate(18deg) scale(0.88);
+    }
+  }
 </style>
-
-<script>
-  const CLAVE = 'tema';
-  const raiz = document.documentElement;
-  const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)');
-  const botones = document.querySelectorAll<HTMLButtonElement>('[data-tema-boton]');
-
-  const temaEfectivo = (): 'light' | 'dark' => {
-    const elegido = raiz.dataset.theme;
-    if (elegido === 'light' || elegido === 'dark') return elegido;
-    return sistemaOscuro.matches ? 'dark' : 'light';
-  };
-
-  const pintar = () => {
-    const actual = temaEfectivo();
-    botones.forEach((boton) => {
-      const etiqueta = actual === 'dark' ? boton.dataset.aClaro : boton.dataset.aOscuro;
-      if (etiqueta) boton.setAttribute('aria-label', etiqueta);
-    });
-  };
-
-  botones.forEach((boton) => {
-    boton.addEventListener('click', () => {
-      const nuevo = temaEfectivo() === 'dark' ? 'light' : 'dark';
-      raiz.dataset.theme = nuevo;
-      try {
-        localStorage.setItem(CLAVE, nuevo);
-      } catch {
-        /* almacenamiento no disponible: el cambio dura hasta recargar */
-      }
-      pintar();
-    });
-  });
-
-  sistemaOscuro.addEventListener('change', pintar);
-  pintar();
-</script>

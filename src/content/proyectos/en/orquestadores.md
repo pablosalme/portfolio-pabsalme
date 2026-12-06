@@ -3,9 +3,6 @@ titulo: "Orchestrator system and Supervisor"
 subtitulo: "One coordinating agent per project and a daily audit"
 hallazgo: "A rule banned an expensive reasoning mode and, by naming it, switched it on"
 resumen: "One AI orchestrator per project, rules in a single file and a Supervisor that audits daily. Only what is mine to decide reaches me."
-estadoTipo: en-uso
-estadoCorto: "In use"
-estado: "In use since 2026-11-16. It is my own system: the actual rules and state files are not public."
 orden: 2
 fecha: 2026-11-16
 stack:

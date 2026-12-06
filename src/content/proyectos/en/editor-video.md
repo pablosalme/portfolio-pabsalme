@@ -3,9 +3,6 @@ titulo: "Video editor"
 subtitulo: "From raw recording to final MP4, with no drafts"
 hallazgo: "The transcript's word timings were off by 43.2\u00A0ms; with a forced aligner, 19.1\u00A0ms"
 resumen: "An engine that turns each raw OBS recording into a single final MP4, vertical or horizontal, with subtitles and a self-review pass."
-estadoTipo: en-uso
-estadoCorto: "In use"
-estado: "In use, by me only. It has no public repository and no version control."
 orden: 4
 fecha: 2026-11-23
 stack:

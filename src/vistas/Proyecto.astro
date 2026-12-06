@@ -1,10 +1,10 @@
 ---
 // Caso, igual en los dos idiomas. El titular es lo que se descubrió; después, como un informe:
-// ficha con el estado, problema, papel, cómo funciona, decisiones, qué falló, evidencia (cada dato con
-// qué mide y qué no) y lo que sigue sin verificar.
+// ficha con el stack y los enlaces (el repositorio primero, si es público), problema, papel, cómo
+// funciona, decisiones, qué falló, evidencia (cada dato con qué mide y qué no) y lo que sigue sin verificar.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Contador from '../components/Contador.astro';
 import DiagramaOrquestadores from '../components/DiagramaOrquestadores.astro';
-import Estado from '../components/Estado.astro';
 import Evidencia from '../components/Evidencia.astro';
 import Flecha from '../components/Flecha.astro';
 import Flujo from '../components/Flujo.astro';
@@ -30,6 +30,9 @@ const siguiente = proyectos[(indice + 1) % proyectos.length]!;
 
 const d = actual.entrada.data;
 const hayFigura = Boolean(d.flujo || d.figura);
+// El repositorio, si es público, encabeza los enlaces del caso.
+const repo = d.repo && d.repoPublico ? d.repo : null;
+const enlaces = [...(repo ? [{ etiqueta: t.repo, url: repo }] : []), ...d.enlaces];
 
 // Los apartados se numeran según los que tenga cada caso.
 let n = 0;
@@ -46,7 +49,7 @@ const num = () => dosCifras(++n);
 >
   <article class="contenedor">
     <header class="cabecera-caso">
-      <p class="migas rotulo">
+      <p class="migas rotulo" data-aparece>
         <a class="enlace-flecha" href={`${rutaInicio(locale)}#casos`}>
           <Flecha dir="izquierda" tam={13} />
           {t.volver}
@@ -54,21 +57,23 @@ const num = () => dosCifras(++n);
         <span aria-hidden="true">/</span>
         <span>{t.caso} {dosCifras(indice + 1)} {t.de} {dosCifras(proyectos.length)}</span>
       </p>
-      <h1 class="titular">{d.hallazgo}</h1>
-      <p class="proyecto">
+      <!-- Mismo nombre de transición que su línea en la portada y que el «siguiente caso». -->
+      <h1 class="titular" data-aparece transition:name={`hallazgo-${clave}`}>{d.hallazgo}</h1>
+      <p class="proyecto" data-aparece>
         <strong>{d.titulo}</strong>
         <span class="proyecto-que">{d.subtitulo}</span>
+        {
+          repo && (
+            <a class="proyecto-repo enlace-flecha mono" href={repo} rel="noopener">
+              {repo.replace('https://', '')}
+              <Flecha dir="fuera" tam={13} />
+            </a>
+          )
+        }
       </p>
-      <p class="entrada">{d.resumen}</p>
+      <p class="entrada" data-aparece>{d.resumen}</p>
 
-      <dl class="ficha">
-        <div>
-          <dt class="rotulo">{t.estado}</dt>
-          <dd>
-            <Estado tipo={d.estadoTipo} texto={d.estadoCorto} />
-            <p class="ficha-estado">{d.estado}</p>
-          </dd>
-        </div>
+      <dl class="ficha" data-aparece>
         <div>
           <dt class="rotulo">{t.stack}</dt>
           <dd>
@@ -81,9 +86,9 @@ const num = () => dosCifras(++n);
           <dt class="rotulo">{t.enlaces}</dt>
           <dd>
             {
-              d.enlaces.length > 0 ? (
+              enlaces.length > 0 ? (
                 <ul class="ficha-lista" role="list">
-                  {d.enlaces.map(({ etiqueta, url }) => (
+                  {enlaces.map(({ etiqueta, url }) => (
                     <li>
                       <a class="enlace-flecha" href={url} rel="noopener">
                         {etiqueta}
@@ -101,18 +106,27 @@ const num = () => dosCifras(++n);
       </dl>
     </header>
 
-    <section class="bloque" aria-labelledby="s-problema">
+    <section class="bloque" data-aparece aria-labelledby="s-problema">
       <h2 class="rotulo" id="s-problema"><span class="rotulo-num">{num()}</span>{' '}{t.problema}</h2>
       <div class="bloque-cuerpo prosa">
         {d.problema.map((parrafo, i) => <p class:list={{ entrada: i === 0 }}>{parrafo}</p>)}
       </div>
     </section>
 
-    <section class="bloque" aria-labelledby="s-papel">
+    <section class="bloque" data-aparece aria-labelledby="s-papel">
       <h2 class="rotulo" id="s-papel"><span class="rotulo-num">{num()}</span>{' '}{t.papel}</h2>
       <div class="bloque-cuerpo">
         <ul class="papel" role="list">
-          {d.papel.map((accion) => <li>{accion}</li>)}
+          {
+            d.papel.map((accion) => (
+              <li data-aparece>
+                <svg class="tic" viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+                  <path d="M2 7.5l3.5 3.5L12 3" pathLength="1" />
+                </svg>
+                {accion}
+              </li>
+            ))
+          }
         </ul>
         <p class="autoria">{d.autoria}</p>
       </div>
@@ -120,7 +134,7 @@ const num = () => dosCifras(++n);
 
     {
       hayFigura && (
-        <section class="bloque" aria-labelledby="s-funciona">
+        <section class="bloque" data-aparece aria-labelledby="s-funciona">
           <h2 class="rotulo" id="s-funciona">
             <span class="rotulo-num">{num()}</span> {t.comoFunciona}
           </h2>
@@ -133,13 +147,13 @@ const num = () => dosCifras(++n);
       )
     }
 
-    <section class="bloque" aria-labelledby="s-decisiones">
+    <section class="bloque" data-aparece aria-labelledby="s-decisiones">
       <h2 class="rotulo" id="s-decisiones"><span class="rotulo-num">{num()}</span>{' '}{t.decisiones}</h2>
       <div class="bloque-cuerpo">
         <ol class:list={['decisiones', { 'decisiones-muchas': d.decisiones.length > 4 }]} role="list">
           {
             d.decisiones.map(({ titulo, texto }, i) => (
-              <li>
+              <li data-aparece>
                 <span class="mono decision-num" aria-hidden="true">
                   {dosCifras(i + 1)}
                 </span>
@@ -156,7 +170,7 @@ const num = () => dosCifras(++n);
 
     {
       d.fallos && (
-        <section class="bloque" aria-labelledby="s-fallos">
+        <section class="bloque" data-aparece aria-labelledby="s-fallos">
           <h2 class="rotulo" id="s-fallos">
             <span class="rotulo-num">{num()}</span> {t.fallos}
           </h2>
@@ -164,7 +178,7 @@ const num = () => dosCifras(++n);
             {d.fallos.intro && <p class="prosa suave">{d.fallos.intro}</p>}
             <ol class="decisiones fallos" role="list">
               {d.fallos.lista.map(({ titulo, texto, deteccion, cambio }, i) => (
-                <li>
+                <li data-aparece>
                   <span class="mono decision-num" aria-hidden="true">
                     {dosCifras(i + 1)}
                   </span>
@@ -196,7 +210,7 @@ const num = () => dosCifras(++n);
       )
     }
 
-    <section class="bloque" aria-labelledby="s-evidencia">
+    <section class="bloque" data-aparece aria-labelledby="s-evidencia">
       <h2 class="rotulo" id="s-evidencia"><span class="rotulo-num">{num()}</span>{' '}{t.evidencia}</h2>
       <div class="bloque-cuerpo">
         {
@@ -211,27 +225,30 @@ const num = () => dosCifras(++n);
       </div>
     </section>
 
-    <section class="bloque" aria-labelledby="s-limites">
+    <section class="bloque" data-aparece aria-labelledby="s-limites">
       <h2 class="rotulo" id="s-limites"><span class="rotulo-num">{num()}</span>{' '}{t.limites}</h2>
       <div class="bloque-cuerpo">
         <p class="suave">{t.limitesIntro}</p>
         <ul class="limites" role="list">
-          {d.limites.map((limite) => <li>{limite}</li>)}
+          {d.limites.map((limite) => <li data-aparece>{limite}</li>)}
         </ul>
       </div>
     </section>
 
-    <nav class="siguiente" aria-label={t.otrosCasos}>
+    <nav class="siguiente" aria-label={t.otrosCasos} data-aparece>
       <p class="rotulo">{t.siguiente}</p>
       <a href={rutaProyecto(siguiente.clave, locale)}>
         <span>
           <span class="siguiente-nombre mono">{siguiente.entrada.data.titulo}</span>
-          {siguiente.entrada.data.hallazgo}
+          <span class="siguiente-hallazgo" transition:name={`hallazgo-${siguiente.clave}`}>
+            {siguiente.entrada.data.hallazgo}
+          </span>
         </span>
         <Flecha tam={24} />
       </a>
     </nav>
   </article>
+  <Contador />
 </BaseLayout>
 
 <style>
@@ -276,12 +293,13 @@ const num = () => dosCifras(++n);
     color: var(--c-suave);
   }
 
-  .cabecera-caso .entrada {
-    margin-top: var(--esp-4);
+  .proyecto-repo {
+    font-size: var(--t-s);
+    overflow-wrap: anywhere;
   }
 
-  .ficha-estado {
-    margin-top: var(--esp-2);
+  .cabecera-caso .entrada {
+    margin-top: var(--esp-4);
   }
 
   /* Ficha: los datos fijos del caso */
@@ -321,17 +339,11 @@ const num = () => dosCifras(++n);
     padding: var(--esp-2) 0 var(--esp-2) var(--esp-4);
   }
 
-  /* Marca de «hecho por mí»: la misma verificación que el signo de la cabecera */
-  .papel li::before {
-    content: '';
+  /* Marca de «hecho por mí»: la misma verificación que el signo de la cabecera. Se traza al llegar. */
+  .papel .tic {
     position: absolute;
-    left: 0.2rem;
+    left: 0;
     top: 0.95rem;
-    width: 0.3rem;
-    height: 0.6rem;
-    border: solid var(--c-acento);
-    border-width: 0 2px 2px 0;
-    transform: rotate(40deg);
   }
 
   .autoria {
@@ -452,6 +464,19 @@ const num = () => dosCifras(++n);
     text-wrap: balance;
   }
 
+  .siguiente-hallazgo {
+    display: block;
+    width: fit-content;
+  }
+
+  .siguiente a :global(svg) {
+    transition: transform var(--dur-2) var(--curva);
+  }
+
+  .siguiente a:hover :global(svg) {
+    transform: translateX(5px);
+  }
+
   .siguiente-nombre {
     display: block;
     margin-bottom: var(--esp-2);
@@ -472,7 +497,7 @@ const num = () => dosCifras(++n);
 
   @media (min-width: 44rem) {
     .ficha {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--esp-5);
       border-bottom: 1px solid var(--c-linea);
     }

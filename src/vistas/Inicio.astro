@@ -33,14 +33,16 @@ const datosEstructurados = {
     <section class="portada" aria-labelledby="presentacion">
       <div class="portada-cabeza">
         <div class="portada-frases">
-          <h1 class="titular frase" id="presentacion">{p.frases[0]}</h1>
-          <p class="titular frase frase-2">{p.frases[1]}</p>
+          <h1 class="titular frase" id="presentacion" data-aparece>
+            {p.frases[0]}<span class="cursor" aria-hidden="true"></span>
+          </h1>
+          <p class="titular frase frase-2" data-aparece>{p.frases[1]}</p>
         </div>
         <Foto alt={p.fotoAlt} />
       </div>
 
       <h2 class="visualmente-oculto">{p.datosTitulo}</h2>
-      <dl class="datos">
+      <dl class="datos" data-aparece>
         {
           p.datos.map(({ etiqueta, valor }) => (
             <div>
@@ -52,7 +54,7 @@ const datosEstructurados = {
       </dl>
     </section>
 
-    <section class="bloque bloque-denso" aria-labelledby="t-ahora">
+    <section class="bloque bloque-denso" data-aparece aria-labelledby="t-ahora">
       <h2 class="rotulo" id="t-ahora">
         {p.ahora}{' '}<time class="rotulo-fecha" datetime={p.ahoraFecha}>{p.ahoraFecha}</time>
       </h2>
@@ -61,7 +63,7 @@ const datosEstructurados = {
       </div>
     </section>
 
-    <section class="bloque bloque-denso" id="casos" aria-labelledby="t-casos">
+    <section class="bloque bloque-denso" data-aparece id="casos" aria-labelledby="t-casos">
       <h2 class="rotulo" id="t-casos">{p.casos}</h2>
       <div class="bloque-cuerpo">
         <p class="suave casos-nota">{p.casosNota}</p>
@@ -71,7 +73,7 @@ const datosEstructurados = {
       </div>
     </section>
 
-    <section class="bloque bloque-denso" aria-labelledby="t-mas">
+    <section class="bloque bloque-denso" data-aparece aria-labelledby="t-mas">
       <h2 class="rotulo" id="t-mas">{p.mas}</h2>
       <div class="bloque-cuerpo">
         <ul class="mas" role="list">
@@ -90,7 +92,7 @@ const datosEstructurados = {
       </div>
     </section>
 
-    <section class="bloque bloque-denso" id="contacto" aria-labelledby="t-contacto">
+    <section class="bloque bloque-denso" data-aparece id="contacto" aria-labelledby="t-contacto">
       <h2 class="rotulo" id="t-contacto">{p.contacto}</h2>
       <div class="bloque-cuerpo">
         <Contacto />
@@ -128,8 +130,9 @@ const datosEstructurados = {
   }
 
   /* Retrato: pequeño. En móvil va encima de las frases; en pantallas anchas, a la derecha. */
-  .portada-cabeza :global(.foto) {
-    width: 6.5rem;
+  /* En píxeles y no en rem: la trama del retrato se ve nítida a su tamaño exacto o a la mitad. */
+  .portada-cabeza :global(.foto-marco) {
+    width: 88px;
     order: -1;
   }
 
@@ -221,13 +224,13 @@ const datosEstructurados = {
       border-top: 0;
     }
 
-    .portada-cabeza:has(:global(.foto)) {
-      grid-template-columns: minmax(0, 1fr) 11rem;
+    .portada-cabeza:has(:global(.foto-marco)) {
+      grid-template-columns: minmax(0, 1fr) 176px;
       column-gap: var(--esp-5);
       align-items: start;
     }
 
-    .portada-cabeza :global(.foto) {
+    .portada-cabeza :global(.foto-marco) {
       width: 100%;
       order: 0;
     }

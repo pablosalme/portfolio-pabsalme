@@ -1,44 +1,83 @@
 ---
-// Hueco para el retrato de la portada. La foto es opcional: si no existe el fichero, el componente
-// no pinta nada y la portada se compone sin ella.
+// Retrato de la portada. La foto es opcional: si no existe el fichero, el componente no pinta nada y la
+// portada se compone sin ella.
 // Para ponerla: guarda el retrato en public/media/foto/pablo.webp (o pablo.jpg) y vuelve a construir.
 // Mejor cuadrada y de 640 px de lado o más; se recorta a 4:5 centrada.
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+// Por defecto se ve tramada en dos tintas del tema (src/trama.ts); al pasar por encima sale la foto real.
+// Sin soporte de máscaras CSS se ve la foto tal cual.
+import { FOTO } from '../foto';
 
 interface Props {
   alt: string;
 }
 
 const { alt } = Astro.props;
-
-const CARPETA = 'media/foto';
-const CANDIDATAS = ['pablo.webp', 'pablo.jpg'];
-const fichero = CANDIDATAS.find((nombre) => existsSync(join(process.cwd(), 'public', CARPETA, nombre)));
 ---
 
 {
-  fichero && (
-    <img
-      class="foto"
-      src={`/${CARPETA}/${fichero}`}
-      alt={alt}
-      width="320"
-      height="400"
-      decoding="async"
-      fetchpriority="high"
-    />
+  FOTO && (
+    <span class="foto-marco" data-aparece>
+      <img class="foto" src={FOTO.url} alt={alt} width="320" height="400" decoding="async" fetchpriority="high" />
+      <span class="foto-trama" aria-hidden="true" style={`--trama: url(${FOTO.trama})`} />
+    </span>
   )
 }
 
 <style>
+  .foto-marco {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    /* Sombra y no borde: el marco no resta píxeles y la trama se escala a un múltiplo exacto. */
+    box-shadow: 0 0 0 1px var(--c-linea);
+    border-radius: var(--radio);
+    background: var(--c-superficie);
+  }
+
   .foto {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    border: 1px solid var(--c-linea);
-    border-radius: var(--radio);
-    background: var(--c-superficie);
+  }
+
+  /* Trama: el tono oscuro de base y el claro encima, recortado por la máscara. */
+  .foto-trama {
+    display: none;
+  }
+
+  @supports (mask-image: url('#m')) or (-webkit-mask-image: url('#m')) {
+    .foto-trama {
+      position: absolute;
+      inset: 0;
+      display: block;
+      background: var(--trama-sombra);
+    }
+
+    .foto-trama::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--trama-luz);
+      -webkit-mask: var(--trama) center / cover no-repeat;
+      mask: var(--trama) center / cover no-repeat;
+      image-rendering: pixelated;
+    }
+
+    .foto-marco:hover .foto-trama {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .foto-trama {
+      transition: opacity var(--dur-3) ease;
+    }
+  }
+
+  @media print {
+    .foto-trama {
+      display: none;
+    }
   }
 </style>

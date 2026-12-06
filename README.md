@@ -23,13 +23,15 @@ npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 - `src/consts.ts`: nombre, puesto y enlaces de contacto (GitHub y LinkedIn; el email no es público).
 - `src/i18n/rutas.ts`: idiomas, rutas de las páginas fijas (`PAGINAS`) y slug de cada caso en cada idioma (`SLUGS`).
 - `src/i18n/ui.ts`: textos de interfaz y de las páginas fijas en los dos idiomas: las dos frases de la portada, los datos en pares, el bloque «Ahora» (con su fecha), las reglas de «Cómo trabajo» y las etapas de «Trayectoria».
-- `src/actualizado.ts`: fecha de «Última actualización» del pie. Es la del último commit, leída al construir.
+- `src/actualizado.ts`: fecha de «Última actualización» del pie y commit del que sale, leídos de git al construir.
 - `src/content.config.ts`: esquema de la colección `proyectos`.
 - `src/content/proyectos/<idioma>/<clave>.md`: un caso por fichero y por idioma.
 - `src/vistas/`: portada, caso, «Cómo trabajo», «Trayectoria» y 404, iguales en los dos idiomas (el idioma sale de la URL con `Astro.currentLocale`).
 - `src/pages/`: rutas finas que montan las vistas, `og/[...route].ts` (imágenes OG) y `robots.txt.ts`.
-- `src/components/`: fila de caso de la portada (`LineaCaso`), estado (`Estado`), evidencia (`Evidencia`), hueco del retrato (`Foto`), diagramas (`Flujo`, `Metodo`, `DiagramaOrquestadores`), selector de idioma y conmutador de tema.
-- `src/styles/global.css`: variables de diseño y temas claro/oscuro.
+- `src/components/`: fila de caso de la portada (`LineaCaso`), evidencia (`Evidencia`), retrato (`Foto`), contador de apartado (`Contador`), diagramas (`Flujo`, `Metodo`, `DiagramaOrquestadores`), selector de idioma y conmutador de tema.
+- `src/styles/global.css`: variables de diseño, temas claro/oscuro y, al final, todo el movimiento.
+- `src/scripts/sitio.ts`: lo que necesita JavaScript y no es imprescindible (conmutador de tema, hora del pie, contador de apartado).
+- `src/foto.ts`, `src/trama.ts` y `src/pages/media/foto/[trama].png.ts`: retrato y su versión tramada, generada al construir.
 - `public/media/t3-autopilot/`: animación «cómo funciona», convertida a MP4 desde los GIF públicos del repositorio de t3-autopilot.
 - `wrangler.jsonc`: Cloudflare Workers Static Assets sobre `dist/` y dominios personalizados (apex y www).
 
@@ -50,7 +52,18 @@ La portada es un índice de pantalla y media: dos frases de hechos, datos en par
 
 ## Retrato
 
-La portada tiene un hueco para un retrato, ahora vacío. Para ponerlo, guarda la foto en `public/media/foto/pablo.webp` (o `pablo.jpg`) y vuelve a construir: `src/components/Foto.astro` la pinta solo si el fichero existe. Mejor de 640 px de lado o más; se recorta a 4:5 centrada. Sin foto, la portada se compone igual.
+El retrato de la portada está en `public/media/foto/pablo.webp` (también vale `pablo.jpg`). `src/components/Foto.astro` lo pinta solo si el fichero existe; sin foto, la portada se compone igual. Mejor de 640 px de lado o más; se recorta a 4:5 centrada.
+
+Se ve tramado (dithering de Atkinson) en dos tintas del tema, y al pasar el ratón sale la foto real. La trama es una máscara PNG de 176×220 que se genera al construir (`src/trama.ts`, con `sharp`): cambiar la foto la cambia sola. El retrato mide 176 px (88 px en móvil) para que cada punto de la trama caiga en píxeles enteros; si cambias ese tamaño, cambia también `TRAMA`.
+
+## Movimiento
+
+- **Transiciones de página**: `<ClientRouter />` de Astro en `BaseLayout`. La línea de un caso en la portada, el titular de su página y el «siguiente caso» comparten `transition:name` (`hallazgo-<clave>`), así que uno se convierte en el otro. La marca de la sección actual del menú se desliza de un enlace a otro. Sin View Transitions el cambio de página es instantáneo.
+- **Apariciones**: lo que lleva `data-aparece` sube 12 px y gana opacidad al entrar en pantalla, una sola vez; en un `.bloque` además se dibuja su filete. Solo se oculta algo si `<html>` tiene la clase `mov`, que pone el script en línea de `BaseLayout` cuando hay JavaScript, `IntersectionObserver` y no se ha pedido menos movimiento. Lo que ya está en pantalla al cargar entra escalonado solo en la primera página de la sesión; lo que queda por encima tras un salto se da por visto.
+- **Trazos**: el signo de la cabecera y las marcas de «Mi papel» son SVG con `pathLength="1"` (clase `.tic`) y se dibujan con `stroke-dashoffset`.
+- **Resumen desplegable** de cada caso en la portada: `<details>` nativo; la altura se anima solo donde el navegador sabe (`interpolate-size`).
+- **Contador de apartado** (`Contador.astro`) en los casos y en «Cómo trabajo», **hora en España** en el pie y **cursor** tras la primera frase de la portada.
+- Todo el CSS de movimiento está al final de `global.css`, dentro de `prefers-reduced-motion: no-preference`. Con movimiento reducido o sin JavaScript el sitio es estático y completo. No hay librerías de animación.
 
 ## Añadir un caso
 
@@ -62,8 +75,8 @@ La portada tiene un hueco para un retrato, ahora vacío. Para ponerlo, guarda la
    | `titulo`, `subtitulo` | nombre del proyecto y qué es | sí |
    | `hallazgo` | lo que se descubrió, máx. 110: es el titular del caso y su línea en la portada | sí |
    | `resumen` | texto, máx. 160 | sí |
-   | `estadoTipo` | `en-uso`, `retirado` o `privado` | sí |
-   | `estadoCorto`, `estado` | estado en dos o tres palabras (con fecha si se retiró) y explicado | sí |
+   | `repo` | URL del repositorio en GitHub | no |
+   | `repoPublico` | `true` si el repositorio es público: solo entonces se enlaza, en la portada y en el caso | no (`false`) |
    | `stack` | lista de textos | sí |
    | `problema` | lista de párrafos | sí |
    | `papel` | lista de acciones | sí |
@@ -74,7 +87,7 @@ La portada tiene un hueco para un retrato, ahora vacío. Para ponerlo, guarda la
    | `fallos` | `intro` y `lista` (`titulo`, `texto`, `deteccion`, `cambio`) | no: solo si hay un fallo documentado |
    | `evidencia` | `fecha`, `intro` y `lista` (`valor`, `antes`, `etiqueta`, `nota`, `mide`, `noMide`, `origen`) | sí; `mide` y `noMide` son obligatorios en cada dato |
    | `limites` | lista de textos: lo que sigue sin verificar | sí |
-   | `enlaces` | lista de `etiqueta` y `url` completa | no |
+   | `enlaces` | lista de `etiqueta` y `url` completa (sin el repositorio, que va en `repo`) | no |
    | `orden` | entero (orden ascendente) | sí |
    | `fecha` | `AAAA-MM-DD` | sí |
 
@@ -84,6 +97,7 @@ La portada tiene un hueco para un retrato, ahora vacío. Para ponerlo, guarda la
 
 - El código de los proyectos lo escribieron agentes de IA dirigidos por Pablo. Se dice así en `autoria`; nunca «escribí el código».
 - Cada caso se titula con lo que se descubrió (`hallazgo`), no con el nombre del proyecto.
+- El sitio es un escaparate de lo construido: no se dice si un proyecto está en uso, retirado o es privado. Un caso cuenta el problema, las decisiones, la evidencia y lo que falló.
 - Todo dato lleva su fecha y, a su lado, qué mide y qué no mide.
 - Un fallo solo se cuenta si está documentado; si no lo está, el caso no lleva `fallos`.
 - `limites` es obligatorio: lo que no está verificado se cuenta.

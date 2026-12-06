@@ -3,9 +3,6 @@ titulo: "Sistema de orquestadores y Supervisor"
 subtitulo: "Un agente coordinador por proyecto y una auditoría diaria"
 hallazgo: "Una regla prohibía un modo de razonamiento caro y, al nombrarlo, lo activaba"
 resumen: "Un orquestador de IA por proyecto, reglas en un único fichero y un Supervisor que audita a diario. A mí solo me llega lo que me toca decidir."
-estadoTipo: en-uso
-estadoCorto: "En uso"
-estado: "En uso desde el 2026-11-16. Es un sistema propio: las reglas y los estados reales no son públicos."
 orden: 2
 fecha: 2026-11-16
 stack:

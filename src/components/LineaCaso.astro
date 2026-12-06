@@ -1,9 +1,10 @@
 ---
-// Un caso en la portada: una línea con lo que se descubrió, el nombre del proyecto y su estado.
-// Toda la fila es el enlace.
-import Estado from './Estado.astro';
+// Un caso en la portada: una línea con lo que se descubrió, el nombre del proyecto y, si su repositorio
+// es público, el enlace a GitHub. Toda la fila es el enlace al caso; el resumen se despliega sin salir
+// de la portada (<details>, funciona sin JavaScript).
 import Flecha from './Flecha.astro';
 import { rutaProyecto, type Locale } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
 import { dosCifras, type Proyecto } from '../proyectos';
 
 interface Props {
@@ -13,21 +14,50 @@ interface Props {
 }
 
 const { locale, proyecto, numero } = Astro.props;
-const { titulo, hallazgo, estadoTipo, estadoCorto } = proyecto.entrada.data;
+const t = textos(locale).portada;
+const { titulo, subtitulo, hallazgo, resumen, repo, repoPublico } = proyecto.entrada.data;
+const ruta = rutaProyecto(proyecto.clave, locale);
 ---
 
-<li class="linea">
+<li class="linea" data-aparece>
   <span class="linea-num mono" aria-hidden="true">{dosCifras(numero)}</span>
-  <h3>
-    <a href={rutaProyecto(proyecto.clave, locale)}>
-      {hallazgo}
+  <!-- El mismo nombre de transición que el titular del caso: al entrar, la línea se convierte en él. -->
+  <h3 transition:name={`hallazgo-${proyecto.clave}`}>
+    <a href={ruta}>
+      <span class="linea-texto">{hallazgo}</span>
       <Flecha tam={16} />
     </a>
   </h3>
-  <p class="linea-meta">
-    <span class="linea-nombre mono">{titulo}</span>
-    <Estado tipo={estadoTipo} texto={estadoCorto} />
-  </p>
+  <div class="linea-pie">
+    <p class="linea-meta">
+      <span class="linea-nombre mono">{titulo}</span>
+      {
+        repo && repoPublico && (
+          <a class="linea-repo enlace-flecha" href={repo} rel="noopener" aria-label={t.repoDe(titulo)}>
+            {t.repo}
+            <Flecha dir="fuera" tam={12} />
+          </a>
+        )
+      }
+    </p>
+    <details class="linea-resumen despliegue">
+      <summary>
+        <span class="resumen-abrir">{t.resumen.abrir}</span>
+        <span class="resumen-cerrar">{t.resumen.cerrar}</span>
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+          <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+          ></path>
+        </svg>
+      </summary>
+      <div class="linea-detalle">
+        <p><strong>{subtitulo}.</strong> {resumen}</p>
+        <a class="enlace-flecha" href={ruta}>
+          {t.resumen.leer}
+          <Flecha tam={13} />
+        </a>
+      </div>
+    </details>
+  </div>
 </li>
 
 <style>
@@ -72,6 +102,16 @@ const { titulo, hallazgo, estadoTipo, estadoCorto } = proyecto.entrada.data;
     inset: 0;
   }
 
+  /* Subrayado que crece desde la izquierda, línea a línea si el título ocupa varias */
+  .linea-texto {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+  }
+
+  .linea:hover .linea-texto,
+  h3 a:focus-visible .linea-texto {
+    background-size: 100% 1px;
+  }
+
   /* La flecha va en línea tras la última palabra, también si el título ocupa dos líneas */
   h3 a :global(svg) {
     display: inline-block;
@@ -84,26 +124,143 @@ const { titulo, hallazgo, estadoTipo, estadoCorto } = proyecto.entrada.data;
     color: var(--c-acento);
   }
 
-  .linea-meta {
+  .linea-pie {
     grid-column: 2;
+    display: grid;
+    gap: var(--esp-2);
+  }
+
+  .linea-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--esp-1) var(--esp-3);
+    font-size: var(--t-s);
   }
 
   .linea-nombre {
-    font-size: var(--t-s);
     color: var(--c-suave);
   }
 
+  /* Lo que se puede pulsar dentro de la fila va por encima del enlace que la cubre */
+  .linea-repo,
+  .linea-resumen {
+    position: relative;
+    z-index: 1;
+  }
+
+  .linea-repo {
+    font-family: var(--fuente-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .linea-repo:hover {
+    text-decoration-color: currentColor;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    width: fit-content;
+    font-family: var(--fuente-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-suave);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--c-acento);
+  }
+
+  .resumen-cerrar,
+  [open] .resumen-abrir {
+    display: none;
+  }
+
+  [open] .resumen-cerrar {
+    display: inline;
+  }
+
+  [open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  .linea-detalle {
+    display: grid;
+    gap: var(--esp-2);
+    justify-items: start;
+    max-width: var(--ancho-prosa);
+    padding-top: var(--esp-2);
+    font-size: var(--t-s);
+    line-height: 1.55;
+    color: var(--c-suave);
+  }
+
+  .linea-detalle strong {
+    color: var(--c-texto);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    h3 a :global(svg) {
-      transition: transform 160ms ease;
+    h3 a :global(svg),
+    summary svg {
+      transition: transform var(--dur-2) var(--curva);
     }
 
     .linea:hover h3 a :global(svg) {
       transform: translateX(3px);
+    }
+
+    .linea-texto {
+      transition: background-size var(--dur-3) var(--curva);
+    }
+  }
+
+  /* Con ratón: al señalar una fila, los títulos de las demás bajan a gris (siguen cumpliendo AA). */
+  @media (hover: hover) and (pointer: fine) {
+    :global(.lineas:has(> .linea:hover)) .linea:not(:hover) h3 a {
+      color: var(--c-suave);
+    }
+  }
+
+  @media (min-width: 44rem) {
+    /* El botón del resumen sube a la derecha de la línea de datos; al abrirse, el texto queda debajo. */
+    .linea-pie {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .linea-meta,
+    .linea-resumen {
+      grid-area: 1 / 1;
+    }
+
+    .linea-meta {
+      padding-right: 11rem;
+    }
+
+    /* La caja del desplegable tapa la línea de datos: solo reaccionan su botón y su texto. */
+    .linea-resumen {
+      pointer-events: none;
+    }
+
+    summary,
+    .linea-detalle {
+      pointer-events: auto;
+    }
+
+    summary {
+      margin-left: auto;
     }
   }
 

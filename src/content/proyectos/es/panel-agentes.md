@@ -3,9 +3,8 @@ titulo: "panel-agentes"
 subtitulo: "Monitor local de agentes de IA"
 hallazgo: "Una revisión independiente encontró 21 problemas. 20 eran reales"
 resumen: "Panel local y de solo lectura que muestra en vivo qué agentes de IA trabajan, cuáles esperan y cuáles se han atascado."
-estadoTipo: privado
-estadoCorto: "Privado"
-estado: "Repositorio privado: no hay enlace, demo ni vídeo. Solo se ejecuta en local y solo monitoriza."
+repo: "https://github.com/pablosalme/panel-agentes"
+repoPublico: true
 orden: 3
 fecha: 2026-11-24
 stack:
@@ -19,7 +18,7 @@ problema:
   - "Quien trabaja con muchos agentes de IA a la vez en T3 Code, con un orquestador por proyecto, agentes hijo y subagentes, pierde de vista qué está trabajando, qué espera una respuesta y qué se ha atascado o ha fallado."
   - "El panel lo muestra en vivo, de un vistazo y en solo lectura."
 papel:
-  - "Definí el producto y sus límites: solo monitoriza, solo en local y con repositorio privado."
+  - "Definí el producto y sus límites: solo monitoriza y solo en local."
   - "Dirigí y prioricé cada iteración."
   - "Pedí revisiones independientes a otros modelos."
 autoria: "El código lo escribieron agentes de IA (Claude Opus y Claude Fable) coordinados por orquestadores, con revisión de otros modelos. No es código escrito a mano por mí."
@@ -94,5 +93,5 @@ limites:
   - "Solo está probado en Chrome sin interfaz, no en otros navegadores."
   - "Sin probar con lector de pantalla."
   - "Sin probar tras un reinicio del Mac."
-  - "El repositorio es privado: no hay enlace, demo ni vídeo."
+  - "No hay demo ni vídeo."
 ---

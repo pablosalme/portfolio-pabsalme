@@ -62,9 +62,11 @@ const es = {
     ahora: 'Ahora',
     ahoraFecha: '2026-12-06',
     ahoraTexto: [
-      'Fuera del trabajo mantengo en marcha un sistema de 13 orquestadores de IA con auditoría diaria, y un editor que monta mis vídeos.',
-      'Lo último que retiré fue t3-autopilot, el 2026-11-23.',
+      'Fuera del trabajo construyo software con agentes de IA: un sistema de 13 orquestadores con auditoría diaria, un panel local que monitoriza a los agentes y un editor que monta mis vídeos.',
     ],
+    resumen: { abrir: 'Ver resumen', cerrar: 'Cerrar resumen', leer: 'Leer el caso' },
+    repo: 'GitHub',
+    repoDe: (proyecto: string) => `Repositorio de ${proyecto} en GitHub`,
     casos: 'Casos',
     casosNota: 'Cuatro proyectos propios. Cada uno se titula con lo que descubrí al hacerlo.',
     mas: 'Más',
@@ -86,9 +88,10 @@ const es = {
     volver: 'Casos',
     caso: 'Caso',
     de: 'de',
-    estado: 'Estado',
     stack: 'Stack',
     enlaces: 'Enlaces',
+    repo: 'Repositorio en GitHub',
+    seccion: 'Apartado',
     sinEnlaces: 'Sin enlaces públicos.',
     problema: 'Problema',
     papel: 'Mi papel',
@@ -278,6 +281,7 @@ const es = {
   pie: {
     nota: 'El código de este sitio lo escribieron agentes de IA bajo mi dirección.',
     actualizado: 'Última actualización',
+    hora: 'Hora en España',
   },
 };
 
@@ -313,9 +317,11 @@ const en: Textos = {
     ahora: 'Now',
     ahoraFecha: '2026-12-06',
     ahoraTexto: [
-      'Outside work I keep a system of 13 AI orchestrators running, with a daily audit, and an editor that cuts my videos.',
-      'The last thing I retired was t3-autopilot, on 2026-11-23.',
+      'Outside work I build software with AI agents: a system of 13 orchestrators with a daily audit, a local dashboard that monitors the agents and an editor that cuts my videos.',
     ],
+    resumen: { abrir: 'Show summary', cerrar: 'Hide summary', leer: 'Read the case' },
+    repo: 'GitHub',
+    repoDe: (proyecto: string) => `${proyecto} repository on GitHub`,
     casos: 'Cases',
     casosNota: 'Four projects of my own. Each one is titled with what I found out by building it.',
     mas: 'More',
@@ -337,9 +343,10 @@ const en: Textos = {
     volver: 'Cases',
     caso: 'Case',
     de: 'of',
-    estado: 'Status',
     stack: 'Stack',
     enlaces: 'Links',
+    repo: 'Repository on GitHub',
+    seccion: 'Section',
     sinEnlaces: 'No public links.',
     problema: 'Problem',
     papel: 'My role',
@@ -528,6 +535,7 @@ const en: Textos = {
   pie: {
     nota: 'The code for this site was written by AI agents under my direction.',
     actualizado: 'Last updated',
+    hora: 'Time in Spain',
   },
 };
 

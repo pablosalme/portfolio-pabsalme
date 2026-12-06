@@ -19,18 +19,18 @@ const t = textos(locale).trayectoria;
 >
   <div class="contenedor">
     <header class="cabecera-pagina">
-      <p class="rotulo">{t.tituloPagina}</p>
-      <h1 class="titular">{t.titulo}</h1>
-      <p class="entrada">{t.entrada}</p>
+      <p class="rotulo" data-aparece>{t.tituloPagina}</p>
+      <h1 class="titular" data-aparece>{t.titulo}</h1>
+      <p class="entrada" data-aparece>{t.entrada}</p>
     </header>
 
-    <section class="bloque" aria-labelledby="s-etapas">
+    <section class="bloque" data-aparece aria-labelledby="s-etapas">
       <h2 class="rotulo" id="s-etapas">{t.etapasTitulo}</h2>
       <div class="bloque-cuerpo">
         <ol class="etapas" role="list">
           {
             t.etapas.map(({ desde, hasta, titulo, texto }) => (
-              <li class:list={{ 'etapa-abierta': !hasta }}>
+              <li class:list={{ 'etapa-abierta': !hasta }} data-aparece>
                 <p class="etapa-fechas mono">
                   <time datetime={desde}>{desde}</time>
                   <span aria-hidden="true"> – </span>
@@ -48,7 +48,7 @@ const t = textos(locale).trayectoria;
       </div>
     </section>
 
-    <section class="bloque" aria-labelledby="s-nota">
+    <section class="bloque" data-aparece aria-labelledby="s-nota">
       <h2 class="rotulo" id="s-nota">{t.nota}</h2>
       <div class="bloque-cuerpo prosa">
         <p>{t.notaTexto}</p>

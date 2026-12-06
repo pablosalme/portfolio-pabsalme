@@ -3,9 +3,8 @@ titulo: "panel-agentes"
 subtitulo: "Local monitor for AI agents"
 hallazgo: "An independent review found 21 issues. 20 were real"
 resumen: "A local, read-only dashboard that shows live which AI agents are working, which are waiting and which are stuck."
-estadoTipo: privado
-estadoCorto: "Private"
-estado: "Private repository: there is no link, demo or video. It only runs locally and it only monitors."
+repo: "https://github.com/pablosalme/panel-agentes"
+repoPublico: true
 orden: 3
 fecha: 2026-11-24
 stack:
@@ -19,7 +18,7 @@ problema:
   - "Anyone running many AI agents at once in T3 Code, with one orchestrator per project, child agents and subagents, loses track of what is working, what is waiting for an answer and what is stuck or has failed."
   - "The dashboard shows it live, at a glance and read-only."
 papel:
-  - "I defined the product and its limits: it only monitors, only locally, with a private repository."
+  - "I defined the product and its limits: it only monitors, and only locally."
   - "I directed and prioritised every iteration."
   - "I asked other models for independent reviews."
 autoria: "The code was written by AI agents (Claude Opus and Claude Fable) coordinated by orchestrators, with review from other models. It is not code I wrote by hand."
@@ -94,5 +93,5 @@ limites:
   - "Only tested in headless Chrome, not in other browsers."
   - "Not tested with a screen reader."
   - "Not tested after a Mac restart."
-  - "The repository is private: there is no link, demo or video."
+  - "There is no demo or video."
 ---

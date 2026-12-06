@@ -1,9 +1,10 @@
 ---
 import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import SelectorIdioma from '../components/SelectorIdioma.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { ACTUALIZADO } from '../actualizado';
+import { ACTUALIZADO, COMMIT } from '../actualizado';
 import { CONTACTO, SITIO } from '../consts';
 import { localeActual } from '../i18n/locale';
 import {
@@ -59,21 +60,105 @@ const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : `${SITIO.nombre
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const imagenAbsoluta = new URL(imagenOg, Astro.site);
 const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
+
+// Transición entre páginas: la saliente se apaga rápido y la entrante sube un poco (global.css).
+const entra = {
+  name: 'pagina-entra',
+  duration: '360ms',
+  easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+  delay: '90ms',
+  fillMode: 'both',
+};
+const sale = { name: 'pagina-sale', duration: '150ms', easing: 'ease-in', fillMode: 'both' };
+const transicionPagina = {
+  forwards: { old: sale, new: entra },
+  backwards: { old: sale, new: entra },
+};
 ---
 
 <!doctype html>
-<html lang={HREFLANG[locale]}>
+<html lang={HREFLANG[locale]} transition:animate={transicionPagina}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Tema antes de pintar, para evitar parpadeo. La clase `js` enseña el conmutador de tema. -->
+    <!--
+      Antes de pintar: tema guardado, clase `js` (enseña lo que necesita JavaScript) y clase `mov`
+      (activa las apariciones de global.css). Va en línea para no depender de ningún fichero: si este
+      script no corre, no se oculta nada. Al cambiar de página el router sustituye los atributos de
+      <html>, así que todo se vuelve a aplicar en `astro:after-swap`.
+    -->
     <script is:inline>
-      document.documentElement.classList.add('js');
-      try {
-        const t = localStorage.getItem('tema');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-      } catch {}
+      (() => {
+        const raiz = document.documentElement;
+        const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let observador;
+        let pendientes = new Set();
+        // Primera página de la sesión: lo que ya está en pantalla entra escalonado. Después, no.
+        let primera = false;
+        try {
+          primera = !sessionStorage.getItem('visto');
+          sessionStorage.setItem('visto', '1');
+        } catch {}
+
+        const base = () => {
+          raiz.classList.add('js');
+          try {
+            const t = localStorage.getItem('tema');
+            if (t === 'light' || t === 'dark') raiz.dataset.theme = t;
+          } catch {}
+          if (!reducido.matches && 'IntersectionObserver' in window) raiz.classList.add('mov');
+        };
+
+        const preparar = (escalonar) => {
+          if (!raiz.classList.contains('mov')) return;
+          try {
+            if (observador) observador.disconnect();
+            const ver = (el, retardo) => {
+              if (retardo === null) el.classList.add('inmediato');
+              else el.style.setProperty('--retardo', retardo * 70 + 'ms');
+              el.classList.add('visto');
+              pendientes.delete(el);
+              observador.unobserve(el);
+            };
+            observador = new IntersectionObserver(
+              (entradas) => {
+                let i = 0;
+                for (const { isIntersecting, target } of entradas) {
+                  if (isIntersecting) ver(target, Math.min(i++, 5));
+                }
+                // Lo que quedó por encima sin llegar a verse (un salto a un ancla, la tecla Fin) se da
+                // por visto sin animar: al volver hacia arriba no hay huecos ni nada que se mueva.
+                for (const el of pendientes) {
+                  if (el.getBoundingClientRect().bottom < 0) ver(el, null);
+                }
+              },
+              { rootMargin: '0px 0px -6% 0px' },
+            );
+            pendientes = new Set();
+            const alto = window.innerHeight;
+            let i = 0;
+            for (const el of document.querySelectorAll('[data-aparece]')) {
+              if (el.getBoundingClientRect().top < alto) ver(el, escalonar ? Math.min(i++, 8) : null);
+              else {
+                pendientes.add(el);
+                observador.observe(el);
+              }
+            }
+            if (escalonar) raiz.classList.add('estreno');
+          } catch {
+            raiz.classList.remove('mov');
+          }
+        };
+
+        base();
+        document.addEventListener('DOMContentLoaded', () => preparar(primera));
+        document.addEventListener('astro:after-swap', () => {
+          base();
+          preparar(false);
+        });
+      })();
     </script>
+    <ClientRouter fallback="swap" />
 
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
@@ -134,10 +219,12 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
   </head>
   <body>
     <a class="saltar" href="#contenido">{t.saltar}</a>
-    <header class="cabecera">
+    <header class="cabecera" transition:name="cabecera">
       <div class="contenedor cabecera-interior">
         <a class="marca" href={rutaInicio(locale)} aria-label={`${SITIO.nombre}: ${t.irAlInicio}`}>
-          <span class="marca-signo" aria-hidden="true"></span>
+          <svg class="tic marca-signo" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+            <path d="M2 7.5l3.5 3.5L12 3" pathLength="1"></path>
+          </svg>
           {SITIO.nombre}
         </a>
         <nav class="nav" aria-label={t.nav.etiqueta}>
@@ -152,6 +239,7 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
                     }
                   >
                     {texto}
+                    {clave === seccion && <span class="nav-marca" transition:name="nav-marca" />}
                   </a>
                 </li>
               ))
@@ -172,7 +260,15 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
     <footer class="pie">
       <div class="contenedor pie-interior">
         <p class="pie-fecha">
-          {t.pie.actualizado}:{' '}<time class="mono" datetime={ACTUALIZADO}>{ACTUALIZADO}</time>
+          <span class="pie-dato">
+            {t.pie.actualizado}:{' '}<time class="mono" datetime={ACTUALIZADO}>{ACTUALIZADO}</time>
+            {COMMIT && <span class="mono pie-commit">{COMMIT}</span>}
+          </span>
+          <!-- Hora actual en España: la rellena src/scripts/sitio.ts; sin JavaScript no se muestra. -->
+          <span class="pie-dato pie-hora" data-hora hidden>
+            <span class="pie-latido" aria-hidden="true"></span>
+            {t.pie.hora}:{' '}<time class="mono" data-hora-valor></time>
+          </span>
         </p>
         <p class="pie-nota">{t.pie.nota}</p>
         <ul class="pie-enlaces" role="list">
@@ -190,6 +286,10 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
     </footer>
   </body>
 </html>
+
+<script>
+  import '../scripts/sitio.ts';
+</script>
 
 <style>
   .saltar {
@@ -241,19 +341,61 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
     display: block;
     padding-block: 0.7rem;
     font-size: var(--t-s);
+    position: relative;
     font-weight: 520;
     color: var(--c-suave);
     text-decoration: none;
-    box-shadow: inset 0 -2px 0 transparent;
+  }
+
+  /* Subrayado que crece desde la izquierda al pasar por encima */
+  .nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--c-linea-fuerte);
+    transform: scaleX(0);
+    transform-origin: left center;
   }
 
   .nav a:hover {
     color: var(--c-texto);
   }
 
+  .nav a:hover::after {
+    transform: scaleX(1);
+  }
+
   .nav a[aria-current] {
     color: var(--c-texto);
-    box-shadow: inset 0 -2px 0 var(--c-acento);
+  }
+
+  /* Marca de la sección actual. Con transiciones de vista se desliza de un enlace a otro. */
+  .nav-marca {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 2px;
+    background: var(--c-acento);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav a::after {
+      transition: transform var(--dur-3) var(--curva);
+    }
+
+    /* El signo se dibuja en la primera página de la sesión y se vuelve a trazar al pasar por encima. */
+    :global(.mov.estreno) .marca-signo path {
+      animation: dibuja 700ms ease-out 250ms both;
+    }
+
+    .marca:hover .marca-signo path {
+      animation: dibuja 420ms ease-out both;
+    }
+
+    .pie-latido {
+      animation: parpadea 1.6s ease-in-out 3;
+    }
   }
 
   .marca {
@@ -266,13 +408,10 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
     text-decoration: none;
   }
 
-  /* Signo de la marca: una marca de verificación reducida a dos trazos. */
+  /* Signo de la marca: una marca de verificación reducida a dos trazos (.tic en global.css). */
   .marca-signo {
-    width: 0.5rem;
+    width: 0.875rem;
     height: 0.875rem;
-    border: solid var(--c-acento);
-    border-width: 0 2px 2px 0;
-    transform: translateY(-0.15rem) rotate(40deg);
   }
 
   .cabecera-acciones {
@@ -292,6 +431,30 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
   .pie-interior {
     display: grid;
     gap: var(--esp-2);
+  }
+
+  .pie-fecha {
+    display: grid;
+    gap: var(--esp-1);
+  }
+
+  .pie-commit {
+    margin-left: 0.6em;
+  }
+
+  .pie-hora:not([hidden]) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+
+  /* Punto que late tres veces al cargar: la hora es la de ahora mismo */
+  .pie-latido {
+    align-self: center;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--c-acento);
   }
 
   .pie-nota {
