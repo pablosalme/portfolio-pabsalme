@@ -474,6 +474,11 @@ main {
     animation: dibuja 420ms ease-out calc(var(--retardo, 0ms) + 260ms) both;
   }
 
+  /* Las barras de la evidencia crecen desde la izquierda cuando llega su dato. */
+  .mov [data-aparece].visto:not(.inmediato) .barra {
+    animation: traza 900ms var(--curva-entrada) calc(var(--retardo, 0ms) + 160ms) both;
+  }
+
   /* Despliegue del resumen de un caso (<details>), donde el navegador sabe animar la altura. */
   @supports (interpolate-size: allow-keywords) {
     .despliegue {

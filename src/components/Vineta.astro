@@ -1,0 +1,201 @@
+---
+// Viñeta de un caso: su hallazgo dibujado con los datos del propio caso. Va en su fila de la portada y en
+// la cabecera de su página. Es un SVG estático que toma los colores del tema; no añade información que no
+// esté ya en el titular y en la evidencia, así que va oculto a lectores de pantalla.
+// Las cifras salen del contenido del caso (src/content/proyectos/): si cambian allí, cámbialas aquí.
+import type { Locale } from '../i18n/rutas';
+
+interface Props {
+  clave: string;
+  locale: Locale;
+}
+
+const { clave, locale } = Astro.props;
+
+const TEXTOS = {
+  es: {
+    autopilot: 'sin cuota ≠ fallo',
+    orquestadores: '13 + 1 que los audita',
+    panel: '20 de 21 eran reales',
+    editorAntes: '43,2 ms · transcriptor',
+    editorDespues: '19,1 ms · alineador',
+    editor: 'error medio por palabra',
+  },
+  en: {
+    autopilot: 'out of quota ≠ failure',
+    orquestadores: '13 + 1 auditing them',
+    panel: '20 of 21 were real',
+    editorAntes: '43.2 ms · transcriber',
+    editorDespues: '19.1 ms · aligner',
+    editor: 'mean error per word',
+  },
+} as const;
+
+const t = TEXTOS[locale];
+
+// 13 orquestadores en fila y 21 problemas en una rejilla de 7 × 3.
+const orquestadores = Array.from({ length: 13 }, (_, i) => 14 + (i * 164) / 12);
+const problemas = Array.from({ length: 21 }, (_, i) => ({
+  x: 40 + (i % 7) * 20,
+  y: 18 + Math.floor(i / 7) * 20,
+  real: i < 20,
+}));
+// Barras del editor a escala: 43,2 ms ocupa todo el ancho.
+const ANCHO = 172;
+const anchoAlineador = Math.round((ANCHO * 19.1) / 43.2);
+
+const CONOCIDAS = ['t3-autopilot', 'orquestadores', 'panel-agentes', 'editor-video'];
+---
+
+{
+  CONOCIDAS.includes(clave) && (
+    <span class="vineta">
+      <svg viewBox="0 0 200 112" aria-hidden="true" focusable="false">
+        {clave === 't3-autopilot' && (
+          <>
+            <text class="cifra" x="13" y="48">
+              3 min
+            </text>
+            {/* La cuota del plan, vacía: queda un resto. */}
+            <rect class="marco" x="14.5" y="61.5" width="171" height="13" rx="2" />
+            <rect class="lleno" x="17" y="64" width="5" height="8" rx="1" />
+            <text class="pie" x="14" y="99">
+              {t.autopilot}
+            </text>
+          </>
+        )}
+
+        {clave === 'orquestadores' && (
+          <>
+            {/* Yo arriba, los 13 orquestadores en fila y el Supervisor que los audita. */}
+            <circle class="tinta" cx="100" cy="12" r="5" />
+            <path class="trazo" d="M100 17v9M18 26h164" />
+            {orquestadores.map((x) => (
+              <>
+                <path class="trazo" d={`M${(x + 4).toFixed(2)} 26v7`} />
+                <rect class="lleno" x={x.toFixed(2)} y="33" width="8" height="8" rx="1.5" />
+              </>
+            ))}
+            <path class="trazo punteado" d="M18 41v10h164v-10M100 51v8" />
+            <circle class="anillo" cx="100" cy="66" r="6.5" />
+            <text class="pie" x="14" y="99">
+              {t.orquestadores}
+            </text>
+          </>
+        )}
+
+        {clave === 'panel-agentes' && (
+          <>
+            {problemas.map(({ x, y, real }) => (
+              <circle class={real ? 'lleno' : 'hueco'} cx={x} cy={y} r="6" />
+            ))}
+            <text class="pie" x="14" y="99">
+              {t.panel}
+            </text>
+          </>
+        )}
+
+        {clave === 'editor-video' && (
+          <>
+            <text class="rotulo-barra" x="14" y="17">
+              {t.editorAntes}
+            </text>
+            <rect class="apagado" x="14" y="23" width={ANCHO} height="12" rx="1.5" />
+            <text class="rotulo-barra destacado" x="14" y="55">
+              {t.editorDespues}
+            </text>
+            <rect class="lleno" x="14" y="61" width={anchoAlineador} height="12" rx="1.5" />
+            <text class="pie" x="14" y="99">
+              {t.editor}
+            </text>
+          </>
+        )}
+      </svg>
+    </span>
+  )
+}
+
+<style>
+  .vineta {
+    display: block;
+    border-radius: var(--radio);
+    background: var(--c-acento-fondo);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  /* `color` acompaña a `fill` para que las comprobaciones de contraste lean el color real del texto. */
+  text {
+    font-family: var(--fuente-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--c-texto);
+    fill: var(--c-texto);
+  }
+
+  .cifra {
+    font-family: var(--fuente-base);
+    font-size: 38px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+  }
+
+  .pie {
+    color: var(--c-suave);
+    fill: var(--c-suave);
+  }
+
+  .rotulo-barra {
+    color: var(--c-suave);
+    fill: var(--c-suave);
+  }
+
+  .rotulo-barra.destacado {
+    color: var(--c-acento);
+    fill: var(--c-acento);
+    font-weight: 600;
+  }
+
+  .lleno {
+    fill: var(--c-acento);
+  }
+
+  .tinta {
+    fill: var(--c-texto);
+  }
+
+  .apagado {
+    fill: var(--c-suave);
+    opacity: 0.35;
+  }
+
+  .marco,
+  .hueco,
+  .anillo,
+  .trazo {
+    fill: none;
+    stroke: var(--c-texto);
+    stroke-width: 1;
+  }
+
+  .hueco {
+    stroke: var(--c-suave);
+    stroke-dasharray: 3 2.5;
+  }
+
+  .anillo {
+    stroke: var(--c-acento);
+    stroke-width: 2;
+  }
+
+  .trazo {
+    stroke: var(--c-suave);
+  }
+
+  .punteado {
+    stroke-dasharray: 2 3;
+  }
+</style>

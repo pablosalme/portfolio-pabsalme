@@ -16,7 +16,7 @@ for (const locale of LOCALES) {
   const t = textos(locale);
   paginas[`${locale}/portada`] = {
     titulo: SITIO.nombre,
-    descripcion: t.portada.frases[1],
+    descripcion: t.portada.frase,
   };
   paginas[`${locale}/metodo`] = { titulo: t.metodo.tituloPagina, descripcion: t.metodo.titulo };
   paginas[`${locale}/trayectoria`] = {

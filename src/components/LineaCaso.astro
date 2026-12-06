@@ -1,8 +1,9 @@
 ---
-// Un caso en la portada: una línea con lo que se descubrió, el nombre del proyecto y, si su repositorio
-// es público, el enlace a GitHub. Toda la fila es el enlace al caso; el resumen se despliega sin salir
+// Un caso en la portada: una línea con lo que se descubrió, su viñeta (el hallazgo dibujado con sus datos),
+// el nombre del proyecto y, si su repositorio es público, el enlace a GitHub. Toda la fila es el enlace al caso; el resumen se despliega sin salir
 // de la portada (<details>, funciona sin JavaScript).
 import Flecha from './Flecha.astro';
+import Vineta from './Vineta.astro';
 import { rutaProyecto, type Locale } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
 import { dosCifras, type Proyecto } from '../proyectos';
@@ -28,6 +29,9 @@ const ruta = rutaProyecto(proyecto.clave, locale);
       <Flecha tam={16} />
     </a>
   </h3>
+  <div class="linea-vineta">
+    <Vineta clave={proyecto.clave} locale={locale} />
+  </div>
   <div class="linea-pie">
     <p class="linea-meta">
       <span class="linea-nombre mono">{titulo}</span>
@@ -122,6 +126,12 @@ const ruta = rutaProyecto(proyecto.clave, locale);
 
   .linea:hover h3 a {
     color: var(--c-acento);
+  }
+
+  /* La viñeta va bajo el titular en móvil y a la derecha de la fila en pantallas anchas. */
+  .linea-vineta {
+    grid-column: 2;
+    max-width: 17rem;
   }
 
   .linea-pie {
@@ -266,9 +276,17 @@ const ruta = rutaProyecto(proyecto.clave, locale);
 
   @media (min-width: 56rem) {
     .linea {
-      grid-template-columns: 2.25rem minmax(0, 1fr);
+      grid-template-columns: 2.25rem minmax(0, 1fr) 13.75rem;
       column-gap: var(--esp-3);
-      row-gap: 0.25rem;
+      row-gap: var(--esp-2);
+      align-items: start;
+    }
+
+    .linea-vineta {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      max-width: none;
+      margin-left: var(--esp-3);
     }
   }
 </style>

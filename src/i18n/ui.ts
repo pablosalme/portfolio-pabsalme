@@ -46,11 +46,8 @@ const es = {
     trayectoria: 'Trayectoria',
   },
   portada: {
-    /** Dos frases de hechos: quién soy y cómo trabajo en mis proyectos. */
-    frases: [
-      'Soy Pablo Salmerón, Software & Validation Engineer.',
-      'En mis proyectos propios el código lo escriben agentes de IA: yo decido qué se construye y compruebo que funciona.',
-    ],
+    /** Subtítulo: una línea con qué hago y con qué. El nombre y el rol salen de src/consts.ts. */
+    frase: 'Construyo software propio con agentes de IA y valido cada entrega.',
     fotoAlt: 'Retrato de Pablo Salmerón',
     datosTitulo: 'Datos',
     datos: [
@@ -301,10 +298,7 @@ const en: Textos = {
     trayectoria: 'Background',
   },
   portada: {
-    frases: [
-      "I'm Pablo Salmerón, a Software & Validation Engineer.",
-      'In my own projects AI agents write the code: I decide what gets built and verify that it works.',
-    ],
+    frase: 'I build my own software with AI agents and validate every delivery.',
     fotoAlt: 'Portrait of Pablo Salmerón',
     datosTitulo: 'Facts',
     datos: [

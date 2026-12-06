@@ -1,6 +1,8 @@
 ---
 // Evidencia de un caso. Cada dato ocupa una fila: el valor, y a su lado qué mide y qué no mide.
 // En móvil las tres partes van una debajo de otra.
+// Si el dato es un «antes → después» con la misma unidad, lleva dos barras a escala (la mayor ocupa todo
+// el ancho). Son decorativas: las cifras ya están en el texto.
 import type { CollectionEntry } from 'astro:content';
 import Flecha from './Flecha.astro';
 import type { Locale } from '../i18n/rutas';
@@ -13,11 +15,33 @@ interface Props {
 
 const { locale, lista } = Astro.props;
 const t = textos(locale).caso;
+
+/** «43,2 ms» → { n: 43.2, unidad: 'ms' }. Los separadores dependen del idioma del texto. */
+const leer = (texto: string) => {
+  const partes = texto.trim().match(/^([\d.,]+)\s*(.*)$/);
+  if (!partes) return null;
+  const cifra = partes[1] ?? '';
+  const n = Number(locale === 'es' ? cifra.replace(/\./g, '').replace(',', '.') : cifra.replace(/,/g, ''));
+  return Number.isFinite(n) ? { n, unidad: (partes[2] ?? '').trim() } : null;
+};
+
+/** Anchos de las dos barras, en tanto por ciento, o null si el par no se puede comparar. */
+const barras = (antes: string | undefined, valor: string) => {
+  if (!antes) return null;
+  const a = leer(antes);
+  const b = leer(valor);
+  if (!a || !b || a.unidad !== b.unidad) return null;
+  const mayor = Math.max(a.n, b.n);
+  if (mayor <= 0) return null;
+  return { antes: (a.n / mayor) * 100, despues: (b.n / mayor) * 100 };
+};
+
+const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor) }));
 ---
 
 <ul class="evidencia" role="list">
   {
-    lista.map(({ valor, antes, etiqueta, nota, mide, noMide, origen }) => (
+    datos.map(({ valor, antes, etiqueta, nota, mide, noMide, origen, par }) => (
       <li class="dato" data-aparece>
         <div class="dato-cifra">
           <p class="dato-valor mono">
@@ -36,6 +60,12 @@ const t = textos(locale).caso;
               valor
             )}
           </p>
+          {par && (
+            <div class="barras" aria-hidden="true">
+              <span class="barra barra-antes" style={`--ancho: ${par.antes.toFixed(1)}%`} />
+              <span class="barra barra-despues" style={`--ancho: ${par.despues.toFixed(1)}%`} />
+            </div>
+          )}
           <p class="dato-etiqueta">{etiqueta}</p>
           {nota && <p class="dato-nota">{nota}</p>}
           {origen && <p class:list={['dato-origen', 'rotulo', `origen-${origen}`]}>{t.origen[origen]}</p>}
@@ -107,6 +137,30 @@ const t = textos(locale).caso;
 
   .dato-antes {
     color: var(--c-suave);
+  }
+
+  /* Barras a escala del antes y el después. Un valor de 0 deja una marca de 2 px. */
+  .barras {
+    display: grid;
+    gap: 3px;
+    margin-block: 0.35rem 0.5rem;
+    max-width: 17rem;
+  }
+
+  .barra {
+    display: block;
+    width: max(var(--ancho), 2px);
+    height: 0.5rem;
+    border-radius: 1px;
+    transform-origin: left center;
+  }
+
+  .barra-antes {
+    background: color-mix(in srgb, var(--c-suave) 45%, transparent);
+  }
+
+  .barra-despues {
+    background: var(--c-acento);
   }
 
   .dato-etiqueta {

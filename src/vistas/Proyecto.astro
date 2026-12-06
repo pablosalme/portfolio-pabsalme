@@ -8,6 +8,7 @@ import Evidencia from '../components/Evidencia.astro';
 import Flecha from '../components/Flecha.astro';
 import Flujo from '../components/Flujo.astro';
 import VideoAutopilot from '../components/VideoAutopilot.astro';
+import Vineta from '../components/Vineta.astro';
 import { localeActual } from '../i18n/locale';
 import { alternativasProyecto, rutaInicio, rutaProyecto } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
@@ -50,28 +51,34 @@ const num = () => dosCifras(++n);
 >
   <article class="contenedor">
     <header class="cabecera-caso">
-      <p class="migas rotulo" data-aparece>
-        <a class="enlace-flecha" href={`${rutaInicio(locale)}#casos`}>
-          <Flecha dir="izquierda" tam={13} />
-          {t.volver}
-        </a>
-        <span aria-hidden="true">/</span>
-        <span>{t.caso} {dosCifras(indice + 1)} {t.de} {dosCifras(proyectos.length)}</span>
-      </p>
-      <!-- Mismo nombre de transición que su línea en la portada y que el «siguiente caso». -->
-      <h1 class="titular" data-aparece transition:name={`hallazgo-${clave}`}>{d.hallazgo}</h1>
-      <p class="proyecto" data-aparece>
-        <strong>{d.titulo}</strong>
-        <span class="proyecto-que">{d.subtitulo}</span>
-        {
-          repo && (
-            <a class="proyecto-repo enlace-flecha mono" href={repo} rel="noopener">
-              {repo.replace('https://', '')}
-              <Flecha dir="fuera" tam={13} />
-            </a>
-          )
-        }
-      </p>
+      <div class="cabecera-texto">
+        <p class="migas rotulo" data-aparece>
+          <a class="enlace-flecha" href={`${rutaInicio(locale)}#casos`}>
+            <Flecha dir="izquierda" tam={13} />
+            {t.volver}
+          </a>
+          <span aria-hidden="true">/</span>
+          <span>{t.caso} {dosCifras(indice + 1)} {t.de} {dosCifras(proyectos.length)}</span>
+        </p>
+        <!-- Mismo nombre de transición que su línea en la portada y que el «siguiente caso». -->
+        <h1 class="titular" data-aparece transition:name={`hallazgo-${clave}`}>{d.hallazgo}</h1>
+        <p class="proyecto" data-aparece>
+          <strong>{d.titulo}</strong>
+          <span class="proyecto-que">{d.subtitulo}</span>
+          {
+            repo && (
+              <a class="proyecto-repo enlace-flecha mono" href={repo} rel="noopener">
+                {repo.replace('https://', '')}
+                <Flecha dir="fuera" tam={13} />
+              </a>
+            )
+          }
+        </p>
+      </div>
+      <!-- El hallazgo del titular, dibujado con sus datos. -->
+      <div class="cabecera-vineta" data-aparece>
+        <Vineta clave={clave} locale={locale} />
+      </div>
       <p class="entrada" data-aparece>{d.resumen}</p>
 
       <dl class="ficha" data-aparece>
@@ -298,6 +305,11 @@ const num = () => dosCifras(++n);
     overflow-wrap: anywhere;
   }
 
+  .cabecera-vineta {
+    max-width: 22rem;
+    margin-top: var(--esp-4);
+  }
+
   .cabecera-caso .entrada {
     margin-top: var(--esp-4);
   }
@@ -521,6 +533,24 @@ const num = () => dosCifras(++n);
   }
 
   @media (min-width: 56rem) {
+    /* Titular a la izquierda y viñeta a la derecha; el resto de la cabecera, debajo y a todo el ancho. */
+    .cabecera-caso {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 22rem);
+      column-gap: var(--esp-5);
+      align-items: end;
+    }
+
+    .cabecera-vineta {
+      max-width: none;
+      margin-top: 0;
+    }
+
+    .cabecera-caso .entrada,
+    .ficha {
+      grid-column: 1 / -1;
+    }
+
     .cabecera-caso .entrada,
     .ficha,
     .siguiente {

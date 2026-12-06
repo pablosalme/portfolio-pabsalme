@@ -1,6 +1,6 @@
 ---
 // Portada, igual en los dos idiomas: el idioma sale de la URL (Astro.currentLocale).
-// Es un índice de pantalla y media: dos frases de hechos, datos en pares, «Ahora», los casos con una
+// Es un índice de pantalla y media: rol, nombre y una línea de hechos, datos en pares, «Ahora», los casos con una
 // línea cada uno y los enlaces al resto del sitio.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Contacto from '../components/Contacto.astro';
@@ -32,11 +32,12 @@ const datosEstructurados = {
   <div class="contenedor">
     <section class="portada" aria-labelledby="presentacion">
       <div class="portada-cabeza">
-        <div class="portada-frases">
-          <h1 class="titular frase" id="presentacion" data-aparece>
-            {p.frases[0]}<span class="cursor" aria-hidden="true"></span>
+        <div class="portada-texto">
+          <p class="rotulo portada-rol" data-aparece>{SITIO.rol}</p>
+          <h1 class="portada-nombre" id="presentacion" data-aparece>
+            {SITIO.nombre}<span class="cursor" aria-hidden="true"></span>
           </h1>
-          <p class="titular frase frase-2" data-aparece>{p.frases[1]}</p>
+          <p class="portada-frase" data-aparece>{p.frase}</p>
         </div>
         <Foto alt={p.fotoAlt} />
       </div>
@@ -58,8 +59,10 @@ const datosEstructurados = {
       <h2 class="rotulo" id="t-ahora">
         {p.ahora}{' '}<time class="rotulo-fecha" datetime={p.ahoraFecha}>{p.ahoraFecha}</time>
       </h2>
-      <div class="bloque-cuerpo prosa">
-        {p.ahoraTexto.map((parrafo) => <p>{parrafo}</p>)}
+      <div class="bloque-cuerpo">
+        <div class="ahora prosa">
+          {p.ahoraTexto.map((parrafo) => <p>{parrafo}</p>)}
+        </div>
       </div>
     </section>
 
@@ -111,28 +114,49 @@ const datosEstructurados = {
     gap: var(--esp-4);
   }
 
-  .portada-frases {
+  .portada-texto {
     display: grid;
-    gap: var(--esp-3);
-    max-width: 33ch;
-    font-size: clamp(1.75rem, 1.1rem + 2.6vw, 2.75rem);
+    align-content: start;
   }
 
-  .frase {
-    font-size: inherit;
+  .portada-rol {
+    color: var(--c-acento);
   }
 
-  /* La segunda frase tiene el mismo cuerpo que la primera: son dos hechos, no un titular y su bajada. */
-  .frase-2 {
+  /* El nombre es lo más grande de la página; en pantallas estrechas ocupa dos líneas. */
+  .portada-nombre {
+    margin-top: var(--esp-2);
+    font-size: clamp(2.75rem, 1.2rem + 7.2vw, 5.75rem);
+    font-weight: 660;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  /* Una sola línea en escritorio: qué hago y con qué. */
+  .portada-frase {
+    margin-top: var(--esp-4);
+    max-width: 36ch;
+    font-size: clamp(1.1875rem, 1rem + 0.9vw, 1.5rem);
     font-weight: 480;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
     color: var(--c-suave);
-    text-wrap: balance;
   }
 
-  /* Retrato: pequeño. En móvil va encima de las frases; en pantallas anchas, a la derecha. */
+  /* Retrato: en móvil va encima del nombre; en pantallas anchas, a la derecha y con más presencia. */
   .portada-cabeza :global(.foto) {
-    width: 6.5rem;
+    width: 7.5rem;
     order: -1;
+  }
+
+  /* «Ahora» es el único bloque de la portada sobre el color de acento. */
+  .ahora {
+    padding: var(--esp-3) var(--esp-4);
+    border-left: 2px solid var(--c-acento);
+    border-radius: 0 var(--radio) var(--radio) 0;
+    background: var(--c-acento-fondo);
+    font-size: var(--t-l);
+    line-height: 1.45;
   }
 
   /* Datos en pares */
@@ -224,9 +248,13 @@ const datosEstructurados = {
     }
 
     .portada-cabeza:has(:global(.foto)) {
-      grid-template-columns: minmax(0, 1fr) 11rem;
+      grid-template-columns: minmax(0, 1fr) clamp(11rem, 22vw, 15rem);
       column-gap: var(--esp-5);
-      align-items: start;
+      align-items: end;
+    }
+
+    .portada-frase {
+      max-width: none;
     }
 
     .portada-cabeza :global(.foto) {
