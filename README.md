@@ -16,7 +16,7 @@ npm run deploy:dry # build + wrangler deploy --dry-run (no publica)
 npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 ```
 
-`deploy` usa `npx wrangler@4` (no hay wrangler instalado en el proyecto) y necesita sesión de Cloudflare iniciada.
+`deploy` usa `npx wrangler@4` (no hay wrangler instalado en el proyecto) y necesita sesión de wrangler (`npx wrangler@4 login`; la de `cf` no le sirve). Publica en `pabsalme.com` y `www.pabsalme.com` como dominios personalizados del Worker, sin `workers.dev`. La redirección de www al apex es una regla de redirección de la zona, no del proyecto.
 
 ## Estructura
 
@@ -25,7 +25,7 @@ npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 - `src/content/proyectos/<slug>.md`: un caso práctico por fichero.
 - `src/pages/`: portada, `proyectos/[slug]`, 404, `og/[...route].ts` (imágenes OG) y `robots.txt.ts`.
 - `src/styles/global.css`: variables de diseño y temas claro/oscuro.
-- `wrangler.jsonc`: Cloudflare Workers Static Assets sobre `dist/`.
+- `wrangler.jsonc`: Cloudflare Workers Static Assets sobre `dist/` y dominios personalizados (apex y www).
 
 ## Añadir un proyecto
 

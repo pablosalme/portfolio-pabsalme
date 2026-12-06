@@ -1,5 +1,5 @@
 // Cloudflare Workers con Static Assets: solo sirve los ficheros de dist/, sin código de Worker.
-// Despliegue: `npm run deploy` (hace build y luego `wrangler deploy`). Requiere wrangler y sesión iniciada.
+// Despliegue: `npm run deploy` (hace build y luego `wrangler deploy`). Requiere sesión de wrangler iniciada.
 {
   "name": "portfolio-pabsalme",
   "compatibility_date": "2026-12-01",
@@ -7,7 +7,17 @@
     "directory": "./dist",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
-  }
-  // TODO: dominio propio cuando se configure el DNS de pabsalme.com, por ejemplo:
-  // "routes": [{ "pattern": "pabsalme.com", "custom_domain": true }]
+  },
+  // Dominios propios (zona pabsalme.com en esta misma cuenta). Al desplegar, Cloudflare crea
+  // los registros DNS y los certificados de cada dominio personalizado.
+  // www no redirige desde aquí: Static Assets sin código de Worker no redirige por host
+  // (_redirects solo admite rutas). Hasta que exista la regla de redirección de la zona
+  // (www → apex, 301), www sirve el mismo sitio y la etiqueta canonical apunta al apex.
+  "routes": [
+    { "pattern": "pabsalme.com", "custom_domain": true },
+    { "pattern": "www.pabsalme.com", "custom_domain": true }
+  ],
+  // Solo se publica en los dominios propios: sin subdominio workers.dev ni URL de vista previa.
+  "workers_dev": false,
+  "preview_urls": false
 }
