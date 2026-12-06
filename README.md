@@ -20,7 +20,7 @@ npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 
 ## Estructura
 
-- `src/consts.ts`: nombre, puesto, empresa actual y enlaces de contacto (GitHub y LinkedIn; el email no es público).
+- `src/consts.ts`: nombre, puesto y enlaces de contacto (GitHub y LinkedIn; el email no es público).
 - `src/i18n/rutas.ts`: idiomas, rutas de las páginas fijas (`PAGINAS`) y slug de cada caso en cada idioma (`SLUGS`).
 - `src/i18n/ui.ts`: textos de interfaz y de las páginas fijas en los dos idiomas: las dos frases de la portada, los datos en pares, el bloque «Ahora» (con su fecha), las reglas de «Cómo trabajo» y las etapas de «Trayectoria».
 - `src/actualizado.ts`: fecha de «Última actualización» del pie. Es la del último commit, leída al construir.
@@ -88,5 +88,5 @@ La portada tiene un hueco para un retrato, ahora vacío. Para ponerlo, guarda la
 - Un fallo solo se cuenta si está documentado; si no lo está, el caso no lleva `fallos`.
 - `limites` es obligatorio: lo que no está verificado se cuenta.
 - Sin nombres de clientes ni de empresas, rutas, identificadores o capturas con datos reales.
-- Soltec aparece solo como empleo actual, sin caso ni detalles internos.
-- En «Trayectoria» no entra nada que no esté en el CV: una línea por etapa, sin adornos.
+- Soltec aparece solo en «Trayectoria», como empleo actual: sin caso, sin detalles internos y fuera de la portada y del resto de páginas.
+- En «Trayectoria» no entra nada que no esté en LinkedIn o en el CV: una línea por etapa, sin adornos. Si no coinciden, manda LinkedIn.

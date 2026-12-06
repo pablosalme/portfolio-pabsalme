@@ -23,7 +23,6 @@ const datosEstructurados = {
   '@type': 'Person',
   name: SITIO.nombre,
   jobTitle: SITIO.rol,
-  worksFor: { '@type': 'Organization', name: SITIO.empresa },
   url: new URL(rutaInicio(locale), Astro.site).href,
   sameAs: CONTACTO.map(({ url }) => url),
 };

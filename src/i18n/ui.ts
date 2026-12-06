@@ -17,7 +17,7 @@ interface Regla {
 }
 
 interface Etapa {
-  /** Inicio, en AAAA-MM. */
+  /** Inicio, en AAAA-MM (o solo AAAA si la fuente no da el mes). */
   desde: string;
   /** Fin, en AAAA-MM. Si falta, la etapa sigue abierta. */
   hasta?: string;
@@ -33,7 +33,7 @@ interface EnlacePagina {
 
 const es = {
   descripcion:
-    'Pablo Salmerón, Software & Validation Engineer en Soltec. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
+    'Pablo Salmerón, Software & Validation Engineer. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
   saltar: 'Saltar al contenido',
   irAlInicio: 'Ir al inicio',
   idioma: 'Idioma',
@@ -48,15 +48,15 @@ const es = {
   portada: {
     /** Dos frases de hechos: quién soy y cómo trabajo en mis proyectos. */
     frases: [
-      'Soy Pablo Salmerón, Software & Validation Engineer en Soltec.',
+      'Soy Pablo Salmerón, Software & Validation Engineer.',
       'En mis proyectos propios el código lo escriben agentes de IA: yo decido qué se construye y compruebo que funciona.',
     ],
     fotoAlt: 'Retrato de Pablo Salmerón',
     datosTitulo: 'Datos',
     datos: [
       { etiqueta: 'Rol', valor: 'Software & Validation Engineer' },
-      { etiqueta: 'Dónde', valor: 'Soltec, equipo de Software y Testing' },
       { etiqueta: 'Desde', valor: '2026-08' },
+      { etiqueta: 'Formación', valor: 'ASIR y máster en Data and Process Analysis' },
       { etiqueta: 'Idiomas', valor: 'Español e inglés' },
     ],
     ahora: 'Ahora',
@@ -180,7 +180,7 @@ const es = {
     verCaso: 'Caso',
     alcance: 'Alcance',
     alcanceTexto:
-      'Esto describe mis proyectos propios, que son los cuatro casos de esta web. De cómo se trabaja en Soltec no cuento nada aquí.',
+      'Esto describe mis proyectos propios, que son los cuatro casos de esta web. De cómo se trabaja en mi empleo no cuento nada aquí.',
   },
   trayectoria: {
     tituloPagina: 'Trayectoria',
@@ -197,37 +197,52 @@ const es = {
         texto: 'Equipo de Software y Testing, en el área de producto. Es mi empleo actual.',
       },
       {
-        desde: '2024-06',
-        titulo: 'Proyectos propios',
+        desde: '2025',
+        hasta: '2026-08',
+        titulo: 'SumaKey · Fundador y desarrollador',
         texto:
-          'Una tienda online propia (2024–2025). SumaKey, un SaaS de fidelización del que fui fundador y desarrollador (desde 2025): autoempleo, cerrado el 2026-08-20. Desde 2026, PabloInPublic, divulgación técnica sobre IA y automatización.',
+          'SaaS de fidelización, en autoempleo. Lo cerré el 2026-08-20. En 2026 empecé además PabloInPublic, divulgación técnica sobre IA y automatización.',
       },
       {
         desde: '2024-09',
         hasta: '2025-09',
-        titulo: '42 Madrid · Programación de sistemas',
-        texto: 'C, Shell y Python, con aprendizaje entre pares. Formación cursada.',
+        titulo: '42 Madrid · Estudiante',
+        texto: 'Programación de sistemas en C, Shell y Python, con aprendizaje entre pares.',
+      },
+      {
+        desde: '2024-06',
+        hasta: '2025-05',
+        titulo: 'Proyectos freelance de IT y datos',
+        texto:
+          'Un proyecto de eCommerce propio de principio a fin: infraestructura, web, campañas y análisis de sus métricas con Power BI y Python.',
       },
       {
         desde: '2023-09',
         hasta: '2024-06',
-        titulo: 'Siemens Mobility, Madrid · Data Scientist Junior',
+        titulo: 'Siemens, Madrid · Junior Data Scientist',
         texto:
-          'Formación dual con Power BI y Python, dentro del Máster en Análisis de Datos e IA (CES Juan Pablo II y Cámara de Comercio Alemana, de 2023-09 a 2024-05).',
+          'Formación dual: cuadros de mando en Power BI y automatización con Python para el sector ferroviario. Dentro del máster en Data and Process Analysis (Big Data & AWS) del CES Juan Pablo II, de 2023-09 a 2024-05.',
       },
       {
         desde: '2021-09',
         hasta: '2023-06',
-        titulo: 'ASIR, Madrid',
+        titulo: 'ASIR · FP José Ramón Otero, Madrid',
         texto:
-          'Formación profesional en Administración de Sistemas Informáticos en Red. Antes, SMR (de 2018-09 a 2020-06).',
+          'Grado superior en Administración de Sistemas Informáticos en Red. Antes, grado medio en Sistemas Microinformáticos y Redes en el Colegio Areteia, de 2018-09 a 2020-06.',
+      },
+      {
+        desde: '2021-04',
+        hasta: '2021-06',
+        titulo: 'PhoneCloud, Madrid · Especialista IT',
+        texto:
+          'Soporte técnico de nivel 1 y 2 a clientes de empresa: VoIP, telefonía IP y equipos de red Cisco.',
       },
       {
         desde: '2020-12',
-        hasta: '2021-06',
-        titulo: 'Soporte de IT, Madrid',
+        hasta: '2021-03',
+        titulo: 'CareDesk Soluciones, Madrid · Técnico de IT',
         texto:
-          'Dos empleos seguidos de soporte: helpdesk para más de 50 usuarios y, después, soporte de VoIP y redes para clientes de empresa.',
+          'Helpdesk para más de 50 usuarios: cuentas en Active Directory, incidencias de hardware y software y mantenimiento de red.',
       },
     ] satisfies Etapa[] as Etapa[],
     nota: 'Nota',
@@ -270,7 +285,7 @@ type Textos = typeof es;
 
 const en: Textos = {
   descripcion:
-    'Pablo Salmerón, Software & Validation Engineer at Soltec. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
+    'Pablo Salmerón, Software & Validation Engineer. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
   saltar: 'Skip to content',
   irAlInicio: 'Go to the home page',
   idioma: 'Language',
@@ -284,15 +299,15 @@ const en: Textos = {
   },
   portada: {
     frases: [
-      "I'm Pablo Salmerón, Software & Validation Engineer at Soltec.",
+      "I'm Pablo Salmerón, a Software & Validation Engineer.",
       'In my own projects AI agents write the code: I decide what gets built and verify that it works.',
     ],
     fotoAlt: 'Portrait of Pablo Salmerón',
     datosTitulo: 'Facts',
     datos: [
       { etiqueta: 'Role', valor: 'Software & Validation Engineer' },
-      { etiqueta: 'Where', valor: 'Soltec, Software and Testing team' },
       { etiqueta: 'Since', valor: '2026-08' },
+      { etiqueta: 'Education', valor: "Systems administration (ASIR) and a master's in Data and Process Analysis" },
       { etiqueta: 'Languages', valor: 'Spanish and English' },
     ],
     ahora: 'Now',
@@ -415,7 +430,7 @@ const en: Textos = {
     verCaso: 'Case',
     alcance: 'Scope',
     alcanceTexto:
-      'This describes my own projects, which are the four cases on this site. I say nothing here about how work is done at Soltec.',
+      'This describes my own projects, which are the four cases on this site. I say nothing here about how work is done at my job.',
   },
   trayectoria: {
     tituloPagina: 'Background',
@@ -432,37 +447,52 @@ const en: Textos = {
         texto: 'Software and Testing team, in the product area. This is my current job.',
       },
       {
-        desde: '2024-06',
-        titulo: 'My own projects',
+        desde: '2025',
+        hasta: '2026-08',
+        titulo: 'SumaKey · Founder and developer',
         texto:
-          'An online shop of my own (2024–2025). SumaKey, a loyalty SaaS of which I was founder and developer (from 2025): self-employment, closed on 2026-08-20. Since 2026, PabloInPublic, technical content about AI and automation.',
+          'A loyalty SaaS, as self-employment. I closed it on 2026-08-20. In 2026 I also started PabloInPublic, technical content about AI and automation.',
       },
       {
         desde: '2024-09',
         hasta: '2025-09',
-        titulo: '42 Madrid · Systems programming',
-        texto: 'C, Shell and Python, with peer-to-peer learning. Programme attended.',
+        titulo: '42 Madrid · Student',
+        texto: 'Systems programming in C, Shell and Python, with peer-to-peer learning.',
+      },
+      {
+        desde: '2024-06',
+        hasta: '2025-05',
+        titulo: 'Freelance IT and data projects',
+        texto:
+          'An eCommerce project of my own from end to end: infrastructure, website, campaigns and analysis of its metrics with Power BI and Python.',
       },
       {
         desde: '2023-09',
         hasta: '2024-06',
-        titulo: 'Siemens Mobility, Madrid · Junior Data Scientist',
+        titulo: 'Siemens, Madrid · Junior Data Scientist',
         texto:
-          "Dual training with Power BI and Python, as part of the Master's in Data Analysis and AI (CES Juan Pablo II and the German Chamber of Commerce, from 2023-09 to 2024-05).",
+          "Dual training: Power BI dashboards and Python automation for the railway sector. Part of the master's in Data and Process Analysis (Big Data & AWS) at CES Juan Pablo II, from 2023-09 to 2024-05.",
       },
       {
         desde: '2021-09',
         hasta: '2023-06',
-        titulo: 'ASIR, Madrid',
+        titulo: 'ASIR · FP José Ramón Otero, Madrid',
         texto:
-          'Vocational training in network systems administration. Before that, SMR, vocational training in microcomputer systems and networks (from 2018-09 to 2020-06).',
+          'Higher vocational degree in network systems administration. Before that, an intermediate vocational degree in microcomputer systems and networks at Colegio Areteia, from 2018-09 to 2020-06.',
+      },
+      {
+        desde: '2021-04',
+        hasta: '2021-06',
+        titulo: 'PhoneCloud, Madrid · IT Specialist',
+        texto:
+          'Level 1 and 2 technical support for business customers: VoIP, IP telephony and Cisco network equipment.',
       },
       {
         desde: '2020-12',
-        hasta: '2021-06',
-        titulo: 'IT support, Madrid',
+        hasta: '2021-03',
+        titulo: 'CareDesk Soluciones, Madrid · IT Technician',
         texto:
-          'Two consecutive support jobs: helpdesk for more than 50 users and, after that, VoIP and network support for business customers.',
+          'Helpdesk for more than 50 users: Active Directory accounts, hardware and software incidents and network maintenance.',
       },
     ],
     nota: 'Note',
