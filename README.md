@@ -21,38 +21,49 @@ npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 ## Estructura
 
 - `src/consts.ts`: nombre, puesto y enlaces de contacto (GitHub y LinkedIn; el email no es público).
-- `src/i18n/rutas.ts`: idiomas, rutas y slug de cada proyecto en cada idioma.
-- `src/i18n/ui.ts`: textos de interfaz y de portada en los dos idiomas, incluida la frase de presentación (`lema`).
+- `src/i18n/rutas.ts`: idiomas, rutas de las páginas fijas (`PAGINAS`) y slug de cada caso en cada idioma (`SLUGS`).
+- `src/i18n/ui.ts`: textos de interfaz y de las páginas fijas en los dos idiomas: las dos frases de la portada, los datos en pares, el bloque «Ahora» (con su fecha), las reglas de «Cómo trabajo» y las etapas de «Trayectoria».
+- `src/actualizado.ts`: fecha de «Última actualización» del pie. Es la del último commit, leída al construir.
 - `src/content.config.ts`: esquema de la colección `proyectos`.
-- `src/content/proyectos/<idioma>/<clave>.md`: un caso práctico por fichero y por idioma.
-- `src/vistas/`: portada, caso y 404, iguales en los dos idiomas (el idioma sale de la URL con `Astro.currentLocale`).
+- `src/content/proyectos/<idioma>/<clave>.md`: un caso por fichero y por idioma.
+- `src/vistas/`: portada, caso, «Cómo trabajo», «Trayectoria» y 404, iguales en los dos idiomas (el idioma sale de la URL con `Astro.currentLocale`).
 - `src/pages/`: rutas finas que montan las vistas, `og/[...route].ts` (imágenes OG) y `robots.txt.ts`.
-- `src/components/`: diagramas (`Flujo`, `Metodo`, `DiagramaOrquestadores`), cifras, selector de idioma y conmutador de tema.
+- `src/components/`: fila de caso de la portada (`LineaCaso`), estado (`Estado`), evidencia (`Evidencia`), hueco del retrato (`Foto`), diagramas (`Flujo`, `Metodo`, `DiagramaOrquestadores`), selector de idioma y conmutador de tema.
 - `src/styles/global.css`: variables de diseño y temas claro/oscuro.
 - `public/media/t3-autopilot/`: animación «cómo funciona», convertida a MP4 desde los GIF públicos del repositorio de t3-autopilot.
 - `wrangler.jsonc`: Cloudflare Workers Static Assets sobre `dist/` y dominios personalizados (apex y www).
 
-## Idiomas
+## Páginas e idiomas
 
 | | Español | Inglés |
 |---|---|---|
 | Portada | `/` | `/en/` |
 | Caso | `/proyectos/<slug>/` | `/en/projects/<slug>/` |
+| Cómo trabajo | `/como-trabajo/` | `/en/how-i-work/` |
+| Trayectoria | `/trayectoria/` | `/en/background/` |
 | 404 | `/404.html` | `/en/404.html` |
 | Imagen OG | `/og/es/<clave>.png` | `/og/en/<clave>.png` |
 
 Cada página declara su equivalente con `hreflang` (también en el sitemap) y el selector de idioma lleva a la misma página en el otro idioma. Astro solo emite `404.html` en la raíz; una integración de `astro.config.mjs` mueve la inglesa a `/en/404.html` para que Cloudflare la sirva bajo `/en/`.
 
-## Añadir un proyecto
+La portada es un índice de pantalla y media: dos frases de hechos, datos en pares, «Ahora», los casos con una línea cada uno y los enlaces a «Cómo trabajo», «Trayectoria» y contacto. No hay más páginas que estas: nada de secciones vacías ni «próximamente».
+
+## Retrato
+
+La portada tiene un hueco para un retrato, ahora vacío. Para ponerlo, guarda la foto en `public/media/foto/pablo.webp` (o `pablo.jpg`) y vuelve a construir: `src/components/Foto.astro` la pinta solo si el fichero existe. Mejor de 640 px de lado o más; se recorta a 4:5 centrada. Sin foto, la portada se compone igual.
+
+## Añadir un caso
 
 1. Da de alta la clave y sus slugs en `SLUGS` (`src/i18n/rutas.ts`).
 2. Crea `src/content/proyectos/es/<clave>.md` y `src/content/proyectos/en/<clave>.md`. Todo va en el frontmatter (el build falla si falta algo obligatorio):
 
    | Campo | Tipo | Obligatorio |
    |---|---|---|
-   | `titulo`, `subtitulo` | texto | sí |
+   | `titulo`, `subtitulo` | nombre del proyecto y qué es | sí |
+   | `hallazgo` | lo que se descubrió, máx. 110: es el titular del caso y su línea en la portada | sí |
    | `resumen` | texto, máx. 160 | sí |
-   | `estadoCorto`, `estado` | texto | sí |
+   | `estadoTipo` | `en-uso`, `retirado` o `privado` | sí |
+   | `estadoCorto`, `estado` | estado en dos o tres palabras (con fecha si se retiró) y explicado | sí |
    | `stack` | lista de textos | sí |
    | `problema` | lista de párrafos | sí |
    | `papel` | lista de acciones | sí |
@@ -60,9 +71,9 @@ Cada página declara su equivalente con `hreflang` (también en el sitemap) y el
    | `flujo` | `pie` y `pasos` (`titulo`, `detalle`) | no |
    | `figura` | `orquestadores` o `autopilot` | no |
    | `decisiones` | lista de `titulo` y `texto` | sí |
-   | `cifras` | `fecha`, `intro` y `lista` (`valor`, `antes`, `etiqueta`, `nota`, `origen`, `portada`) | sí |
-   | `ejemplos` | `titulo`, `intro` y `lista` (`titulo`, `texto`) | no |
-   | `limites` | lista de textos | sí |
+   | `fallos` | `intro` y `lista` (`titulo`, `texto`, `deteccion`, `cambio`) | no: solo si hay un fallo documentado |
+   | `evidencia` | `fecha`, `intro` y `lista` (`valor`, `antes`, `etiqueta`, `nota`, `mide`, `noMide`, `origen`) | sí; `mide` y `noMide` son obligatorios en cada dato |
+   | `limites` | lista de textos: lo que sigue sin verificar | sí |
    | `enlaces` | lista de `etiqueta` y `url` completa | no |
    | `orden` | entero (orden ascendente) | sí |
    | `fecha` | `AAAA-MM-DD` | sí |
@@ -72,6 +83,10 @@ Cada página declara su equivalente con `hreflang` (también en el sitemap) y el
 ## Reglas de contenido
 
 - El código de los proyectos lo escribieron agentes de IA dirigidos por Pablo. Se dice así en `autoria`; nunca «escribí el código».
-- Toda cifra lleva su fecha y su matiz. Las dos cifras marcadas con `portada: true` salen en la portada.
+- Cada caso se titula con lo que se descubrió (`hallazgo`), no con el nombre del proyecto.
+- Todo dato lleva su fecha y, a su lado, qué mide y qué no mide.
+- Un fallo solo se cuenta si está documentado; si no lo está, el caso no lleva `fallos`.
 - `limites` es obligatorio: lo que no está verificado se cuenta.
 - Sin nombres de clientes ni de empresas, rutas, identificadores o capturas con datos reales.
+- Soltec aparece solo en «Trayectoria», como empleo actual: sin caso, sin detalles internos y fuera de la portada y del resto de páginas.
+- En «Trayectoria» no entra nada que no esté en LinkedIn o en el CV: una línea por etapa, sin adornos. Si no coinciden, manda LinkedIn.

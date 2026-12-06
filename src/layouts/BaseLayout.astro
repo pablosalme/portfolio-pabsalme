@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import SelectorIdioma from '../components/SelectorIdioma.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { ACTUALIZADO } from '../actualizado';
 import { CONTACTO, SITIO } from '../consts';
 import { localeActual } from '../i18n/locale';
 import {
@@ -12,6 +13,7 @@ import {
   LOCALES,
   OG_LOCALE,
   rutaInicio,
+  rutaPagina,
   type Locale,
 } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
@@ -28,6 +30,8 @@ interface Props {
   alternativas?: Record<Locale, string> | null;
   /** Datos estructurados (JSON-LD) opcionales. */
   datosEstructurados?: Record<string, unknown>;
+  /** Sección de la navegación a la que pertenece la página, si pertenece a alguna. */
+  seccion?: 'casos' | 'metodo' | 'trayectoria';
 }
 
 const locale = localeActual(Astro.currentLocale);
@@ -41,7 +45,15 @@ const {
   noIndexar = false,
   alternativas = null,
   datosEstructurados,
+  seccion,
 } = Astro.props;
+
+// «Casos» lleva a la lista de la portada; las otras dos son páginas propias.
+const navegacion = [
+  { clave: 'casos', texto: t.nav.casos, href: `${rutaInicio(locale)}#casos` },
+  { clave: 'metodo', texto: t.nav.metodo, href: rutaPagina('metodo', locale) },
+  { clave: 'trayectoria', texto: t.nav.trayectoria, href: rutaPagina('trayectoria', locale) },
+] as const;
 
 const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : `${SITIO.nombre} · ${SITIO.rol}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
@@ -128,6 +140,24 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
           <span class="marca-signo" aria-hidden="true"></span>
           {SITIO.nombre}
         </a>
+        <nav class="nav" aria-label={t.nav.etiqueta}>
+          <ul role="list">
+            {
+              navegacion.map(({ clave, texto, href }) => (
+                <li>
+                  <a
+                    href={href}
+                    aria-current={
+                      clave === seccion ? (clave === 'casos' ? 'true' : 'page') : undefined
+                    }
+                  >
+                    {texto}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
         <div class="cabecera-acciones">
           <SelectorIdioma locale={locale} alternativas={alternativas ?? alternativasInicio()} />
           <ThemeToggle aOscuro={t.tema.aOscuro} aClaro={t.tema.aClaro} />
@@ -141,7 +171,9 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
 
     <footer class="pie">
       <div class="contenedor pie-interior">
-        <p>© {new Date().getFullYear()} {SITIO.nombre}</p>
+        <p class="pie-fecha">
+          {t.pie.actualizado}:{' '}<time class="mono" datetime={ACTUALIZADO}>{ACTUALIZADO}</time>
+        </p>
         <p class="pie-nota">{t.pie.nota}</p>
         <ul class="pie-enlaces" role="list">
           {
@@ -183,10 +215,45 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
 
   .cabecera-interior {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--esp-3);
+    column-gap: var(--esp-3);
     min-height: 3.75rem;
+  }
+
+  /* Navegación: en móvil ocupa una segunda fila; en pantallas anchas va junto a las acciones. */
+  .nav {
+    order: 3;
+    width: 100%;
+    border-top: 1px solid var(--c-linea);
+  }
+
+  .nav ul {
+    display: flex;
+    gap: var(--esp-4);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .nav a {
+    display: block;
+    padding-block: 0.7rem;
+    font-size: var(--t-s);
+    font-weight: 520;
+    color: var(--c-suave);
+    text-decoration: none;
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+
+  .nav a:hover {
+    color: var(--c-texto);
+  }
+
+  .nav a[aria-current] {
+    color: var(--c-texto);
+    box-shadow: inset 0 -2px 0 var(--c-acento);
   }
 
   .marca {
@@ -215,7 +282,7 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
   }
 
   .pie {
-    margin-top: var(--esp-7);
+    margin-top: var(--esp-6);
     border-top: 1px solid var(--c-linea);
     padding-block: var(--esp-5);
     color: var(--c-suave);
@@ -245,6 +312,23 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
 
   .pie a:hover {
     color: var(--c-texto);
+  }
+
+  @media (min-width: 48rem) {
+    .nav {
+      order: 0;
+      width: auto;
+      margin-left: auto;
+      border-top: 0;
+    }
+
+    .nav a {
+      padding-block: 1.2rem;
+    }
+
+    .cabecera-acciones {
+      margin-left: var(--esp-3);
+    }
   }
 
   @media (min-width: 56rem) {

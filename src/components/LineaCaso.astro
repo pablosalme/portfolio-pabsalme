@@ -1,0 +1,117 @@
+---
+// Un caso en la portada: una línea con lo que se descubrió, el nombre del proyecto y su estado.
+// Toda la fila es el enlace.
+import Estado from './Estado.astro';
+import Flecha from './Flecha.astro';
+import { rutaProyecto, type Locale } from '../i18n/rutas';
+import { dosCifras, type Proyecto } from '../proyectos';
+
+interface Props {
+  locale: Locale;
+  proyecto: Proyecto;
+  numero: number;
+}
+
+const { locale, proyecto, numero } = Astro.props;
+const { titulo, hallazgo, estadoTipo, estadoCorto } = proyecto.entrada.data;
+---
+
+<li class="linea">
+  <span class="linea-num mono" aria-hidden="true">{dosCifras(numero)}</span>
+  <h3>
+    <a href={rutaProyecto(proyecto.clave, locale)}>
+      {hallazgo}
+      <Flecha tam={16} />
+    </a>
+  </h3>
+  <p class="linea-meta">
+    <span class="linea-nombre mono">{titulo}</span>
+    <Estado tipo={estadoTipo} texto={estadoCorto} />
+  </p>
+</li>
+
+<style>
+  .linea {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: var(--esp-2);
+    row-gap: var(--esp-2);
+    padding-block: var(--esp-3);
+    border-top: 1px solid var(--c-linea);
+  }
+
+  .linea:last-child {
+    border-bottom: 1px solid var(--c-linea);
+  }
+
+  .linea-num {
+    padding-top: 0.2rem;
+    font-size: var(--t-s);
+    font-weight: 500;
+    color: var(--c-acento);
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.25rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+
+  h3 a {
+    color: var(--c-texto);
+    text-decoration: none;
+  }
+
+  /* El enlace cubre toda la fila */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* La flecha va en línea tras la última palabra, también si el título ocupa dos líneas */
+  h3 a :global(svg) {
+    display: inline-block;
+    margin-left: 0.15em;
+    vertical-align: -0.08em;
+    color: var(--c-acento);
+  }
+
+  .linea:hover h3 a {
+    color: var(--c-acento);
+  }
+
+  .linea-meta {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--esp-1) var(--esp-3);
+  }
+
+  .linea-nombre {
+    font-size: var(--t-s);
+    color: var(--c-suave);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    h3 a :global(svg) {
+      transition: transform 160ms ease;
+    }
+
+    .linea:hover h3 a :global(svg) {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .linea {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      column-gap: var(--esp-3);
+      row-gap: 0.25rem;
+    }
+  }
+</style>

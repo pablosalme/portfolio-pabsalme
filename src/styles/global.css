@@ -230,6 +230,23 @@ main {
   }
 }
 
+/* Bloque denso: para la portada, que se lee de un vistazo. */
+.bloque-denso {
+  padding-block: var(--esp-3) var(--esp-5);
+}
+
+.bloque-denso .bloque-cuerpo > * + * {
+  margin-top: var(--esp-3);
+}
+
+/* Titular de página: una frase con un hecho, no un nombre de sección. */
+.titular {
+  font-size: clamp(1.75rem, 1.05rem + 3vw, 3rem);
+  font-weight: 640;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
 /* Prosa: ancho de lectura */
 .prosa {
   max-width: var(--ancho-prosa);
@@ -314,6 +331,7 @@ main {
 
 @media print {
   .cabecera-acciones,
+  .nav,
   .saltar {
     display: none;
   }

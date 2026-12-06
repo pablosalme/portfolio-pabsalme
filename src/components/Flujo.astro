@@ -10,7 +10,7 @@ const { pasos, pie } = Astro.props;
 ---
 
 <figure class="figura">
-  <ol class="flujo" style={`--pasos: ${pasos.length}`}>
+  <ol class="flujo" role="list" style={`--pasos: ${pasos.length}`}>
     {
       pasos.map(({ titulo, detalle }, i) => (
         <li class="paso">

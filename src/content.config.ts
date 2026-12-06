@@ -5,19 +5,21 @@ import { z } from 'astro/zod';
 // Cada caso práctico es un fichero por idioma: src/content/proyectos/<idioma>/<clave>.md.
 // La clave (nombre del fichero) une las dos traducciones; el slug de cada idioma está en src/i18n/rutas.ts.
 
-const cifra = z.object({
+const dato = z.object({
   /** Valor tal y como se muestra, con su unidad si la lleva: "484", "8 ms", "−14 LUFS". */
   valor: z.string().min(1),
-  /** Valor anterior, si la cifra es un antes y después: se pinta «antes → valor». */
+  /** Valor anterior, si el dato es un antes y después: se pinta «antes → valor». */
   antes: z.string().min(1).optional(),
-  /** Qué mide. */
+  /** Nombre del dato. */
   etiqueta: z.string().min(1),
-  /** Fecha, periodo o matiz que hace falta para leer bien la cifra. */
+  /** Fecha, periodo o detalle que acompaña al dato. */
   nota: z.string().min(1).optional(),
-  /** Origen del dato, solo si en un mismo caso conviven cifras comprobadas y cifras de la documentación. */
+  /** Qué mide. Obligatorio. */
+  mide: z.string().min(1),
+  /** Qué no mide. Obligatorio: ningún dato se publica sin su límite. */
+  noMide: z.string().min(1),
+  /** Origen, solo si en un mismo caso conviven datos comprobados y datos de la documentación. */
   origen: z.enum(['comprobado', 'documentado']).optional(),
-  /** Si sale en la fila del proyecto en la portada. */
-  portada: z.boolean().default(false),
 });
 
 const proyectos = defineCollection({
@@ -27,11 +29,15 @@ const proyectos = defineCollection({
     titulo: z.string().min(1),
     /** Qué es, en pocas palabras. */
     subtitulo: z.string().min(1),
-    /** Resumen de una línea: portada, meta description e imagen OG. */
+    /** Lo que se descubrió al hacerlo: es el titular del caso y su línea en la portada. */
+    hallazgo: z.string().min(1).max(110),
+    /** Resumen de una línea: entradilla, meta description e imagen OG. */
     resumen: z.string().min(1).max(160),
-    /** Estado en dos o tres palabras, para la portada. */
+    /** Estado del proyecto: decide la marca que lo acompaña. */
+    estadoTipo: z.enum(['en-uso', 'retirado', 'privado']),
+    /** Estado en dos o tres palabras, con fecha si se retiró. */
     estadoCorto: z.string().min(1),
-    /** Estado real del proyecto, con fecha si hace falta. */
+    /** Estado explicado. */
     estado: z.string().min(1),
     /** Tecnologías o piezas del sistema. */
     stack: z.array(z.string().min(1)).min(1),
@@ -52,22 +58,32 @@ const proyectos = defineCollection({
     figura: z.enum(['orquestadores', 'autopilot']).optional(),
     /** Decisiones técnicas, cada una con su porqué. */
     decisiones: z.array(z.object({ titulo: z.string().min(1), texto: z.string().min(1) })).min(1),
-    /** Cifras reales. Toda cifra lleva su fecha, aquí o en su nota. */
-    cifras: z.object({
-      /** Fecha de medición común (AAAA-MM-DD), si todas comparten una. */
-      fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-      intro: z.string().min(1).optional(),
-      lista: z.array(cifra).min(1),
-    }),
-    /** Apartado extra opcional, con ejemplos numerados. */
-    ejemplos: z
+    /** Lo que falló. Opcional: solo si hay un fallo documentado que contar. */
+    fallos: z
       .object({
-        titulo: z.string().min(1),
         intro: z.string().min(1).optional(),
-        lista: z.array(z.object({ titulo: z.string().min(1), texto: z.string().min(1) })).min(1),
+        lista: z
+          .array(
+            z.object({
+              titulo: z.string().min(1),
+              texto: z.string().min(1),
+              /** Cómo se detectó, si consta. */
+              deteccion: z.string().min(1).optional(),
+              /** Qué cambió después. */
+              cambio: z.string().min(1).optional(),
+            }),
+          )
+          .min(1),
       })
       .optional(),
-    /** Lo que no está verificado o conviene leer con cuidado. Obligatorio. */
+    /** Evidencia: datos reales, cada uno con qué mide y qué no. */
+    evidencia: z.object({
+      /** Fecha de medición común (AAAA-MM-DD), si todos comparten una. */
+      fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      intro: z.string().min(1).optional(),
+      lista: z.array(dato).min(1),
+    }),
+    /** Lo que sigue sin verificar. Obligatorio. */
     limites: z.array(z.string().min(1)).min(1),
     /** Enlaces públicos. Solo URLs reales y completas. */
     enlaces: z.array(z.object({ etiqueta: z.string().min(1), url: z.url() })).default([]),

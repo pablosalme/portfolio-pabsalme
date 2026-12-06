@@ -1,0 +1,51 @@
+---
+// Estado de un proyecto: una marca y su texto. La marca cambia de forma, no solo de color:
+// círculo relleno (en uso), círculo hueco (retirado) y cuadrado (privado).
+interface Props {
+  tipo: 'en-uso' | 'retirado' | 'privado';
+  texto: string;
+}
+
+const { tipo, texto } = Astro.props;
+---
+
+<span class:list={['estado', `estado-${tipo}`]}>
+  <span class="estado-marca" aria-hidden="true"></span>
+  {texto}
+</span>
+
+<style>
+  .estado {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6em;
+    font-family: var(--fuente-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-suave);
+  }
+
+  .estado-marca {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .estado-en-uso {
+    color: var(--c-acento);
+  }
+
+  .estado-en-uso .estado-marca {
+    background: currentColor;
+  }
+
+  .estado-privado .estado-marca {
+    border-radius: 0;
+    background: currentColor;
+  }
+</style>

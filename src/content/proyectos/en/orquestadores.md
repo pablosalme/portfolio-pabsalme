@@ -1,9 +1,11 @@
 ---
 titulo: "Orchestrator system and Supervisor"
 subtitulo: "One coordinating agent per project and a daily audit"
+hallazgo: "A rule banned an expensive reasoning mode and, by naming it, switched it on"
 resumen: "One AI orchestrator per project, rules in a single file and a Supervisor that audits daily. Only what is mine to decide reaches me."
-estadoCorto: "Running"
-estado: "Running since 2026-11-16. It is a system for my own use."
+estadoTipo: en-uso
+estadoCorto: "In use"
+estado: "In use since 2026-11-16. It is my own system: the actual rules and state files are not public."
 orden: 2
 fecha: 2026-11-16
 stack:
@@ -40,36 +42,43 @@ decisiones:
     texto: "Threads are archived and reused instead of being deleted or created again."
   - titulo: "The agent decides what is reversible"
     texto: "I am only asked about what is irreversible or what changes the outcome."
-cifras:
+fallos:
+  intro: "Three failures of the system itself, told without internal data."
+  lista:
+    - titulo: "A rule that broke itself"
+      texto: "It banned an expensive reasoning mode by writing out its keyword, and that same keyword switched the mode on every time the rule was loaded."
+      deteccion: "The Supervisor caught it."
+      cambio: "The rule was rewritten and 12 files were cleaned up that same day. A later search returns 0 matches."
+    - titulo: "Agents pinning themselves to my list"
+      texto: "They kept pinning themselves back to my thread list without being asked."
+      cambio: "The cause was in the onboarding rule and it was fixed there, not agent by agent."
+    - titulo: "An orchestrator that did not re-read its state"
+      texto: "It skipped re-reading it at the start of each turn, and did it again."
+      deteccion: "The repeat offences were logged."
+      cambio: "The lesson was tightened each time. That is why the audit is daily."
+evidencia:
   fecha: "2026-12-06"
   lista:
     - valor: "13"
       etiqueta: "active orchestrators"
       nota: "Plus the Supervisor."
-      portada: true
+      mide: "How many projects the system coordinates as of that date."
+      noMide: "How much work each one does."
     - valor: "123"
       etiqueta: "lessons recorded"
       nota: "121 of them confirmed."
-      portada: true
-    - valor: "21"
-      etiqueta: "days running"
-      nota: "Since 2026-11-16."
+      mide: "Errors that were caught and written down so they are not repeated."
+      noMide: "That they are not repeated: the third failure above is a repeat."
     - valor: "13"
       etiqueta: "days audited"
-      nota: "From 2026-11-20 to 2026-12-05."
+      nota: "From 2026-11-20 to 2026-12-05, out of 21 days running (since 2026-11-16)."
+      mide: "The days on which an audit was done."
+      noMide: "The number of Supervisor runs, which has not been checked."
     - valor: "~30"
       etiqueta: "rules"
       nota: "In a single file shared by 4 tools."
-ejemplos:
-  titulo: "Self-correction"
-  intro: "Three corrections the system made on its own, told without internal data."
-  lista:
-    - titulo: "A rule that broke itself"
-      texto: "A rule banned an expensive reasoning mode by naming its keyword, and that same keyword switched the mode on every time the rule was loaded. The Supervisor caught it, the rule was rewritten and 12 files were cleaned up that same day. A later search returns 0 matches."
-    - titulo: "Fix the cause, not each agent"
-      texto: "Agents kept pinning themselves back to my thread list without being asked. The cause was in the onboarding rule and it was fixed there, not agent by agent."
-    - titulo: "Why the audit is daily"
-      texto: "One orchestrator was not re-reading its state at the start of each turn. The repeat offences were logged and the lesson was tightened each time."
+      mide: "The size of the rulebook."
+      noMide: "That the rules are followed: that is what the audit is for."
 limites:
   - "The exact number of Supervisor runs has not been checked."
   - "Until 2026-12-06 the Supervisor's reviewers used Codex; since then, only Claude and Grok."

@@ -1,9 +1,11 @@
 ---
 titulo: "panel-agentes"
 subtitulo: "Monitor local de agentes de IA"
+hallazgo: "Una revisión independiente encontró 21 problemas. 20 eran reales"
 resumen: "Panel local y de solo lectura que muestra en vivo qué agentes de IA trabajan, cuáles esperan y cuáles se han atascado."
-estadoCorto: "Repositorio privado"
-estado: "Repositorio privado. Solo se ejecuta en local y solo monitoriza."
+estadoTipo: privado
+estadoCorto: "Privado"
+estado: "Repositorio privado: no hay enlace, demo ni vídeo. Solo se ejecuta en local y solo monitoriza."
 orden: 3
 fecha: 2026-11-24
 stack:
@@ -41,30 +43,52 @@ decisiones:
     texto: "Detecta los cambios con stat, solo abre la conexión mientras recalcula y envía por SSE solo lo que ha cambiado, con contrapresión."
   - titulo: "Seguridad local"
     texto: "Solo escucha en 127.0.0.1, rechaza cabeceras Host ajenas para frenar el DNS rebinding y solo acepta GET y HEAD. La página lleva una CSP estricta y escribe el texto siempre con textContent. Enmascara los secretos y lanza las notificaciones con execFile y argumentos separados."
-cifras:
+fallos:
+  lista:
+    - titulo: "21 problemas que yo no había visto"
+      texto: "2 de ellos altos. De los 21, 20 eran reales."
+      deteccion: "En una revisión independiente hecha por otros modelos."
+      cambio: "Los 20 reales se arreglaron, cada uno con su test."
+    - titulo: "Las fichas se rehacían 60 veces en 20 s"
+      texto: "La página rehacía las fichas una y otra vez."
+      cambio: "El 2026-11-24 la cuenta es 0."
+    - titulo: "210 textos por debajo del contraste AA"
+      texto: "No llegaban al contraste mínimo de WCAG AA."
+      cambio: "El 2026-11-24 la cuenta es 0."
+evidencia:
   fecha: "2026-11-24"
   lista:
     - antes: "119"
       valor: "217"
       etiqueta: "tests"
       nota: "Todos en verde."
-      portada: true
+      mide: "Que el código hace lo que sus tests esperan."
+      noMide: "Uso real: no hay métricas de uso."
+    - valor: "21"
+      etiqueta: "problemas en la revisión independiente"
+      nota: "2 altos. 20 reales, arreglados con test."
+      mide: "Lo que encontraron otros modelos en esa revisión."
+      noMide: "Que no queden más."
     - antes: "27 ms"
       valor: "8 ms"
       etiqueta: "recálculo"
-      portada: true
+      mide: "El tiempo de recalcular el estado, en mi equipo."
+      noMide: "El rendimiento en otro equipo ni con otro volumen de datos."
     - antes: "543 KB"
       valor: "57 KB"
       etiqueta: "datos por defecto"
+      mide: "El tamaño de lo que se envía por defecto a la página."
+      noMide: "El tamaño con todos los detalles desplegados."
     - antes: "60"
       valor: "0"
       etiqueta: "veces que se rehacían las fichas en 20 s"
+      mide: "Las fichas que la página rehace en una ventana de 20 s."
+      noMide: "La fluidez en otros navegadores: solo está probado en Chrome sin interfaz."
     - antes: "210"
       valor: "0"
       etiqueta: "textos por debajo del contraste AA de WCAG"
-    - valor: "21"
-      etiqueta: "problemas en la revisión independiente"
-      nota: "2 de ellos altos. 20 eran reales y se arreglaron con test."
+      mide: "El contraste de color de los textos."
+      noMide: "La accesibilidad completa: no está probado con lector de pantalla."
 limites:
   - "No hay métricas de uso."
   - "Solo está probado en Chrome sin interfaz, no en otros navegadores."

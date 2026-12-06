@@ -1,9 +1,11 @@
 ---
 titulo: "t3-autopilot"
 subtitulo: "Which model to use for each subtask"
-resumen: "Open-source MCP server that recommends a provider, model and effort level for each subtask an AI agent orchestrator delegates."
-estadoCorto: "Open source"
-estado: "Published on npm (0.2.0) as open source. I disconnected it from my own setup on 2026-11-23 and have not used it since."
+hallazgo: "A plan ran out in 3\u00A0minutes: running out of quota is not failing"
+resumen: "Open-source MCP server that recommends a provider, model and effort level for each subtask of an AI orchestrator. I stopped using it on 2026-11-23."
+estadoTipo: retirado
+estadoCorto: "Retired on 2026-11-23"
+estado: "Retired: I stopped using it on 2026-11-23. It is still published on npm (0.2.0) as open source."
 orden: 1
 fecha: 2026-11-19
 stack:
@@ -29,33 +31,45 @@ decisiones:
   - titulo: "A standalone MCP server instead of patching the host"
     texto: "It works with any orchestrator that speaks MCP, and each host plugs in through a HostAdapter without touching the engine."
   - titulo: "Subscription profiles, and “unavailable” kept apart from “failed”"
-    texto: "This comes from a real failure: a plan with a minimal quota ran out in 3 minutes. Running out of quota is not the same as failing, and the recommendation treats them differently."
+    texto: "Running out of quota is not the same as failing, and the recommendation treats them differently. It comes from the failure described below."
   - titulo: "Publishing without tokens"
-    texto: "Trusted publishing over OIDC, with SLSA provenance and 2FA. No npm token is stored anywhere."
-cifras:
+    texto: "It is published without tokens: trusted publishing over OIDC, with SLSA provenance and 2FA."
+fallos:
+  lista:
+    - titulo: "A plan with a minimal quota ran out in 3 minutes"
+      texto: "It was a real failure, not a test case."
+      deteccion: "In real use."
+      cambio: "That is where subscription profiles come from, and why “unavailable” does not count as “failed”."
+evidencia:
   lista:
     - valor: "484"
       etiqueta: "tests"
       nota: "98.86% line coverage. CI green on Linux, macOS and Windows."
-      portada: true
+      mide: "That the code does what its tests expect on all three systems."
+      noMide: "That the recommendations pick the right model."
     - valor: "96"
       etiqueta: "real delegations"
       nota: "214 logged events, from 2026-11-19 to 2026-11-23."
-      portada: true
-    - valor: "5"
-      etiqueta: "npm versions in 3 days"
-      nota: "Starting 2026-11-19. The published one is 0.2.0."
-    - valor: "1,183"
-      etiqueta: "npm downloads"
-      nota: "From 2026-11-06 to 2026-12-05. They include CI and mirrors: they are not users."
+      mide: "My own real use over those days."
+      noMide: "Use by other people, or whether each recommendation was a good one."
     - valor: "101"
       etiqueta: "issues found in the external review"
       nota: "2026-11-22, with 6 reviewers. None critical."
+      mide: "What six reviewers found in that version."
+      noMide: "That they are fixed: the fixes planned for 0.2.1 have not been applied."
+    - valor: "1,183"
+      etiqueta: "npm downloads"
+      nota: "From 2026-11-06 to 2026-12-05."
+      mide: "Downloads of the package, CI and mirrors included."
+      noMide: "Users."
+    - valor: "5"
+      etiqueta: "npm versions in 3 days"
+      nota: "Starting 2026-11-19. The published one is 0.2.0."
+      mide: "The release pace over those days."
+      noMide: "Maturity: I stopped using it afterwards."
 limites:
-  - "It is not in use: I disconnected it from my setup on 2026-11-23. The real delegations are from the days before that."
-  - "The fixes from the external review, planned for 0.2.1, have not been applied."
   - "The Orca adapter is not verified: the test against a real model never finished."
-  - "npm downloads do not measure users."
+  - "The fixes from the external review, planned for 0.2.1, have not been applied."
 enlaces:
   - etiqueta: "Repository on GitHub"
     url: "https://github.com/pablosalme/t3-autopilot"

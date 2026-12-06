@@ -1,0 +1,187 @@
+---
+// Evidencia de un caso. Cada dato ocupa una fila: el valor, y a su lado qué mide y qué no mide.
+// En móvil las tres partes van una debajo de otra.
+import type { CollectionEntry } from 'astro:content';
+import Flecha from './Flecha.astro';
+import type { Locale } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  lista: CollectionEntry<'proyectos'>['data']['evidencia']['lista'];
+}
+
+const { locale, lista } = Astro.props;
+const t = textos(locale).caso;
+---
+
+<ul class="evidencia" role="list">
+  {
+    lista.map(({ valor, antes, etiqueta, nota, mide, noMide, origen }) => (
+      <li class="dato">
+        <div class="dato-cifra">
+          <p class="dato-valor mono">
+            {antes ? (
+              <>
+                <span class="visualmente-oculto">{t.deA(antes, valor)}</span>
+                <span class="dato-par" aria-hidden="true">
+                  <span class="dato-antes">{antes}</span>
+                  <span class="dato-despues">
+                    <Flecha tam={18} />
+                    {valor}
+                  </span>
+                </span>
+              </>
+            ) : (
+              valor
+            )}
+          </p>
+          <p class="dato-etiqueta">{etiqueta}</p>
+          {nota && <p class="dato-nota">{nota}</p>}
+          {origen && <p class:list={['dato-origen', 'rotulo', `origen-${origen}`]}>{t.origen[origen]}</p>}
+        </div>
+        <dl class="dato-lectura">
+          <div>
+            <dt class="rotulo">{t.mide}</dt>
+            <dd>{mide}</dd>
+          </div>
+          <div class="dato-no">
+            <dt class="rotulo">{t.noMide}</dt>
+            <dd>{noMide}</dd>
+          </div>
+        </dl>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .evidencia {
+    display: grid;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--c-linea);
+  }
+
+  .dato {
+    display: grid;
+    gap: var(--esp-3);
+    padding-block: var(--esp-4);
+    border-top: 1px solid var(--c-linea);
+  }
+
+  .dato-cifra {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+  }
+
+  .dato-valor {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    /* El espacio de la monoespaciada es muy ancho entre la cifra y su unidad */
+    word-spacing: -0.3em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Si el par no cabe en una línea, la flecha baja con el valor nuevo */
+  .dato-despues {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    white-space: nowrap;
+  }
+
+  .dato-par {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1em 0.35em;
+  }
+
+  .dato-par :global(svg) {
+    color: var(--c-acento);
+  }
+
+  .dato-antes {
+    color: var(--c-suave);
+  }
+
+  .dato-etiqueta {
+    font-weight: 560;
+    line-height: 1.35;
+  }
+
+  .dato-nota {
+    font-size: var(--t-s);
+    line-height: 1.5;
+    color: var(--c-suave);
+  }
+
+  .dato-origen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: var(--esp-1);
+  }
+
+  .dato-origen::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .origen-comprobado {
+    color: var(--c-acento);
+  }
+
+  .origen-comprobado::before {
+    background: currentColor;
+  }
+
+  /* Qué mide y qué no: dos columnas de lectura, la segunda marcada como aviso */
+  .dato-lectura {
+    display: grid;
+    gap: var(--esp-3);
+    font-size: var(--t-s);
+    line-height: 1.5;
+  }
+
+  .dato-lectura > div {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    padding-left: var(--esp-3);
+    border-left: 1px solid var(--c-linea-fuerte);
+  }
+
+  .dato-lectura .dato-no {
+    border-left: 1px dashed var(--c-aviso);
+  }
+
+  .dato-no dt {
+    color: var(--c-aviso);
+  }
+
+  @media (min-width: 36rem) {
+    .dato-lectura {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--esp-4);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .dato {
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+      column-gap: var(--esp-5);
+    }
+
+    .dato-lectura {
+      padding-top: 0.35rem;
+    }
+  }
+</style>
