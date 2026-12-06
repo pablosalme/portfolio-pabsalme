@@ -28,10 +28,9 @@ npm run deploy     # build + wrangler deploy (publica en Cloudflare)
 - `src/content/proyectos/<idioma>/<clave>.md`: un caso por fichero y por idioma.
 - `src/vistas/`: portada, caso, «Cómo trabajo», «Trayectoria» y 404, iguales en los dos idiomas (el idioma sale de la URL con `Astro.currentLocale`).
 - `src/pages/`: rutas finas que montan las vistas, `og/[...route].ts` (imágenes OG) y `robots.txt.ts`.
-- `src/components/`: fila de caso de la portada (`LineaCaso`), evidencia (`Evidencia`), retrato (`Foto`), contador de apartado (`Contador`), diagramas (`Flujo`, `Metodo`, `DiagramaOrquestadores`), selector de idioma y conmutador de tema.
+- `src/components/`: fila de caso de la portada (`LineaCaso`), evidencia (`Evidencia`), retrato (`Foto`), diagramas (`Flujo`, `Metodo`, `DiagramaOrquestadores`), selector de idioma y conmutador de tema.
 - `src/styles/global.css`: variables de diseño, temas claro/oscuro y, al final, todo el movimiento.
-- `src/scripts/sitio.ts`: lo que necesita JavaScript y no es imprescindible (conmutador de tema, hora del pie, contador de apartado).
-- `src/foto.ts`, `src/trama.ts` y `src/pages/media/foto/[trama].png.ts`: retrato y su versión tramada, generada al construir.
+- `src/scripts/sitio.ts`: lo que necesita JavaScript y no es imprescindible (conmutador de tema y hora del pie).
 - `public/media/t3-autopilot/`: animación «cómo funciona», convertida a MP4 desde los GIF públicos del repositorio de t3-autopilot.
 - `wrangler.jsonc`: Cloudflare Workers Static Assets sobre `dist/` y dominios personalizados (apex y www).
 
@@ -54,7 +53,7 @@ La portada es un índice de pantalla y media: dos frases de hechos, datos en par
 
 El retrato de la portada está en `public/media/foto/pablo.webp` (también vale `pablo.jpg`). `src/components/Foto.astro` lo pinta solo si el fichero existe; sin foto, la portada se compone igual. Mejor de 640 px de lado o más; se recorta a 4:5 centrada.
 
-Se ve tramado (dithering de Atkinson) en dos tintas del tema, y al pasar el ratón sale la foto real. La trama es una máscara PNG de 176×220 que se genera al construir (`src/trama.ts`, con `sharp`): cambiar la foto la cambia sola. El retrato mide 176 px (88 px en móvil) para que cada punto de la trama caiga en píxeles enteros; si cambias ese tamaño, cambia también `TRAMA`.
+Al cargar la portada se descubre de arriba abajo mientras se enfoca (recorte y desenfoque, 900 ms, en `Foto.astro`). Solo ocurre en una carga completa (`html.carga`), no al volver desde otra página; con movimiento reducido o sin JavaScript sale estática.
 
 ## Movimiento
 
@@ -62,7 +61,7 @@ Se ve tramado (dithering de Atkinson) en dos tintas del tema, y al pasar el rat�
 - **Apariciones**: lo que lleva `data-aparece` sube 12 px y gana opacidad al entrar en pantalla, una sola vez; en un `.bloque` además se dibuja su filete. Solo se oculta algo si `<html>` tiene la clase `mov`, que pone el script en línea de `BaseLayout` cuando hay JavaScript, `IntersectionObserver` y no se ha pedido menos movimiento. Lo que ya está en pantalla al cargar entra escalonado solo en la primera página de la sesión; lo que queda por encima tras un salto se da por visto.
 - **Trazos**: el signo de la cabecera y las marcas de «Mi papel» son SVG con `pathLength="1"` (clase `.tic`) y se dibujan con `stroke-dashoffset`.
 - **Resumen desplegable** de cada caso en la portada: `<details>` nativo; la altura se anima solo donde el navegador sabe (`interpolate-size`).
-- **Contador de apartado** (`Contador.astro`) en los casos y en «Cómo trabajo», **hora en España** en el pie y **cursor** tras la primera frase de la portada.
+- **Contador de apartado** en los casos y en «Cómo trabajo»: va en el rótulo de cada sección («03 / 07 Evidencia»), sin JavaScript. En pantallas anchas el rótulo se queda fijo en su columna mientras se lee la sección; en móvil va encima del contenido. **Hora en España** en el pie y **cursor** tras la primera frase de la portada.
 - Todo el CSS de movimiento está al final de `global.css`, dentro de `prefers-reduced-motion: no-preference`. Con movimiento reducido o sin JavaScript el sitio es estático y completo. No hay librerías de animación.
 
 ## Añadir un caso

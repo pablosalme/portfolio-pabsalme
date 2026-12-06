@@ -60,10 +60,6 @@
   --dur-4: 620ms;
   --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
   --curva-entrada: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* Tramado del retrato: el tono oscuro va de base y el claro encima, con la máscara */
-  --trama-sombra: var(--c-texto);
-  --trama-luz: var(--c-fondo);
 }
 
 /* Oscuro por sistema, si el usuario no ha elegido claro */
@@ -81,8 +77,6 @@
     --c-aviso: #e0a458;
     --solo-claro: none;
     --solo-oscuro: block;
-    --trama-sombra: var(--c-fondo);
-    --trama-luz: var(--c-texto);
   }
 }
 
@@ -100,8 +94,6 @@
   --c-aviso: #e0a458;
   --solo-claro: none;
   --solo-oscuro: block;
-  --trama-sombra: var(--c-fondo);
-  --trama-luz: var(--c-texto);
 }
 
 /* Reset mínimo */
@@ -218,6 +210,11 @@ main {
 .rotulo-num {
   color: var(--c-acento);
   margin-right: 0.35em;
+}
+
+/* «/ 07» tras el número de apartado: el contador de lectura va en el propio rótulo, no flota sobre el texto. */
+.rotulo-total {
+  margin-right: 0.7em;
 }
 
 /*
@@ -513,8 +510,7 @@ main {
 @media print {
   .cabecera-acciones,
   .nav,
-  .saltar,
-  .contador {
+  .saltar {
     display: none;
   }
 

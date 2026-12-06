@@ -18,7 +18,7 @@ problema:
   - "Unos 13 ámbitos de trabajo, muchas conversaciones abiertas con agentes y varios proveedores de modelos. Acababa haciendo de mensajero entre agentes, sin control y sin memoria entre una sesión y la siguiente."
 papel:
   - "Diseño el sistema y sus reglas."
-  - "Tomo las decisiones que cambian el resultado: qué modelos se usan y qué proyectos se abren o se retiran."
+  - "Tomo las decisiones que cambian el resultado: qué modelo hace cada trabajo y qué proyectos entran o salen del sistema."
   - "Solo se me escala lo que me toca: secretos, decisiones de producto o de voz, y lo irreversible o público."
 autoria: "Los agentes coordinan, ejecutan, auditan y se corrigen. Yo diseño las reglas y decido."
 figura: orquestadores
@@ -78,6 +78,6 @@ evidencia:
       noMide: "Que se cumplan: para eso está la auditoría."
 limites:
   - "El número exacto de ejecuciones del Supervisor está sin comprobar."
-  - "Hasta el 2026-12-06 los revisores del Supervisor usaban Codex; desde entonces, solo Claude y Grok."
+  - "Los revisores del Supervisor eran de Codex hasta el 2026-12-06; desde entonces son de Claude y Grok."
   - "Aquí solo se enseña el esquema y ejemplos anonimizados: las reglas y los estados reales no son públicos."
 ---

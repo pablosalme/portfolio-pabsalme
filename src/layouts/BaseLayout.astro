@@ -151,6 +151,9 @@ const transicionPagina = {
         };
 
         base();
+        // Carga completa del documento (no una navegación del router, que repone los atributos de <html>):
+        // la usa el retrato de la portada para descubrirse una vez.
+        if (raiz.classList.contains('mov')) raiz.classList.add('carga');
         document.addEventListener('DOMContentLoaded', () => preparar(primera));
         document.addEventListener('astro:after-swap', () => {
           base();

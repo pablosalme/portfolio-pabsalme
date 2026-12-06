@@ -18,7 +18,7 @@ problema:
   - "Around 13 areas of work, many open threads with agents and several model providers. I ended up as the messenger between agents, with no control and no memory from one session to the next."
 papel:
   - "I design the system and its rules."
-  - "I make the decisions that change the outcome: which models are used and which projects are opened or retired."
+  - "I make the decisions that change the outcome: which model does each job and which projects enter or leave the system."
   - "Only what is mine gets escalated to me: secrets, product or voice decisions, and anything irreversible or public."
 autoria: "The agents coordinate, execute, audit and correct themselves. I design the rules and decide."
 figura: orquestadores
@@ -78,6 +78,6 @@ evidencia:
       noMide: "That the rules are followed: that is what the audit is for."
 limites:
   - "The exact number of Supervisor runs has not been checked."
-  - "Until 2026-12-06 the Supervisor's reviewers used Codex; since then, only Claude and Grok."
+  - "The Supervisor's reviewers ran on Codex until 2026-12-06; since then they run on Claude and Grok."
   - "Only the outline and anonymised examples are shown here: the actual rules and state files are not public."
 ---

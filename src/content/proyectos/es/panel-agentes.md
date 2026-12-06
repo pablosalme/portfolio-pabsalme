@@ -62,7 +62,7 @@ evidencia:
       etiqueta: "tests"
       nota: "Todos en verde."
       mide: "Que el código hace lo que sus tests esperan."
-      noMide: "Uso real: no hay métricas de uso."
+      noMide: "El comportamiento con datos que los tests no cubren."
     - valor: "21"
       etiqueta: "problemas en la revisión independiente"
       nota: "2 altos. 20 reales, arreglados con test."
@@ -89,7 +89,6 @@ evidencia:
       mide: "El contraste de color de los textos."
       noMide: "La accesibilidad completa: no está probado con lector de pantalla."
 limites:
-  - "No hay métricas de uso."
   - "Solo está probado en Chrome sin interfaz, no en otros navegadores."
   - "Sin probar con lector de pantalla."
   - "Sin probar tras un reinicio del Mac."

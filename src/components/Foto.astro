@@ -1,83 +1,68 @@
 ---
 // Retrato de la portada. La foto es opcional: si no existe el fichero, el componente no pinta nada y la
 // portada se compone sin ella.
+// Al cargar la página se descubre de arriba abajo mientras se enfoca; con movimiento reducido o sin
+// JavaScript sale estática desde el principio.
 // Para ponerla: guarda el retrato en public/media/foto/pablo.webp (o pablo.jpg) y vuelve a construir.
 // Mejor cuadrada y de 640 px de lado o más; se recorta a 4:5 centrada.
-// Por defecto se ve tramada en dos tintas del tema (src/trama.ts); al pasar por encima sale la foto real.
-// Sin soporte de máscaras CSS se ve la foto tal cual.
-import { FOTO } from '../foto';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface Props {
   alt: string;
 }
 
 const { alt } = Astro.props;
+
+const CARPETA = 'media/foto';
+const CANDIDATAS = ['pablo.webp', 'pablo.jpg'];
+const fichero = CANDIDATAS.find((nombre) => existsSync(join(process.cwd(), 'public', CARPETA, nombre)));
 ---
 
 {
-  FOTO && (
-    <span class="foto-marco" data-aparece>
-      <img class="foto" src={FOTO.url} alt={alt} width="320" height="400" decoding="async" fetchpriority="high" />
-      <span class="foto-trama" aria-hidden="true" style={`--trama: url(${FOTO.trama})`} />
-    </span>
+  fichero && (
+    <img
+      class="foto"
+      src={`/${CARPETA}/${fichero}`}
+      alt={alt}
+      width="320"
+      height="400"
+      decoding="async"
+      fetchpriority="high"
+    />
   )
 }
 
 <style>
-  .foto-marco {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    /* Sombra y no borde: el marco no resta píxeles y la trama se escala a un múltiplo exacto. */
-    box-shadow: 0 0 0 1px var(--c-linea);
-    border-radius: var(--radio);
-    background: var(--c-superficie);
-  }
-
   .foto {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    border: 1px solid var(--c-linea);
+    border-radius: var(--radio);
+    background: var(--c-superficie);
   }
 
-  /* Trama: el tono oscuro de base y el claro encima, recortado por la máscara. */
-  .foto-trama {
-    display: none;
-  }
-
-  @supports (mask-image: url('#m')) or (-webkit-mask-image: url('#m')) {
-    .foto-trama {
-      position: absolute;
-      inset: 0;
-      display: block;
-      background: var(--trama-sombra);
+  /* La foto no se desplaza ni se escala: solo se destapa el recorte y se va el desenfoque. */
+  @keyframes foto-revela {
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0.35;
+      filter: blur(6px);
     }
 
-    .foto-trama::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--trama-luz);
-      -webkit-mask: var(--trama) center / cover no-repeat;
-      mask: var(--trama) center / cover no-repeat;
-      image-rendering: pixelated;
-    }
-
-    .foto-marco:hover .foto-trama {
-      opacity: 0;
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+      filter: blur(0);
     }
   }
 
+  /* `html.carga` solo existe en una carga completa: al volver a la portada desde otra página no se repite. */
   @media (prefers-reduced-motion: no-preference) {
-    .foto-trama {
-      transition: opacity var(--dur-3) ease;
-    }
-  }
-
-  @media print {
-    .foto-trama {
-      display: none;
+    :global(.mov.carga) .foto {
+      animation: foto-revela 900ms cubic-bezier(0.6, 0, 0.2, 1) 120ms backwards;
     }
   }
 </style>

@@ -130,9 +130,8 @@ const datosEstructurados = {
   }
 
   /* Retrato: pequeño. En móvil va encima de las frases; en pantallas anchas, a la derecha. */
-  /* En píxeles y no en rem: la trama del retrato se ve nítida a su tamaño exacto o a la mitad. */
-  .portada-cabeza :global(.foto-marco) {
-    width: 88px;
+  .portada-cabeza :global(.foto) {
+    width: 6.5rem;
     order: -1;
   }
 
@@ -224,13 +223,13 @@ const datosEstructurados = {
       border-top: 0;
     }
 
-    .portada-cabeza:has(:global(.foto-marco)) {
-      grid-template-columns: minmax(0, 1fr) 176px;
+    .portada-cabeza:has(:global(.foto)) {
+      grid-template-columns: minmax(0, 1fr) 11rem;
       column-gap: var(--esp-5);
       align-items: start;
     }
 
-    .portada-cabeza :global(.foto-marco) {
+    .portada-cabeza :global(.foto) {
       width: 100%;
       order: 0;
     }

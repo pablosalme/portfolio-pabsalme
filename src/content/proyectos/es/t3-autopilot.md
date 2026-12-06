@@ -19,7 +19,7 @@ problema:
   - "Un orquestador que reparte trabajo entre varios proveedores de modelos tiene que elegir modelo y esfuerzo para cada subtarea. Si lo hace a ojo, gasta cuota de más o elige mal el modelo."
   - "t3-autopilot recomienda proveedor, modelo y esfuerzo según el tipo de trabajo, los modelos disponibles y las suscripciones, y aprende de los resultados."
 papel:
-  - "Detecté el problema en mi propio uso."
+  - "Identifiqué el problema: elegir a ojo el modelo y el esfuerzo de cada subtarea."
   - "Definí el producto y lo que queda fuera."
   - "Dirigí a los agentes de IA que escribieron, revisaron y probaron el código, y validé cada entrega."
   - "Lo publiqué como código abierto en npm."
@@ -37,7 +37,6 @@ fallos:
   lista:
     - titulo: "Un plan con cuota mínima se agotó en 3 minutos"
       texto: "Fue un error real, no un caso de prueba."
-      deteccion: "En uso real."
       cambio: "De ahí salen los perfiles de suscripción y que «no disponible» no cuente como «fallo»."
 evidencia:
   lista:
@@ -49,8 +48,8 @@ evidencia:
     - valor: "96"
       etiqueta: "delegaciones reales"
       nota: "214 eventos registrados, del 2026-11-19 al 2026-11-23."
-      mide: "Mi uso real durante esos días."
-      noMide: "Uso por otras personas, ni si cada recomendación fue buena."
+      mide: "Las delegaciones de trabajo real que registró el servidor esos días."
+      noMide: "Si cada recomendación fue buena."
     - valor: "101"
       etiqueta: "problemas en la revisión externa"
       nota: "2026-11-22, con 6 revisores. Ninguno crítico."

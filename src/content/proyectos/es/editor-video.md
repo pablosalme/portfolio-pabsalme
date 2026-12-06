@@ -14,7 +14,7 @@ stack:
   - "HyperFrames sobre Node, con 16 efectos"
 problema:
   - "De cada grabación en bruto de OBS quiero un único MP4 final, en reel (1080×1920) o en formato YouTube (1920×1080), sin borradores intermedios."
-  - "El kit de edición ajeno que usaba era lento, desfasaba los subtítulos y no tenía mi estilo."
+  - "Un kit de edición ajeno era lento, desfasaba los subtítulos y no tenía mi estilo."
 papel:
   - "Definí los requisitos, la marca (2026-11-23) y cuatro estilos propios."
   - "Dirigí la investigación previa: 7 informes y una síntesis."

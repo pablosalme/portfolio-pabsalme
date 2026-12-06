@@ -14,7 +14,7 @@ stack:
   - "HyperFrames on Node, with 16 effects"
 problema:
   - "From each raw OBS recording I want a single final MP4, as a reel (1080×1920) or in YouTube format (1920×1080), with no intermediate drafts."
-  - "The third-party editing kit I was using was slow, drifted the subtitles out of sync and did not have my style."
+  - "A third-party editing kit was slow, drifted the subtitles out of sync and did not have my style."
 papel:
   - "I defined the requirements, the brand (2026-11-23) and four styles of my own."
   - "I directed the preliminary research: 7 reports and a synthesis."

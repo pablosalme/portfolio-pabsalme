@@ -62,7 +62,7 @@ evidencia:
       etiqueta: "tests"
       nota: "All green."
       mide: "That the code does what its tests expect."
-      noMide: "Real use: there are no usage metrics."
+      noMide: "Behaviour with data the tests do not cover."
     - valor: "21"
       etiqueta: "issues found in the independent review"
       nota: "2 high. 20 real, fixed with a test."
@@ -89,7 +89,6 @@ evidencia:
       mide: "The colour contrast of the texts."
       noMide: "Full accessibility: it has not been tested with a screen reader."
 limites:
-  - "There are no usage metrics."
   - "Only tested in headless Chrome, not in other browsers."
   - "Not tested with a screen reader."
   - "Not tested after a Mac restart."

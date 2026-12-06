@@ -2,7 +2,6 @@
 // «Cómo trabajo», igual en los dos idiomas: quién hace qué y cómo valido lo que hacen los agentes.
 // Cada regla enlaza al caso que la respalda.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Contador from '../components/Contador.astro';
 import Flecha from '../components/Flecha.astro';
 import Metodo from '../components/Metodo.astro';
 import { localeActual } from '../i18n/locale';
@@ -36,14 +35,14 @@ const nombreDe = (clave: string): string => {
     </header>
 
     <section class="bloque" data-aparece aria-labelledby="s-reparto">
-      <h2 class="rotulo" id="s-reparto"><span class="rotulo-num">01</span>{' '}{t.reparto}</h2>
+      <h2 class="rotulo" id="s-reparto"><span class="rotulo-num">01</span><span class="rotulo-total" aria-hidden="true">/ 03</span>{' '}{t.reparto}</h2>
       <div class="bloque-cuerpo">
         <Metodo locale={locale} />
       </div>
     </section>
 
     <section class="bloque" data-aparece aria-labelledby="s-reglas">
-      <h2 class="rotulo" id="s-reglas"><span class="rotulo-num">02</span>{' '}{t.reglas}</h2>
+      <h2 class="rotulo" id="s-reglas"><span class="rotulo-num">02</span><span class="rotulo-total" aria-hidden="true">/ 03</span>{' '}{t.reglas}</h2>
       <div class="bloque-cuerpo">
         <p class="prosa suave">{t.reglasIntro}</p>
         <ol class="reglas" role="list">
@@ -72,13 +71,12 @@ const nombreDe = (clave: string): string => {
     </section>
 
     <section class="bloque" data-aparece aria-labelledby="s-alcance">
-      <h2 class="rotulo" id="s-alcance"><span class="rotulo-num">03</span>{' '}{t.alcance}</h2>
+      <h2 class="rotulo" id="s-alcance"><span class="rotulo-num">03</span><span class="rotulo-total" aria-hidden="true">/ 03</span>{' '}{t.alcance}</h2>
       <div class="bloque-cuerpo prosa">
         <p>{t.alcanceTexto}</p>
       </div>
     </section>
   </div>
-  <Contador />
 </BaseLayout>
 
 <style>

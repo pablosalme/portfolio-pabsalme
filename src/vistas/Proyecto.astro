@@ -3,7 +3,6 @@
 // ficha con el stack y los enlaces (el repositorio primero, si es público), problema, papel, cómo
 // funciona, decisiones, qué falló, evidencia (cada dato con qué mide y qué no) y lo que sigue sin verificar.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Contador from '../components/Contador.astro';
 import DiagramaOrquestadores from '../components/DiagramaOrquestadores.astro';
 import Evidencia from '../components/Evidencia.astro';
 import Flecha from '../components/Flecha.astro';
@@ -34,7 +33,9 @@ const hayFigura = Boolean(d.flujo || d.figura);
 const repo = d.repo && d.repoPublico ? d.repo : null;
 const enlaces = [...(repo ? [{ etiqueta: t.repo, url: repo }] : []), ...d.enlaces];
 
-// Los apartados se numeran según los que tenga cada caso.
+// Los apartados se numeran según los que tenga cada caso, y cada rótulo dice cuántos hay: «03 / 07».
+// Hace de contador de lectura sin JavaScript: en pantallas anchas el rótulo se queda fijo en su columna.
+const total = dosCifras(5 + (hayFigura ? 1 : 0) + (d.fallos ? 1 : 0));
 let n = 0;
 const num = () => dosCifras(++n);
 ---
@@ -107,14 +108,14 @@ const num = () => dosCifras(++n);
     </header>
 
     <section class="bloque" data-aparece aria-labelledby="s-problema">
-      <h2 class="rotulo" id="s-problema"><span class="rotulo-num">{num()}</span>{' '}{t.problema}</h2>
+      <h2 class="rotulo" id="s-problema"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.problema}</h2>
       <div class="bloque-cuerpo prosa">
         {d.problema.map((parrafo, i) => <p class:list={{ entrada: i === 0 }}>{parrafo}</p>)}
       </div>
     </section>
 
     <section class="bloque" data-aparece aria-labelledby="s-papel">
-      <h2 class="rotulo" id="s-papel"><span class="rotulo-num">{num()}</span>{' '}{t.papel}</h2>
+      <h2 class="rotulo" id="s-papel"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.papel}</h2>
       <div class="bloque-cuerpo">
         <ul class="papel" role="list">
           {
@@ -136,7 +137,7 @@ const num = () => dosCifras(++n);
       hayFigura && (
         <section class="bloque" data-aparece aria-labelledby="s-funciona">
           <h2 class="rotulo" id="s-funciona">
-            <span class="rotulo-num">{num()}</span> {t.comoFunciona}
+            <span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span> {t.comoFunciona}
           </h2>
           <div class="bloque-cuerpo">
             {d.flujo && <Flujo pasos={d.flujo.pasos} pie={d.flujo.pie} />}
@@ -148,7 +149,7 @@ const num = () => dosCifras(++n);
     }
 
     <section class="bloque" data-aparece aria-labelledby="s-decisiones">
-      <h2 class="rotulo" id="s-decisiones"><span class="rotulo-num">{num()}</span>{' '}{t.decisiones}</h2>
+      <h2 class="rotulo" id="s-decisiones"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.decisiones}</h2>
       <div class="bloque-cuerpo">
         <ol class:list={['decisiones', { 'decisiones-muchas': d.decisiones.length > 4 }]} role="list">
           {
@@ -172,7 +173,7 @@ const num = () => dosCifras(++n);
       d.fallos && (
         <section class="bloque" data-aparece aria-labelledby="s-fallos">
           <h2 class="rotulo" id="s-fallos">
-            <span class="rotulo-num">{num()}</span> {t.fallos}
+            <span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span> {t.fallos}
           </h2>
           <div class="bloque-cuerpo">
             {d.fallos.intro && <p class="prosa suave">{d.fallos.intro}</p>}
@@ -211,7 +212,7 @@ const num = () => dosCifras(++n);
     }
 
     <section class="bloque" data-aparece aria-labelledby="s-evidencia">
-      <h2 class="rotulo" id="s-evidencia"><span class="rotulo-num">{num()}</span>{' '}{t.evidencia}</h2>
+      <h2 class="rotulo" id="s-evidencia"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.evidencia}</h2>
       <div class="bloque-cuerpo">
         {
           d.evidencia.fecha && (
@@ -226,7 +227,7 @@ const num = () => dosCifras(++n);
     </section>
 
     <section class="bloque" data-aparece aria-labelledby="s-limites">
-      <h2 class="rotulo" id="s-limites"><span class="rotulo-num">{num()}</span>{' '}{t.limites}</h2>
+      <h2 class="rotulo" id="s-limites"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.limites}</h2>
       <div class="bloque-cuerpo">
         <p class="suave">{t.limitesIntro}</p>
         <ul class="limites" role="list">
@@ -248,7 +249,6 @@ const num = () => dosCifras(++n);
       </a>
     </nav>
   </article>
-  <Contador />
 </BaseLayout>
 
 <style>

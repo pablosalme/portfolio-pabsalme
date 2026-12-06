@@ -19,7 +19,7 @@ problema:
   - "An orchestrator that spreads work across several model providers has to pick a model and an effort level for every subtask. Done by eye, it either burns more quota than it needs or picks the wrong model."
   - "t3-autopilot recommends a provider, model and effort level based on the kind of work, the models available and the subscriptions in place, and it learns from the results."
 papel:
-  - "I spotted the problem in my own use."
+  - "I identified the problem: picking the model and effort level for every subtask by eye."
   - "I defined the product and what stays out of it."
   - "I directed the AI agents that wrote, reviewed and tested the code, and I validated every delivery."
   - "I published it as open source on npm."
@@ -37,7 +37,6 @@ fallos:
   lista:
     - titulo: "A plan with a minimal quota ran out in 3 minutes"
       texto: "It was a real failure, not a test case."
-      deteccion: "In real use."
       cambio: "That is where subscription profiles come from, and why “unavailable” does not count as “failed”."
 evidencia:
   lista:
@@ -49,8 +48,8 @@ evidencia:
     - valor: "96"
       etiqueta: "real delegations"
       nota: "214 logged events, from 2026-11-19 to 2026-11-23."
-      mide: "My own real use over those days."
-      noMide: "Use by other people, or whether each recommendation was a good one."
+      mide: "The real-work delegations the server logged over those days."
+      noMide: "Whether each recommendation was a good one."
     - valor: "101"
       etiqueta: "issues found in the external review"
       nota: "2026-11-22, with 6 reviewers. None critical."
