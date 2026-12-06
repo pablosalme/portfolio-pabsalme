@@ -2,6 +2,7 @@
 // «Trayectoria», igual en los dos idiomas: cronología corta, una línea por etapa.
 // Las etapas y sus fechas están en src/i18n/ui.ts; no se añade nada que no esté en el CV.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Flecha from '../components/Flecha.astro';
 import { localeActual } from '../i18n/locale';
 import { alternativasPagina } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
@@ -29,7 +30,7 @@ const t = textos(locale).trayectoria;
       <div class="bloque-cuerpo">
         <ol class="etapas" role="list">
           {
-            t.etapas.map(({ desde, hasta, titulo, texto }) => (
+            t.etapas.map(({ desde, hasta, titulo, texto, enlaces }) => (
               <li class:list={{ 'etapa-abierta': !hasta }} data-aparece>
                 <p class="etapa-fechas mono">
                   <time datetime={desde}>{desde}</time>
@@ -40,6 +41,18 @@ const t = textos(locale).trayectoria;
                 <div>
                   <h3>{titulo}</h3>
                   <p>{texto}</p>
+                  {enlaces && (
+                    <ul class="etapa-enlaces" role="list">
+                      {enlaces.map(({ etiqueta, url }) => (
+                        <li>
+                          <a class="enlace-flecha" href={url} rel="noopener">
+                            {etiqueta}
+                            <Flecha dir="fuera" tam={13} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </li>
             ))
@@ -78,14 +91,14 @@ const t = textos(locale).trayectoria;
     max-width: 52rem;
   }
 
-  .etapas li {
+  .etapas > li {
     display: grid;
     gap: var(--esp-2);
     padding-block: var(--esp-4);
     border-top: 1px solid var(--c-linea);
   }
 
-  .etapas li:first-child {
+  .etapas > li:first-child {
     padding-top: 0;
     border-top: 0;
   }
@@ -113,8 +126,19 @@ const t = textos(locale).trayectoria;
     color: var(--c-suave);
   }
 
+  /* Enlaces de una etapa: en línea, bajo su texto. */
+  .etapa-enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1) var(--esp-4);
+    margin-top: var(--esp-2);
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-s);
+  }
+
   @media (min-width: 44rem) {
-    .etapas li {
+    .etapas > li {
       grid-template-columns: 11.5rem minmax(0, 1fr);
       column-gap: var(--esp-4);
       align-items: baseline;

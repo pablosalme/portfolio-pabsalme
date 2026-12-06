@@ -23,7 +23,15 @@ interface Etapa {
   hasta?: string;
   titulo: string;
   texto: string;
+  /** Enlaces de la etapa, si los tiene: se pintan tras el texto. */
+  enlaces?: { etiqueta: string; url: string }[];
 }
+
+/** Perfiles de PabloInPublic: los mismos en los dos idiomas. */
+const PABLOINPUBLIC = [
+  { etiqueta: 'TikTok', url: 'https://www.tiktok.com/@pabloinpublic' },
+  { etiqueta: 'Instagram', url: 'https://www.instagram.com/pabloinpublic' },
+];
 
 interface EnlacePagina {
   pagina: Exclude<Pagina, 'inicio'>;
@@ -190,11 +198,16 @@ const es = {
         texto: 'Equipo de Software y Testing, en el área de producto. Es mi empleo actual.',
       },
       {
+        desde: '2026',
+        titulo: 'PabloInPublic',
+        texto: 'Divulgación técnica sobre IA y automatización.',
+        enlaces: PABLOINPUBLIC,
+      },
+      {
         desde: '2025',
         hasta: '2026-08',
         titulo: 'SumaKey · Fundador y desarrollador',
-        texto:
-          'SaaS de fidelización, en autoempleo. Lo cerré el 2026-08-20. En 2026 empecé además PabloInPublic, divulgación técnica sobre IA y automatización.',
+        texto: 'SaaS de fidelización, en autoempleo. Lo cerré el 2026-08-20.',
       },
       {
         desde: '2024-09',
@@ -427,11 +440,16 @@ const en: Textos = {
         texto: 'Software and Testing team, in the product area. This is my current job.',
       },
       {
+        desde: '2026',
+        titulo: 'PabloInPublic',
+        texto: 'Technical content about AI and automation.',
+        enlaces: PABLOINPUBLIC,
+      },
+      {
         desde: '2025',
         hasta: '2026-08',
         titulo: 'SumaKey · Founder and developer',
-        texto:
-          'A loyalty SaaS, as self-employment. I closed it on 2026-08-20. In 2026 I also started PabloInPublic, technical content about AI and automation.',
+        texto: 'A loyalty SaaS, as self-employment. I closed it on 2026-08-20.',
       },
       {
         desde: '2024-09',
