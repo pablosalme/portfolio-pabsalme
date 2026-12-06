@@ -1,9 +1,11 @@
 ---
 titulo: "panel-agentes"
 subtitulo: "Local monitor for AI agents"
+hallazgo: "An independent review found 21 issues. 20 were real"
 resumen: "A local, read-only dashboard that shows live which AI agents are working, which are waiting and which are stuck."
-estadoCorto: "Private repository"
-estado: "Private repository. It only runs locally and it only monitors."
+estadoTipo: privado
+estadoCorto: "Private"
+estado: "Private repository: there is no link, demo or video. It only runs locally and it only monitors."
 orden: 3
 fecha: 2026-11-24
 stack:
@@ -41,30 +43,52 @@ decisiones:
     texto: "It detects changes with stat, only opens the connection while recomputing and sends just what changed over SSE, with backpressure."
   - titulo: "Local security"
     texto: "It only listens on 127.0.0.1, rejects foreign Host headers to stop DNS rebinding and only accepts GET and HEAD. The page ships a strict CSP and always writes text with textContent. It masks secrets and launches notifications with execFile and separate arguments."
-cifras:
+fallos:
+  lista:
+    - titulo: "21 issues I had not seen"
+      texto: "2 of them high. Of the 21, 20 were real."
+      deteccion: "In an independent review carried out by other models."
+      cambio: "The 20 real ones were fixed, each with its own test."
+    - titulo: "The cards were rebuilt 60 times in 20 s"
+      texto: "The page kept rebuilding the cards over and over."
+      cambio: "As of 2026-11-24 the count is 0."
+    - titulo: "210 texts below AA contrast"
+      texto: "They did not reach the WCAG AA minimum contrast."
+      cambio: "As of 2026-11-24 the count is 0."
+evidencia:
   fecha: "2026-11-24"
   lista:
     - antes: "119"
       valor: "217"
       etiqueta: "tests"
       nota: "All green."
-      portada: true
+      mide: "That the code does what its tests expect."
+      noMide: "Real use: there are no usage metrics."
+    - valor: "21"
+      etiqueta: "issues found in the independent review"
+      nota: "2 high. 20 real, fixed with a test."
+      mide: "What other models found in that review."
+      noMide: "That there are none left."
     - antes: "27 ms"
       valor: "8 ms"
       etiqueta: "recompute time"
-      portada: true
+      mide: "The time it takes to recompute the state, on my machine."
+      noMide: "Performance on another machine or with a different volume of data."
     - antes: "543 KB"
       valor: "57 KB"
       etiqueta: "default payload"
+      mide: "The size of what is sent to the page by default."
+      noMide: "The size with every detail expanded."
     - antes: "60"
       valor: "0"
       etiqueta: "times the cards were rebuilt in 20 s"
+      mide: "The cards the page rebuilds in a 20 s window."
+      noMide: "Smoothness in other browsers: it has only been tested in headless Chrome."
     - antes: "210"
       valor: "0"
       etiqueta: "texts below WCAG AA contrast"
-    - valor: "21"
-      etiqueta: "issues found in the independent review"
-      nota: "2 of them high. 20 were real and were fixed with a test."
+      mide: "The colour contrast of the texts."
+      noMide: "Full accessibility: it has not been tested with a screen reader."
 limites:
   - "There are no usage metrics."
   - "Only tested in headless Chrome, not in other browsers."

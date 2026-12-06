@@ -1,9 +1,11 @@
 ---
 titulo: "Sistema de orquestadores y Supervisor"
 subtitulo: "Un agente coordinador por proyecto y una auditoría diaria"
+hallazgo: "Una regla prohibía un modo de razonamiento caro y, al nombrarlo, lo activaba"
 resumen: "Un orquestador de IA por proyecto, reglas en un único fichero y un Supervisor que audita a diario. A mí solo me llega lo que me toca decidir."
-estadoCorto: "En marcha"
-estado: "En marcha desde el 2026-11-16. Es un sistema de uso propio."
+estadoTipo: en-uso
+estadoCorto: "En uso"
+estado: "En uso desde el 2026-11-16. Es un sistema propio: las reglas y los estados reales no son públicos."
 orden: 2
 fecha: 2026-11-16
 stack:
@@ -40,36 +42,43 @@ decisiones:
     texto: "Las conversaciones se archivan y se reutilizan, en lugar de borrarlas o crear otras nuevas."
   - titulo: "Lo reversible lo decide el agente"
     texto: "A mí solo se me pregunta lo irreversible o lo que cambia el resultado."
-cifras:
+fallos:
+  intro: "Tres errores del propio sistema, contados sin datos internos."
+  lista:
+    - titulo: "Una regla que se incumplía a sí misma"
+      texto: "Prohibía un modo de razonamiento caro escribiendo su palabra clave, y esa misma palabra lo activaba cada vez que se cargaba la regla."
+      deteccion: "Lo detectó el Supervisor."
+      cambio: "Se reescribió la regla y se limpiaron 12 ficheros ese mismo día. Una búsqueda posterior da 0 coincidencias."
+    - titulo: "Agentes que se fijaban solos en mi lista"
+      texto: "Volvían a fijarse en mi lista de conversaciones sin que yo lo pidiera."
+      cambio: "La causa estaba en la regla de alta y se corrigió ahí, no agente por agente."
+    - titulo: "Un orquestador que no releía su estado"
+      texto: "No lo releía al empezar cada turno, y reincidió."
+      deteccion: "Las reincidencias quedaron registradas."
+      cambio: "La lección se fue endureciendo. Por eso la auditoría es diaria."
+evidencia:
   fecha: "2026-12-06"
   lista:
     - valor: "13"
       etiqueta: "orquestadores activos"
       nota: "Más el Supervisor."
-      portada: true
+      mide: "Cuántos proyectos coordina el sistema a esa fecha."
+      noMide: "Cuánto trabajo hace cada uno."
     - valor: "123"
       etiqueta: "lecciones registradas"
       nota: "121 de ellas confirmadas."
-      portada: true
-    - valor: "21"
-      etiqueta: "días en marcha"
-      nota: "Desde el 2026-11-16."
+      mide: "Errores detectados y escritos para no repetirlos."
+      noMide: "Que no se repitan: el tercer fallo de arriba es una reincidencia."
     - valor: "13"
       etiqueta: "días auditados"
-      nota: "Del 2026-11-20 al 2026-12-05."
+      nota: "Del 2026-11-20 al 2026-12-05, de 21 días en marcha (desde el 2026-11-16)."
+      mide: "Los días con auditoría hecha."
+      noMide: "El número de ejecuciones del Supervisor, que está sin comprobar."
     - valor: "~30"
       etiqueta: "reglas"
       nota: "En un único fichero que comparten 4 herramientas."
-ejemplos:
-  titulo: "Autocorrección"
-  intro: "Tres correcciones que hizo el propio sistema, contadas sin datos internos."
-  lista:
-    - titulo: "Una regla que se incumplía a sí misma"
-      texto: "Una regla prohibía un modo de razonamiento caro nombrando su palabra clave, y esa misma palabra lo activaba cada vez que se cargaba la regla. El Supervisor lo detectó, se reescribió la regla y se limpiaron 12 ficheros ese mismo día. Una búsqueda posterior da 0 coincidencias."
-    - titulo: "Arreglar la causa, no cada agente"
-      texto: "Los agentes volvían a fijarse en mi lista de conversaciones sin que yo lo pidiera. La causa estaba en la regla de alta y se corrigió ahí, no agente por agente."
-    - titulo: "Por qué se audita a diario"
-      texto: "Un orquestador no releía su estado al empezar cada turno. Las reincidencias quedaron registradas y la lección se fue endureciendo."
+      mide: "El tamaño del reglamento."
+      noMide: "Que se cumplan: para eso está la auditoría."
 limites:
   - "El número exacto de ejecuciones del Supervisor está sin comprobar."
   - "Hasta el 2026-12-06 los revisores del Supervisor usaban Codex; desde entonces, solo Claude y Grok."

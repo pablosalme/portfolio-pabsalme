@@ -1,14 +1,17 @@
 ---
 // Portada, igual en los dos idiomas: el idioma sale de la URL (Astro.currentLocale).
+// Es un índice de pantalla y media: dos frases de hechos, datos en pares, «Ahora», los casos con una
+// línea cada uno y los enlaces al resto del sitio.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Contacto from '../components/Contacto.astro';
-import FilaProyecto from '../components/FilaProyecto.astro';
-import Metodo from '../components/Metodo.astro';
+import Flecha from '../components/Flecha.astro';
+import Foto from '../components/Foto.astro';
+import LineaCaso from '../components/LineaCaso.astro';
 import { CONTACTO, SITIO } from '../consts';
 import { localeActual } from '../i18n/locale';
-import { alternativasInicio, rutaInicio } from '../i18n/rutas';
+import { alternativasInicio, rutaInicio, rutaPagina } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
-import { dosCifras, proyectosDe } from '../proyectos';
+import { proyectosDe } from '../proyectos';
 
 const locale = localeActual(Astro.currentLocale);
 const t = textos(locale);
@@ -20,6 +23,7 @@ const datosEstructurados = {
   '@type': 'Person',
   name: SITIO.nombre,
   jobTitle: SITIO.rol,
+  worksFor: { '@type': 'Organization', name: SITIO.empresa },
   url: new URL(rutaInicio(locale), Astro.site).href,
   sameAs: CONTACTO.map(({ url }) => url),
 };
@@ -28,46 +32,57 @@ const datosEstructurados = {
 <BaseLayout alternativas={alternativasInicio()} datosEstructurados={datosEstructurados}>
   <div class="contenedor">
     <section class="portada" aria-labelledby="presentacion">
-      <p class="rotulo">{SITIO.rol}</p>
-      <h1 id="presentacion">
-        {t.lema[0]}{' '}<span class="lema-acento">{t.lema[1]}</span>
-      </h1>
-      <div class="portada-intro">
-        <p class="entrada">{p.intro[0]}</p>
-        <p class="suave">{p.intro[1]}</p>
+      <div class="portada-cabeza">
+        <div class="portada-frases">
+          <h1 class="titular frase" id="presentacion">{p.frases[0]}</h1>
+          <p class="titular frase frase-2">{p.frases[1]}</p>
+        </div>
+        <Foto alt={p.fotoAlt} />
+      </div>
+
+      <h2 class="visualmente-oculto">{p.datosTitulo}</h2>
+      <dl class="datos">
+        {
+          p.datos.map(({ etiqueta, valor }) => (
+            <div>
+              <dt class="rotulo">{etiqueta}</dt>
+              <dd>{valor}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="bloque bloque-denso" aria-labelledby="t-ahora">
+      <h2 class="rotulo" id="t-ahora">
+        {p.ahora}{' '}<time class="rotulo-fecha" datetime={p.ahoraFecha}>{p.ahoraFecha}</time>
+      </h2>
+      <div class="bloque-cuerpo prosa">
+        {p.ahoraTexto.map((parrafo) => <p>{parrafo}</p>)}
       </div>
     </section>
 
-    <section class="bloque" id="proyectos" aria-labelledby="t-proyectos">
-      <h2 class="rotulo" id="t-proyectos">
-        {p.proyectos}
-      </h2>
+    <section class="bloque bloque-denso" id="casos" aria-labelledby="t-casos">
+      <h2 class="rotulo" id="t-casos">{p.casos}</h2>
       <div class="bloque-cuerpo">
-        <ol class="filas" role="list">
-          {
-            proyectos.map((proyecto, i) => (
-              <FilaProyecto locale={locale} proyecto={proyecto} numero={i + 1} />
-            ))
-          }
+        <p class="suave casos-nota">{p.casosNota}</p>
+        <ol class="lineas" role="list">
+          {proyectos.map((proyecto, i) => <LineaCaso locale={locale} proyecto={proyecto} numero={i + 1} />)}
         </ol>
       </div>
     </section>
 
-    <section class="bloque" id="metodo" aria-labelledby="t-metodo">
-      <h2 class="rotulo" id="t-metodo">
-        {p.metodo}
-      </h2>
+    <section class="bloque bloque-denso" aria-labelledby="t-mas">
+      <h2 class="rotulo" id="t-mas">{p.mas}</h2>
       <div class="bloque-cuerpo">
-        <p class="entrada">{p.metodoIntro}</p>
-        <Metodo locale={locale} />
-        <ul class="principios" role="list">
+        <ul class="mas" role="list">
           {
-            p.principios.map(({ titulo, texto }, i) => (
+            p.masLista.map(({ pagina, titulo, texto }) => (
               <li>
-                <span class="mono principio-num" aria-hidden="true">
-                  {dosCifras(i + 1)}
-                </span>
-                <strong>{titulo}</strong>
+                <a class="enlace-flecha" href={rutaPagina(pagina, locale)}>
+                  {titulo}
+                  <Flecha tam={16} />
+                </a>
                 <span class="suave">{texto}</span>
               </li>
             ))
@@ -76,12 +91,9 @@ const datosEstructurados = {
       </div>
     </section>
 
-    <section class="bloque" id="contacto" aria-labelledby="t-contacto">
-      <h2 class="rotulo" id="t-contacto">
-        {p.contacto}
-      </h2>
+    <section class="bloque bloque-denso" id="contacto" aria-labelledby="t-contacto">
+      <h2 class="rotulo" id="t-contacto">{p.contacto}</h2>
       <div class="bloque-cuerpo">
-        <p class="entrada">{p.contactoTexto}</p>
         <Contacto />
       </div>
     </section>
@@ -90,72 +102,135 @@ const datosEstructurados = {
 
 <style>
   .portada {
-    padding-block: clamp(3rem, 9vw, 7rem) clamp(3rem, 8vw, 6rem);
+    padding-block: clamp(2.25rem, 6vw, 4.5rem) var(--esp-5);
   }
 
-  h1 {
-    margin-top: var(--esp-4);
-    max-width: 19ch;
-    font-size: var(--t-xxl);
-    font-weight: 640;
-    line-height: 1.04;
-    letter-spacing: -0.035em;
+  .portada-cabeza {
+    display: grid;
+    gap: var(--esp-4);
   }
 
-  .lema-acento {
+  .portada-frases {
+    display: grid;
+    gap: var(--esp-3);
+    max-width: 33ch;
+    font-size: clamp(1.75rem, 1.1rem + 2.6vw, 2.75rem);
+  }
+
+  .frase {
+    font-size: inherit;
+  }
+
+  /* La segunda frase tiene el mismo cuerpo que la primera: son dos hechos, no un titular y su bajada. */
+  .frase-2 {
+    font-weight: 480;
+    color: var(--c-suave);
+    text-wrap: balance;
+  }
+
+  /* Retrato: pequeño. En móvil va encima de las frases; en pantallas anchas, a la derecha. */
+  .portada-cabeza :global(.foto) {
+    width: 6.5rem;
+    order: -1;
+  }
+
+  /* Datos en pares */
+  .datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--esp-4);
+    margin-top: var(--esp-5);
+    border-top: 1px solid var(--c-linea);
+    font-size: var(--t-s);
+    line-height: 1.45;
+  }
+
+  .datos > div {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding-block: var(--esp-3);
+    border-bottom: 1px solid var(--c-linea);
+  }
+
+  .datos dd {
+    font-weight: 560;
+  }
+
+  .rotulo-fecha {
+    display: block;
     color: var(--c-acento);
   }
 
-  .portada-intro {
+  .casos-nota {
+    font-size: var(--t-s);
+  }
+
+  .lineas {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Enlaces al resto del sitio */
+  .mas {
     display: grid;
-    gap: var(--esp-3);
-    margin-top: clamp(2rem, 5vw, 3.5rem);
+    padding: 0;
+    list-style: none;
     max-width: var(--ancho-prosa);
   }
 
-  .filas {
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  .principios {
+  .mas li {
     display: grid;
-    gap: var(--esp-4);
-    padding: var(--esp-4) 0 0;
-    margin-top: var(--esp-5);
-    list-style: none;
+    align-content: start;
+    gap: 0.125rem;
+    padding-block: var(--esp-3);
     border-top: 1px solid var(--c-linea);
     font-size: var(--t-s);
     line-height: 1.5;
   }
 
-  .principios li {
-    display: grid;
-    gap: 0.25rem;
-    align-content: start;
+  .mas li:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .principios strong {
-    font-size: var(--t-m);
+  .mas li:last-child {
+    padding-bottom: 0;
   }
 
-  .principio-num {
-    font-size: var(--t-xs);
-    color: var(--c-acento);
-    letter-spacing: 0.06em;
+  .mas a {
+    justify-self: start;
+    font-size: var(--t-l);
+    font-weight: 600;
+    letter-spacing: -0.012em;
   }
 
   @media (min-width: 44rem) {
-    .principios {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--esp-5);
+    .datos {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-  }
 
-  @media (min-width: 56rem) {
-    .portada-intro {
-      margin-left: calc(var(--col-rotulo) + var(--col-hueco));
+    .mas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--esp-5);
+      max-width: none;
+    }
+
+    .mas li,
+    .mas li:first-child {
+      padding-block: 0;
+      border-top: 0;
+    }
+
+    .portada-cabeza:has(:global(.foto)) {
+      grid-template-columns: minmax(0, 1fr) 11rem;
+      column-gap: var(--esp-5);
+      align-items: start;
+    }
+
+    .portada-cabeza :global(.foto) {
+      width: 100%;
+      order: 0;
     }
   }
 </style>

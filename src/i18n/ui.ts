@@ -1,33 +1,126 @@
-// Textos de interfaz y de portada en cada idioma. Los casos prácticos están en src/content/proyectos/.
-import type { Locale } from './rutas';
+// Textos de interfaz y de las páginas fijas en cada idioma. Los casos están en src/content/proyectos/.
+import type { Locale, Pagina } from './rutas';
+
+type Actor = 'yo' | 'agentes';
+
+interface Paso {
+  actor: Actor;
+  titulo: string;
+  texto: string;
+}
+
+interface Regla {
+  titulo: string;
+  texto: string;
+  /** Clave del caso que la respalda (src/content/proyectos/<idioma>/<clave>.md). */
+  caso: string;
+}
+
+interface Etapa {
+  /** Inicio, en AAAA-MM. */
+  desde: string;
+  /** Fin, en AAAA-MM. Si falta, la etapa sigue abierta. */
+  hasta?: string;
+  titulo: string;
+  texto: string;
+}
+
+interface EnlacePagina {
+  pagina: Exclude<Pagina, 'inicio'>;
+  titulo: string;
+  texto: string;
+}
 
 const es = {
-  /** Frase de presentación, partida en dos para dar énfasis a la segunda mitad. */
-  lema: ['Dirijo agentes de IA para construir software real,', 'y compruebo que funciona.'],
   descripcion:
-    'Portfolio de Pablo Salmerón, Software & Validation Engineer: cuatro casos de software construido con agentes de IA, con decisiones, cifras y límites.',
+    'Pablo Salmerón, Software & Validation Engineer en Soltec. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
   saltar: 'Saltar al contenido',
   irAlInicio: 'Ir al inicio',
   idioma: 'Idioma',
   idiomas: { es: 'Español', en: 'English' },
   tema: { aOscuro: 'Cambiar a modo oscuro', aClaro: 'Cambiar a modo claro' },
-  portada: {
-    intro: [
-      'Aquí hay cuatro proyectos hechos así. En todos, el código lo escribieron agentes de IA. Yo definí qué había que construir, tomé las decisiones, revisé cada entrega y validé el resultado.',
-      'Cada caso cuenta el problema, las decisiones con su porqué, las cifras con su fecha y lo que sigue sin verificar.',
-    ],
-    proyectos: 'Proyectos',
+  nav: {
+    etiqueta: 'Secciones',
+    casos: 'Casos',
     metodo: 'Cómo trabajo',
-    metodoIntro:
-      'El reparto es el mismo en los cuatro proyectos. Los agentes hacen el trabajo de escribir y probar; las decisiones y la validación son mías.',
-    metodoPie: 'Quién hace qué en cada entrega.',
+    trayectoria: 'Trayectoria',
+  },
+  portada: {
+    /** Dos frases de hechos: quién soy y cómo trabajo en mis proyectos. */
+    frases: [
+      'Soy Pablo Salmerón, Software & Validation Engineer en Soltec.',
+      'En mis proyectos propios el código lo escriben agentes de IA: yo decido qué se construye y compruebo que funciona.',
+    ],
+    fotoAlt: 'Retrato de Pablo Salmerón',
+    datosTitulo: 'Datos',
+    datos: [
+      { etiqueta: 'Rol', valor: 'Software & Validation Engineer' },
+      { etiqueta: 'Dónde', valor: 'Soltec, equipo de Software y Testing' },
+      { etiqueta: 'Desde', valor: '2026-08' },
+      { etiqueta: 'Idiomas', valor: 'Español e inglés' },
+    ],
+    ahora: 'Ahora',
+    ahoraFecha: '2026-12-06',
+    ahoraTexto: [
+      'Fuera del trabajo mantengo en marcha un sistema de 13 orquestadores de IA con auditoría diaria, y un editor que monta mis vídeos.',
+      'Lo último que retiré fue t3-autopilot, el 2026-11-23.',
+    ],
+    casos: 'Casos',
+    casosNota: 'Cuatro proyectos propios. Cada uno se titula con lo que descubrí al hacerlo.',
+    mas: 'Más',
+    masLista: [
+      {
+        pagina: 'metodo',
+        titulo: 'Cómo trabajo',
+        texto: 'Cómo valido lo que hacen los agentes: seis reglas, cada una con su caso.',
+      },
+      {
+        pagina: 'trayectoria',
+        titulo: 'Trayectoria',
+        texto: 'De soporte de IT a validar software, con una línea por etapa.',
+      },
+    ] satisfies EnlacePagina[] as EnlacePagina[],
+    contacto: 'Contacto',
+  },
+  caso: {
+    volver: 'Casos',
+    caso: 'Caso',
+    de: 'de',
+    estado: 'Estado',
+    stack: 'Stack',
+    enlaces: 'Enlaces',
+    sinEnlaces: 'Sin enlaces públicos.',
+    problema: 'Problema',
+    papel: 'Mi papel',
+    comoFunciona: 'Cómo funciona',
+    decisiones: 'Decisiones',
+    fallos: 'Qué falló',
+    deteccion: 'Cómo se detectó',
+    cambio: 'Qué cambió',
+    evidencia: 'Evidencia',
+    medidoEl: 'Datos del',
+    dato: 'Dato',
+    mide: 'Qué mide',
+    noMide: 'Qué no mide',
+    limites: 'Sin verificar',
+    limitesIntro: 'Lo que no está comprobado o conviene leer con cuidado.',
+    origen: { comprobado: 'Comprobado', documentado: 'Documentado' },
+    deA: (antes: string, valor: string) => `de ${antes} a ${valor}`,
+    siguiente: 'Siguiente caso',
+    otrosCasos: 'Otros casos',
+  },
+  metodo: {
+    tituloPagina: 'Cómo trabajo',
+    descripcion:
+      'Cómo valido lo que hacen los agentes de IA en mis proyectos: quién hace qué y seis reglas, cada una con el caso que la respalda.',
+    titulo: 'Los agentes escriben el código. Nada se da por bueno sin probarlo.',
+    entrada:
+      'El reparto es el mismo en los cuatro casos. Los agentes hacen el trabajo de escribir y probar; las decisiones y la validación son mías.',
+    reparto: 'Reparto',
+    repartoPie: 'Quién hace qué en cada entrega.',
     actores: { yo: 'Yo', agentes: 'Agentes de IA' },
     pasos: [
-      {
-        actor: 'yo',
-        titulo: 'Defino',
-        texto: 'El problema, el producto y lo que queda fuera.',
-      },
+      { actor: 'yo', titulo: 'Defino', texto: 'El problema, el producto y lo que queda fuera.' },
       {
         actor: 'agentes',
         titulo: 'Escriben',
@@ -41,46 +134,105 @@ const es = {
       {
         actor: 'yo',
         titulo: 'Decido y valido',
-        texto: 'Qué se arregla, qué se publica y si las cifras se sostienen.',
+        texto: 'Qué se arregla, qué se publica y si los datos se sostienen.',
       },
-    ],
-    principios: [
+    ] satisfies Paso[] as Paso[],
+    reglas: 'Validación',
+    reglasIntro: 'Seis reglas. Cada una sale de un caso, y ahí está el dato que la respalda.',
+    lista: [
       {
-        titulo: 'Autoría clara',
-        texto: 'No presento como mío el código que escribieron los agentes.',
+        titulo: 'Un agente no revisa su propio trabajo',
+        texto:
+          'La revisión la hace otro modelo, por separado. En t3-autopilot, seis revisores encontraron 101 problemas, ninguno crítico.',
+        caso: 't3-autopilot',
       },
       {
-        titulo: 'Cifras con fecha',
-        texto: 'Cada número lleva su fecha y su matiz. Si no mide lo que parece, lo digo.',
+        titulo: 'Un arreglo sin test no cuenta',
+        texto:
+          'En panel-agentes, los 20 problemas reales que encontró la revisión se arreglaron con test.',
+        caso: 'panel-agentes',
       },
       {
-        titulo: 'Límites a la vista',
-        texto: 'Cada caso termina con lo que no está verificado.',
+        titulo: 'Un dato sin fecha no se publica',
+        texto:
+          'Cada dato de esta web lleva su fecha, qué mide y qué no. En el editor de vídeo separo lo que medí yo de lo que solo está documentado.',
+        caso: 'editor-video',
       },
-    ],
-    contacto: 'Contacto',
-    contactoTexto: 'Escríbeme por LinkedIn. El código público está en GitHub.',
+      {
+        titulo: 'Un error se convierte en regla',
+        texto:
+          'Cada fallo detectado se escribe como lección y se relee en cada turno: 123 registradas, 121 confirmadas, a 2026-12-06.',
+        caso: 'orquestadores',
+      },
+      {
+        titulo: 'Lo que no se ha probado, se dice',
+        texto:
+          'Cada caso termina con lo que sigue sin verificar. En t3-autopilot, el adaptador de Orca: su prueba con un modelo real no llegó a terminar.',
+        caso: 't3-autopilot',
+      },
+      {
+        titulo: 'Lo irreversible lo decido yo',
+        texto:
+          'Los agentes deciden lo reversible. Lo que no tiene vuelta atrás, lo público y lo que cambia el resultado me lo preguntan a mí.',
+        caso: 'orquestadores',
+      },
+    ] satisfies Regla[] as Regla[],
+    verCaso: 'Caso',
+    alcance: 'Alcance',
+    alcanceTexto:
+      'Esto describe mis proyectos propios, que son los cuatro casos de esta web. De cómo se trabaja en Soltec no cuento nada aquí.',
   },
-  caso: {
-    volver: 'Proyectos',
-    caso: 'Caso',
-    de: 'de',
-    estado: 'Estado',
-    stack: 'Stack',
-    enlaces: 'Enlaces',
-    sinEnlaces: 'Sin enlaces públicos.',
-    problema: 'Problema',
-    papel: 'Mi papel',
-    comoFunciona: 'Cómo funciona',
-    decisiones: 'Decisiones',
-    cifras: 'Cifras',
-    medidoEl: 'Medidas el',
-    limites: 'Límites',
-    limitesIntro: 'Lo que no está verificado o conviene leer con cuidado.',
-    origen: { comprobado: 'Comprobado', documentado: 'Documentado' },
-    deA: (antes: string, valor: string) => `de ${antes} a ${valor}`,
-    siguiente: 'Siguiente caso',
-    otrosCasos: 'Otros casos',
+  trayectoria: {
+    tituloPagina: 'Trayectoria',
+    descripcion:
+      'Trayectoria de Pablo Salmerón, de soporte de IT a Software & Validation Engineer en Soltec, con una línea por etapa.',
+    titulo: 'De soporte de IT a validar software.',
+    entrada: 'Una línea por etapa, de la más reciente a la más antigua.',
+    etapasTitulo: 'Etapas',
+    hoy: 'hoy',
+    etapas: [
+      {
+        desde: '2026-08',
+        titulo: 'Soltec · Software & Validation Engineer',
+        texto: 'Equipo de Software y Testing, en el área de producto. Es mi empleo actual.',
+      },
+      {
+        desde: '2024-06',
+        titulo: 'Proyectos propios',
+        texto:
+          'Una tienda online propia (2024–2025). SumaKey, un SaaS de fidelización del que fui fundador y desarrollador (desde 2025): autoempleo, cerrado el 2026-08-20. Desde 2026, PabloInPublic, divulgación técnica sobre IA y automatización.',
+      },
+      {
+        desde: '2024-09',
+        hasta: '2025-09',
+        titulo: '42 Madrid · Programación de sistemas',
+        texto: 'C, Shell y Python, con aprendizaje entre pares. Formación cursada.',
+      },
+      {
+        desde: '2023-09',
+        hasta: '2024-06',
+        titulo: 'Siemens Mobility, Madrid · Data Scientist Junior',
+        texto:
+          'Formación dual con Power BI y Python, dentro del Máster en Análisis de Datos e IA (CES Juan Pablo II y Cámara de Comercio Alemana, de 2023-09 a 2024-05).',
+      },
+      {
+        desde: '2021-09',
+        hasta: '2023-06',
+        titulo: 'ASIR, Madrid',
+        texto:
+          'Formación profesional en Administración de Sistemas Informáticos en Red. Antes, SMR (de 2018-09 a 2020-06).',
+      },
+      {
+        desde: '2020-12',
+        hasta: '2021-06',
+        titulo: 'Soporte de IT, Madrid',
+        texto:
+          'Dos empleos seguidos de soporte: helpdesk para más de 50 usuarios y, después, soporte de VoIP y redes para clientes de empresa.',
+      },
+    ] satisfies Etapa[] as Etapa[],
+    nota: 'Nota',
+    notaTexto:
+      'Los cuatro casos de esta web son proyectos propios. De mi trabajo en Soltec no cuento detalles.',
   },
   autopilot: {
     pie: 'Animación del repositorio público, 18 s. El agente pregunta qué modelo usar; t3-autopilot descarta el modelo del propio agente para una revisión, deja al final el proveedor sin cuota y responde con una lista ordenada.',
@@ -109,38 +261,102 @@ const es = {
     volver: 'Volver al inicio',
   },
   pie: {
-    nota: 'El código de este sitio también lo escribieron agentes de IA, dirigidos y revisados por mí.',
+    nota: 'El código de este sitio lo escribieron agentes de IA bajo mi dirección.',
+    actualizado: 'Última actualización',
   },
 };
 
 type Textos = typeof es;
 
 const en: Textos = {
-  lema: ['I direct AI agents to build real software,', 'and I verify that it works.'],
   descripcion:
-    'Portfolio of Pablo Salmerón, Software & Validation Engineer: four case studies of software built with AI agents, with decisions, figures and limits.',
+    'Pablo Salmerón, Software & Validation Engineer at Soltec. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
   saltar: 'Skip to content',
   irAlInicio: 'Go to the home page',
   idioma: 'Language',
   idiomas: { es: 'Español', en: 'English' },
   tema: { aOscuro: 'Switch to dark mode', aClaro: 'Switch to light mode' },
-  portada: {
-    intro: [
-      'Here are four projects built that way. In all of them the code was written by AI agents. I defined what had to be built, made the decisions, reviewed every delivery and validated the result.',
-      'Each case study covers the problem, the decisions and the reasons behind them, the figures with their dates, and what is still unverified.',
-    ],
-    proyectos: 'Projects',
+  nav: {
+    etiqueta: 'Sections',
+    casos: 'Cases',
     metodo: 'How I work',
-    metodoIntro:
-      'The split is the same across all four projects. The agents do the writing and the testing; the decisions and the validation are mine.',
-    metodoPie: 'Who does what in each delivery.',
+    trayectoria: 'Background',
+  },
+  portada: {
+    frases: [
+      "I'm Pablo Salmerón, Software & Validation Engineer at Soltec.",
+      'In my own projects AI agents write the code: I decide what gets built and verify that it works.',
+    ],
+    fotoAlt: 'Portrait of Pablo Salmerón',
+    datosTitulo: 'Facts',
+    datos: [
+      { etiqueta: 'Role', valor: 'Software & Validation Engineer' },
+      { etiqueta: 'Where', valor: 'Soltec, Software and Testing team' },
+      { etiqueta: 'Since', valor: '2026-08' },
+      { etiqueta: 'Languages', valor: 'Spanish and English' },
+    ],
+    ahora: 'Now',
+    ahoraFecha: '2026-12-06',
+    ahoraTexto: [
+      'Outside work I keep a system of 13 AI orchestrators running, with a daily audit, and an editor that cuts my videos.',
+      'The last thing I retired was t3-autopilot, on 2026-11-23.',
+    ],
+    casos: 'Cases',
+    casosNota: 'Four projects of my own. Each one is titled with what I found out by building it.',
+    mas: 'More',
+    masLista: [
+      {
+        pagina: 'metodo',
+        titulo: 'How I work',
+        texto: 'How I validate what the agents do: six rules, each with its case.',
+      },
+      {
+        pagina: 'trayectoria',
+        titulo: 'Background',
+        texto: 'From IT support to validating software, one line per stage.',
+      },
+    ],
+    contacto: 'Contact',
+  },
+  caso: {
+    volver: 'Cases',
+    caso: 'Case',
+    de: 'of',
+    estado: 'Status',
+    stack: 'Stack',
+    enlaces: 'Links',
+    sinEnlaces: 'No public links.',
+    problema: 'Problem',
+    papel: 'My role',
+    comoFunciona: 'How it works',
+    decisiones: 'Decisions',
+    fallos: 'What failed',
+    deteccion: 'How it was caught',
+    cambio: 'What changed',
+    evidencia: 'Evidence',
+    medidoEl: 'Figures as of',
+    dato: 'Figure',
+    mide: 'What it measures',
+    noMide: 'What it does not',
+    limites: 'Unverified',
+    limitesIntro: 'What has not been checked or should be read with care.',
+    origen: { comprobado: 'Checked', documentado: 'Documented' },
+    deA: (antes: string, valor: string) => `from ${antes} to ${valor}`,
+    siguiente: 'Next case',
+    otrosCasos: 'Other cases',
+  },
+  metodo: {
+    tituloPagina: 'How I work',
+    descripcion:
+      'How I validate what AI agents do in my projects: who does what, and six rules, each with the case that backs it.',
+    titulo: 'The agents write the code. Nothing is accepted until it has been tested.',
+    entrada:
+      'The split is the same across all four cases. The agents do the writing and the testing; the decisions and the validation are mine.',
+    reparto: 'Split',
+    repartoPie: 'Who does what in each delivery.',
     actores: { yo: 'Me', agentes: 'AI agents' },
     pasos: [
-      {
-        actor: 'yo',
-        titulo: 'I define',
-        texto: 'The problem, the product and what stays out.',
-      },
+      { actor: 'yo', titulo: 'I define', texto: 'The problem, the product and what stays out.' },
       {
         actor: 'agentes',
         titulo: 'They write',
@@ -157,43 +373,101 @@ const en: Textos = {
         texto: 'What gets fixed, what ships and whether the figures hold up.',
       },
     ],
-    principios: [
+    reglas: 'Validation',
+    reglasIntro: 'Six rules. Each one comes from a case, and the figure that backs it is there.',
+    lista: [
       {
-        titulo: 'Clear authorship',
-        texto: 'I do not present code written by agents as my own.',
+        titulo: 'An agent does not review its own work',
+        texto:
+          'The review is done by another model, separately. In t3-autopilot, six reviewers found 101 issues, none critical.',
+        caso: 't3-autopilot',
       },
       {
-        titulo: 'Dated figures',
-        texto: 'Every number carries its date and its caveat. If it does not measure what it seems to, I say so.',
+        titulo: 'A fix without a test does not count',
+        texto: 'In panel-agentes, the 20 real issues found by the review were fixed with a test.',
+        caso: 'panel-agentes',
       },
       {
-        titulo: 'Limits in plain sight',
-        texto: 'Every case study ends with what has not been verified.',
+        titulo: 'A figure without a date is not published',
+        texto:
+          'Every figure on this site carries its date, what it measures and what it does not. In the video editor I separate what I measured myself from what is only documented.',
+        caso: 'editor-video',
+      },
+      {
+        titulo: 'An error becomes a rule',
+        texto:
+          'Every failure that is caught is written down as a lesson and re-read on every turn: 123 recorded, 121 confirmed, as of 2026-12-06.',
+        caso: 'orquestadores',
+      },
+      {
+        titulo: 'What has not been tested gets said',
+        texto:
+          'Every case ends with what is still unverified. In t3-autopilot, the Orca adapter: its test against a real model never finished.',
+        caso: 't3-autopilot',
+      },
+      {
+        titulo: 'What is irreversible is my call',
+        texto:
+          'The agents decide what is reversible. Anything that cannot be undone, anything public and anything that changes the outcome comes to me.',
+        caso: 'orquestadores',
       },
     ],
-    contacto: 'Contact',
-    contactoTexto: 'Message me on LinkedIn. The public code is on GitHub.',
+    verCaso: 'Case',
+    alcance: 'Scope',
+    alcanceTexto:
+      'This describes my own projects, which are the four cases on this site. I say nothing here about how work is done at Soltec.',
   },
-  caso: {
-    volver: 'Projects',
-    caso: 'Case',
-    de: 'of',
-    estado: 'Status',
-    stack: 'Stack',
-    enlaces: 'Links',
-    sinEnlaces: 'No public links.',
-    problema: 'Problem',
-    papel: 'My role',
-    comoFunciona: 'How it works',
-    decisiones: 'Decisions',
-    cifras: 'Figures',
-    medidoEl: 'Measured on',
-    limites: 'Limits',
-    limitesIntro: 'What has not been verified or should be read with care.',
-    origen: { comprobado: 'Checked', documentado: 'Documented' },
-    deA: (antes: string, valor: string) => `from ${antes} to ${valor}`,
-    siguiente: 'Next case',
-    otrosCasos: 'Other cases',
+  trayectoria: {
+    tituloPagina: 'Background',
+    descripcion:
+      'Background of Pablo Salmerón, from IT support to Software & Validation Engineer at Soltec, one line per stage.',
+    titulo: 'From IT support to validating software.',
+    entrada: 'One line per stage, most recent first.',
+    etapasTitulo: 'Stages',
+    hoy: 'today',
+    etapas: [
+      {
+        desde: '2026-08',
+        titulo: 'Soltec · Software & Validation Engineer',
+        texto: 'Software and Testing team, in the product area. This is my current job.',
+      },
+      {
+        desde: '2024-06',
+        titulo: 'My own projects',
+        texto:
+          'An online shop of my own (2024–2025). SumaKey, a loyalty SaaS of which I was founder and developer (from 2025): self-employment, closed on 2026-08-20. Since 2026, PabloInPublic, technical content about AI and automation.',
+      },
+      {
+        desde: '2024-09',
+        hasta: '2025-09',
+        titulo: '42 Madrid · Systems programming',
+        texto: 'C, Shell and Python, with peer-to-peer learning. Programme attended.',
+      },
+      {
+        desde: '2023-09',
+        hasta: '2024-06',
+        titulo: 'Siemens Mobility, Madrid · Junior Data Scientist',
+        texto:
+          "Dual training with Power BI and Python, as part of the Master's in Data Analysis and AI (CES Juan Pablo II and the German Chamber of Commerce, from 2023-09 to 2024-05).",
+      },
+      {
+        desde: '2021-09',
+        hasta: '2023-06',
+        titulo: 'ASIR, Madrid',
+        texto:
+          'Vocational training in network systems administration. Before that, SMR, vocational training in microcomputer systems and networks (from 2018-09 to 2020-06).',
+      },
+      {
+        desde: '2020-12',
+        hasta: '2021-06',
+        titulo: 'IT support, Madrid',
+        texto:
+          'Two consecutive support jobs: helpdesk for more than 50 users and, after that, VoIP and network support for business customers.',
+      },
+    ],
+    nota: 'Note',
+    notaTexto:
+      'The four cases on this site are projects of my own. I do not share details of my work at Soltec.',
   },
   autopilot: {
     pie: "Animation from the public repository, 18 s. The agent asks which model to use; t3-autopilot rules out the agent's own model for a review, moves the provider with no quota left to the end and answers with a ranked list.",
@@ -222,7 +496,8 @@ const en: Textos = {
     volver: 'Back to the home page',
   },
   pie: {
-    nota: 'The code for this site was also written by AI agents, directed and reviewed by me.',
+    nota: 'The code for this site was written by AI agents under my direction.',
+    actualizado: 'Last updated',
   },
 };
 

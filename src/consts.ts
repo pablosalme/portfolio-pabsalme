@@ -5,6 +5,8 @@ export const SITIO = {
   nombre: 'Pablo Salmerón',
   /** Puesto actual. Se escribe igual en los dos idiomas. */
   rol: 'Software & Validation Engineer',
+  /** Empresa del puesto actual. Solo como empleo: no hay caso ni detalles internos. */
+  empresa: 'Soltec',
 } as const;
 
 export interface EnlaceContacto {

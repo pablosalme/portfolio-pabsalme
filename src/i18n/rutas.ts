@@ -11,6 +11,15 @@ export const HREFLANG: Record<Locale, string> = { es: 'es', en: 'en' };
 /** Valor de `og:locale` de cada idioma. */
 export const OG_LOCALE: Record<Locale, string> = { es: 'es_ES', en: 'en_US' };
 
+/** Páginas fijas del sitio y su ruta en cada idioma. */
+export const PAGINAS = {
+  inicio: { es: '/', en: '/en/' },
+  metodo: { es: '/como-trabajo/', en: '/en/how-i-work/' },
+  trayectoria: { es: '/trayectoria/', en: '/en/background/' },
+} as const satisfies Record<string, Record<Locale, string>>;
+
+export type Pagina = keyof typeof PAGINAS;
+
 /**
  * Slug de cada proyecto en cada idioma. La clave es el nombre del fichero
  * `src/content/proyectos/<idioma>/<clave>.md`. Un proyecto nuevo se da de alta aquí.
@@ -27,7 +36,9 @@ const BASE_PROYECTOS: Record<Locale, string> = { es: '/proyectos/', en: '/en/pro
 export const esLocale = (valor: string | undefined): valor is Locale =>
   LOCALES.includes(valor as Locale);
 
-export const rutaInicio = (locale: Locale): string => (locale === 'es' ? '/' : '/en/');
+export const rutaPagina = (pagina: Pagina, locale: Locale): string => PAGINAS[pagina][locale];
+
+export const rutaInicio = (locale: Locale): string => rutaPagina('inicio', locale);
 
 export const slugDe = (clave: string, locale: Locale): string => {
   const slugs = SLUGS[clave];
@@ -43,7 +54,9 @@ const rutasPorIdioma = (ruta: (locale: Locale) => string): Record<Locale, string
   en: ruta('en'),
 });
 
-export const alternativasInicio = (): Record<Locale, string> => rutasPorIdioma(rutaInicio);
+export const alternativasPagina = (pagina: Pagina): Record<Locale, string> => ({ ...PAGINAS[pagina] });
+
+export const alternativasInicio = (): Record<Locale, string> => alternativasPagina('inicio');
 
 export const alternativasProyecto = (clave: string): Record<Locale, string> =>
   rutasPorIdioma((locale) => rutaProyecto(clave, locale));
@@ -51,10 +64,13 @@ export const alternativasProyecto = (clave: string): Record<Locale, string> =>
 /** Dada una ruta del sitio, devuelve su equivalente en cada idioma, o `null` si no tiene. */
 export const alternativasDe = (pathname: string): Record<Locale, string> | null => {
   const ruta = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  if (LOCALES.some((locale) => rutaInicio(locale) === ruta)) return alternativasInicio();
+  const coincide = (rutas: Record<Locale, string>) => LOCALES.some((locale) => rutas[locale] === ruta);
+  for (const pagina of Object.keys(PAGINAS) as Pagina[]) {
+    if (coincide(PAGINAS[pagina])) return alternativasPagina(pagina);
+  }
   for (const clave of Object.keys(SLUGS)) {
     const rutas = alternativasProyecto(clave);
-    if (LOCALES.some((locale) => rutas[locale] === ruta)) return rutas;
+    if (coincide(rutas)) return rutas;
   }
   return null;
 };
