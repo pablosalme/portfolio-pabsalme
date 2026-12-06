@@ -1,0 +1,134 @@
+---
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { SITIO, X_USUARIO } from '../consts';
+
+interface Props {
+  /** Título de la página, sin el nombre del sitio. Si falta, solo el nombre del sitio. */
+  titulo?: string;
+  descripcion?: string;
+  /** Ruta de la imagen OG dentro del sitio, p. ej. /og/proyectos/slug.png */
+  imagenOg?: string;
+  tipoOg?: 'website' | 'article';
+  noIndexar?: boolean;
+}
+
+const {
+  titulo,
+  descripcion = SITIO.descripcion,
+  imagenOg = '/og/portada.png',
+  tipoOg = 'website',
+  noIndexar = false,
+} = Astro.props;
+
+const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : SITIO.nombre;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const imagenAbsoluta = new URL(imagenOg, Astro.site);
+---
+
+<!doctype html>
+<html lang={SITIO.idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Tema antes de pintar, para evitar parpadeo -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('tema');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    {noIndexar && <meta name="robots" content="noindex" />}
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={tipoOg} />
+    <meta property="og:site_name" content={SITIO.nombre} />
+    <meta property="og:locale" content={SITIO.locale} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenAbsoluta} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={tituloCompleto} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloCompleto} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={imagenAbsoluta} />
+    <meta name="twitter:image:alt" content={tituloCompleto} />
+    {X_USUARIO && <meta name="twitter:site" content={X_USUARIO} />}
+    {X_USUARIO && <meta name="twitter:creator" content={X_USUARIO} />}
+  </head>
+  <body>
+    <a class="visualmente-oculto" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <div class="contenedor cabecera-interior">
+        <a class="marca" href="/">{SITIO.nombre}</a>
+        <ThemeToggle />
+      </div>
+    </header>
+
+    <main id="contenido">
+      <div class="contenedor">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor texto-suave">
+        <small>© {new Date().getFullYear()} {SITIO.nombre}</small>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .cabecera {
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .cabecera-interior {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+  }
+
+  .marca {
+    font-weight: 700;
+    color: var(--color-texto);
+    text-decoration: none;
+  }
+
+  .pie {
+    border-top: 1px solid var(--color-borde);
+    padding-block: var(--esp-4);
+  }
+
+  a.visualmente-oculto:focus {
+    position: fixed;
+    top: var(--esp-2);
+    left: var(--esp-2);
+    width: auto;
+    height: auto;
+    padding: var(--esp-2) var(--esp-3);
+    margin: 0;
+    clip: auto;
+    z-index: 10;
+    background: var(--color-acento);
+    color: var(--color-acento-texto);
+    border-radius: var(--radio);
+  }
+</style>

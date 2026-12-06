@@ -1,0 +1,34 @@
+---
+import { CONTACTO, EMAIL } from '../consts';
+---
+
+<ul class="contacto lista-sin-estilo">
+  {
+    CONTACTO.map(({ etiqueta, url }) => (
+      <li>
+        {url ? (
+          <a href={url} rel="me noopener" target="_blank">
+            {etiqueta}
+          </a>
+        ) : (
+          <span class="todo">{etiqueta} (TODO: URL)</span>
+        )}
+      </li>
+    ))
+  }
+  {
+    EMAIL.activo && EMAIL.direccion && (
+      <li>
+        <a href={`mailto:${EMAIL.direccion}`}>Email</a>
+      </li>
+    )
+  }
+</ul>
+
+<style>
+  .contacto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2) var(--esp-4);
+  }
+</style>

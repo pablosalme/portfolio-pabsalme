@@ -1,0 +1,13 @@
+// Cloudflare Workers con Static Assets: solo sirve los ficheros de dist/, sin código de Worker.
+// Despliegue: `npm run deploy` (hace build y luego `wrangler deploy`). Requiere wrangler y sesión iniciada.
+{
+  "name": "portfolio-pabsalme",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+  // TODO: dominio propio cuando se configure el DNS de pabsalme.com, por ejemplo:
+  // "routes": [{ "pattern": "pabsalme.com", "custom_domain": true }]
+}

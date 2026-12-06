@@ -1,0 +1,111 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Texto from '../../components/Texto.astro';
+import { formatoMes } from '../../utils';
+
+export const getStaticPaths = (async () => {
+  const proyectos = await getCollection('proyectos');
+  return proyectos.map((proyecto) => ({
+    params: { slug: proyecto.id },
+    props: { proyecto },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+}
+
+const { proyecto } = Astro.props;
+const { titulo, resumen, problema, papel, stack, decisiones, resultado, enlaces, fecha } = proyecto.data;
+const { Content } = await render(proyecto);
+
+const listaEnlaces = [
+  { etiqueta: 'Código', url: enlaces.codigo },
+  { etiqueta: 'Demo', url: enlaces.demo },
+  { etiqueta: 'Vídeo', url: enlaces.video },
+].filter((enlace): enlace is { etiqueta: string; url: string } => Boolean(enlace.url));
+---
+
+<BaseLayout
+  titulo={titulo}
+  descripcion={resumen}
+  imagenOg={`/og/proyectos/${proyecto.id}.png`}
+  tipoOg="article"
+>
+  <article>
+    <header class="seccion pila">
+      <p class="texto-suave"><a href="/">← Inicio</a></p>
+      <h1>{titulo}</h1>
+      <Texto texto={resumen} class="resumen" />
+      <p class="texto-suave"><time datetime={fecha.toISOString().slice(0, 10)}>{formatoMes(fecha)}</time></p>
+      <ul class="etiquetas" aria-label="Stack">
+        {stack.map((tecnologia) => <li>{tecnologia}</li>)}
+      </ul>
+    </header>
+
+    <section class="seccion pila">
+      <h2>Problema</h2>
+      <Texto texto={problema} />
+    </section>
+
+    <section class="seccion pila">
+      <h2>Mi papel</h2>
+      <Texto texto={papel} />
+    </section>
+
+    <section class="seccion pila">
+      <h2>Decisiones técnicas</h2>
+      <ul class="pila">
+        {decisiones.map((decision) => <Texto as="li" texto={decision} />)}
+      </ul>
+    </section>
+
+    {
+      resultado && (
+        <section class="seccion pila">
+          <h2>Resultado</h2>
+          <Texto texto={resultado} />
+        </section>
+      )
+    }
+
+    {
+      listaEnlaces.length > 0 && (
+        <section class="seccion pila">
+          <h2>Enlaces</h2>
+          <ul class="enlaces lista-sin-estilo">
+            {listaEnlaces.map(({ etiqueta, url }) => (
+              <li>
+                <a href={url} rel="noopener" target="_blank">
+                  {etiqueta}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="seccion pila cuerpo">
+      <Content />
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .resumen {
+    font-size: var(--texto-l);
+  }
+
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2) var(--esp-4);
+  }
+
+  .cuerpo :global(> * + *) {
+    margin-top: var(--esp-3);
+  }
+</style>

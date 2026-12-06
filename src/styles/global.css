@@ -1,0 +1,217 @@
+/*
+ * Base sobria y fácil de rediseñar.
+ * Todo el aspecto sale de las variables de :root; el tema oscuro solo cambia variables.
+ * Tema: sigue al sistema (prefers-color-scheme) salvo que el conmutador fije data-theme en <html>.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Color */
+  --color-fondo: #ffffff;
+  --color-superficie: #f5f5f4;
+  --color-texto: #1c1917;
+  --color-texto-suave: #57534e;
+  --color-borde: #e7e5e4;
+  --color-acento: #1d4ed8;
+  --color-acento-texto: #ffffff;
+  --color-todo: #b45309;
+
+  /* Tipografía */
+  --fuente-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fuente-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --texto-xs: 0.8125rem;
+  --texto-s: 0.9375rem;
+  --texto-m: 1.0625rem;
+  --texto-l: 1.375rem;
+  --texto-xl: clamp(1.75rem, 4vw, 2.5rem);
+  --interlineado: 1.6;
+
+  /* Espaciado y forma */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 1rem;
+  --esp-4: 1.5rem;
+  --esp-5: 2.5rem;
+  --esp-6: 4rem;
+  --radio: 8px;
+  --ancho-max: 46rem;
+}
+
+/* Oscuro por sistema, si el usuario no ha elegido claro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-fondo: #111110;
+    --color-superficie: #1c1b1a;
+    --color-texto: #f5f5f4;
+    --color-texto-suave: #a8a29e;
+    --color-borde: #2e2c2a;
+    --color-acento: #93b4ff;
+    --color-acento-texto: #111110;
+    --color-todo: #fbbf24;
+  }
+}
+
+/* Oscuro elegido con el conmutador */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-fondo: #111110;
+  --color-superficie: #1c1b1a;
+  --color-texto: #f5f5f4;
+  --color-texto-suave: #a8a29e;
+  --color-borde: #2e2c2a;
+  --color-acento: #93b4ff;
+  --color-acento-texto: #111110;
+  --color-todo: #fbbf24;
+}
+
+/* Reset mínimo */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-base);
+  font-size: var(--texto-m);
+  line-height: var(--interlineado);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-acento);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--texto-xl);
+}
+
+h2 {
+  font-size: var(--texto-l);
+}
+
+h3 {
+  font-size: var(--texto-m);
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+code {
+  font-family: var(--fuente-mono);
+  font-size: 0.9em;
+}
+
+/* Layout */
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding-inline: var(--esp-3);
+}
+
+main {
+  flex: 1;
+  padding-block: var(--esp-5) var(--esp-6);
+}
+
+.pila > * + * {
+  margin-top: var(--esp-3);
+}
+
+.seccion + .seccion {
+  margin-top: var(--esp-5);
+}
+
+.texto-suave {
+  color: var(--color-texto-suave);
+}
+
+/* Marcador de contenido pendiente: visible a propósito */
+.todo {
+  color: var(--color-todo);
+  font-style: italic;
+}
+
+.lista-sin-estilo {
+  list-style: none;
+  padding: 0;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  list-style: none;
+  padding: 0;
+}
+
+.etiquetas li {
+  font-size: var(--texto-xs);
+  padding: var(--esp-1) var(--esp-2);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

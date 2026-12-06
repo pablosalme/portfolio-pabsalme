@@ -1,0 +1,21 @@
+# build
+dist/
+.astro/
+
+# dependencias
+node_modules/
+
+# logs
+npm-debug.log*
+
+# entorno
+.env
+.env.*
+!.env.example
+
+# Cloudflare
+.wrangler/
+.dev.vars*
+
+# sistema
+.DS_Store

@@ -1,0 +1,14 @@
+---
+// Pinta un texto y lo marca con .todo si aún es un marcador de posición.
+import { esTodo } from '../utils';
+
+interface Props {
+  texto: string;
+  as?: 'p' | 'span' | 'li';
+  class?: string;
+}
+
+const { texto, as: Etiqueta = 'p', class: clase } = Astro.props;
+---
+
+<Etiqueta class:list={[clase, { todo: esTodo(texto) }]}>{texto}</Etiqueta>

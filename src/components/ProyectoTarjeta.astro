@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Texto from './Texto.astro';
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+}
+
+const { proyecto } = Astro.props;
+const { titulo, resumen, stack } = proyecto.data;
+---
+
+<article class="tarjeta">
+  <h3><a href={`/proyectos/${proyecto.id}/`}>{titulo}</a></h3>
+  <Texto texto={resumen} class="texto-suave" />
+  <ul class="etiquetas" aria-label="Stack">
+    {stack.map((tecnologia) => <li>{tecnologia}</li>)}
+  </ul>
+</article>
+
+<style>
+  .tarjeta {
+    display: grid;
+    gap: var(--esp-2);
+    padding: var(--esp-4);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+  }
+
+  .tarjeta a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tarjeta a:hover {
+    text-decoration: underline;
+  }
+</style>
