@@ -59,7 +59,6 @@ const es = {
     fotoAlt: 'Retrato de Pablo Salmerón',
     datosTitulo: 'Datos',
     datos: [
-      { etiqueta: 'Rol', valor: 'Software & Validation Engineer' },
       { etiqueta: 'Desde', valor: '2026-08' },
       { etiqueta: 'Idiomas', valor: 'Español e inglés' },
     ],
@@ -302,7 +301,6 @@ const en: Textos = {
     fotoAlt: 'Portrait of Pablo Salmerón',
     datosTitulo: 'Facts',
     datos: [
-      { etiqueta: 'Role', valor: 'Software & Validation Engineer' },
       { etiqueta: 'Since', valor: '2026-08' },
       { etiqueta: 'Languages', valor: 'Spanish and English' },
     ],

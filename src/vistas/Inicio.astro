@@ -1,6 +1,6 @@
 ---
 // Portada, igual en los dos idiomas: el idioma sale de la URL (Astro.currentLocale).
-// Es un índice de pantalla y media: rol, nombre y una línea de hechos, tres datos en pares, los casos con una
+// Es un índice de pantalla y media: rol, nombre y una línea de hechos, dos datos en pares, los casos con una
 // línea cada uno y los enlaces al resto del sitio.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Contacto from '../components/Contacto.astro';
@@ -138,7 +138,7 @@ const datosEstructurados = {
     order: -1;
   }
 
-  /* Datos en pares: tres. En móvil el rol ocupa la primera fila entera. */
+  /* Datos en pares: dos, en dos columnas a cualquier ancho. El rol ya va sobre el nombre. */
   .datos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -155,10 +155,6 @@ const datosEstructurados = {
     gap: 0.2rem;
     padding-block: var(--esp-3);
     border-bottom: 1px solid var(--c-linea);
-  }
-
-  .datos > div:first-child {
-    grid-column: 1 / -1;
   }
 
   .datos dd {
@@ -209,14 +205,6 @@ const datosEstructurados = {
   }
 
   @media (min-width: 44rem) {
-    .datos {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .datos > div:first-child {
-      grid-column: auto;
-    }
-
     .mas {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--esp-5);
