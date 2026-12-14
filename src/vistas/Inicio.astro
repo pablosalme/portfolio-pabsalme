@@ -94,6 +94,9 @@ const datosEstructurados = {
   .frase {
     align-self: center;
     max-width: 29ch;
+    /* Con espaciado de lectura ampliado la frase puede ocupar toda la fila.
+       Reservar paso bajo la firma incluso cuando se pierde el espacio del centrado. */
+    padding-block: 1rem;
     font: 500 clamp(1.4rem, 2.4vw, 2.125rem)/1.16 var(--fuente-base);
     letter-spacing: -0.036em;
     text-wrap: pretty;
@@ -184,6 +187,7 @@ const datosEstructurados = {
     }
 
     .frase {
+      padding-block: 0;
       font-size: clamp(1.1rem, 4.9vw, 1.55rem);
       line-height: 1.19;
       text-wrap: balance;

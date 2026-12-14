@@ -60,15 +60,24 @@ function trazarVuelo(teclas: DOMRect, firma: DOMRect, portatil: SVGSVGElement) {
   } else {
     // Junto a la última línea, aprovechar primero el margen entre texto y retrato.
     const texto = bordeDelTexto(seccion?.querySelector('.frase, .entrada'));
-    const margen = retrato?.width ? retrato.left - tamano / 2 : left + width * 0.59;
+    const margen = retrato?.width ? retrato.left - tamano * 0.6 : left + width * 0.59;
     const lado = Math.max(x, Math.min(margen, left + width * 0.63));
     const paso = bottom + Math.min(5, (y - bottom) * 0.045);
-    const radio = Math.min(width * 0.1, (y - paso) * 0.44);
-    const libre = Math.max(0, lado - (texto ?? lado) - tamano * 1.25);
+    // Cuanto más ancha es la línea, más cerrado debe ser el giro en su esquina.
+    const hueco = lado - (texto ?? lado);
+    const radio = Math.min(width * 0.1, (y - paso) * 0.44, Math.max(tamano, hueco));
+    const libre = Math.max(0, hueco - tamano * 1.25);
     const arco = Math.min(radio, lado - x, libre);
+    const giro = paso + radio + arco / 2;
+    if (lado > x) {
+      // Alcanzar el margen antes de subir si la última línea es la más larga.
+      ruta.push(
+        'C', lado - arco, y - radio * 0.12,
+        lado, y + radio * 0.65 - arco * 0.82, lado, Math.max(giro, y - radio - arco),
+      );
+    }
     ruta.push(
-      'C', lado - arco, y - radio * 0.12,
-      lado, y + radio * 0.65 - arco * 0.82, lado, paso + radio + arco / 2,
+      'L', lado, giro,
       'Q', lado, paso, lado - radio - arco, paso,
       'C', finX + width * 0.08, paso, finX - width * 0.025, paso - width * 0.05, finX, finY,
     );
