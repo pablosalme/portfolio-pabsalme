@@ -16,7 +16,8 @@ function bordeDelTexto(entrada?: Element | null) {
 function trazarVuelo(teclas: DOMRect, firma: DOMRect, portatil: SVGSVGElement) {
   const { left, top, width, height, bottom } = firma;
   const x = teclas.left + teclas.width / 2;
-  const y = teclas.top + teclas.height * 0.34;
+  // En el fotograma 39 la estrella se posa sobre el dedo de la tecla azul.
+  const y = teclas.top + teclas.height * 0.37;
   const matriz = portatil.getScreenCTM();
   if (!matriz || !portatil.clientWidth || !portatil.clientHeight) return;
   if (!width || !height || !teclas.width || !teclas.height) return;
@@ -46,7 +47,7 @@ function trazarVuelo(teclas: DOMRect, firma: DOMRect, portatil: SVGSVGElement) {
     // Junto a la última línea, aprovechar primero el margen entre texto y retrato.
     const seccion = portatil.closest('.presentacion');
     const retrato = seccion?.querySelector('.retrato')?.getBoundingClientRect();
-    const texto = bordeDelTexto(seccion?.querySelector('.entrada'));
+    const texto = bordeDelTexto(seccion?.querySelector('.frase, .entrada'));
     const margen = retrato?.width ? retrato.left - tamano / 2 : left + width * 0.59;
     const lado = Math.max(x, Math.min(margen, left + width * 0.63));
     const paso = bottom + Math.min(9, (y - bottom) * 0.055);
@@ -142,13 +143,13 @@ function responder(portatil: SVGSVGElement, delay: number, arriba: boolean) {
     const giro = [0, 0.8, 1, 0.35, -0.37, -0.6, -0.28, -0.06, 0];
     mover(cuerpo, 'rotate', giro.map((t) => `${angulo * t} 110 100`), 290);
   }
-  // Los ojos de B9 se cierran alrededor de y=69 sin desplazar la sonrisa.
-  for (const ojos of trazos(portatil, 'ojos', 'path[stroke-width="10"]:not([stroke])')) {
+  // Firma.astro centra la transformación de .ojos en el trazo. Una
+  // segunda traslación al parpadear desplazaría los ojos sobre la sonrisa.
+  for (const ojos of trazos(portatil, 'ojos', '.ojos')) {
     const apertura = [1, 0.74, 0.23, 0.18, 0.56, 0.91, 1];
-    mover(ojos, 'translate', apertura.map((t) => `0 ${69 * (1 - t)}`), 124, 12);
     mover(ojos, 'scale', apertura.map((t) => `1 ${t}`), 124, 12);
   }
-  for (const rayo of trazos(portatil, 'rayos', 'path[stroke="#ff572c"]')) {
+  for (const rayo of trazos(portatil, 'rayos', 'path[stroke="var(--naranja)"], path[stroke="#ff572c"]')) {
     const pulso = [0, 0.72, 1, 0.84, 0.47, 0.14, 0];
     mover(rayo, 'translate', pulso.map((t) => `${-11 * t} ${-10 * t}`), 226, 42);
     mover(rayo, 'scale', pulso.map((t) => String(1 + 0.14 * t)), 226, 42);
@@ -163,7 +164,7 @@ function responder(portatil: SVGSVGElement, delay: number, arriba: boolean) {
  * Dentro, el SVG con viewBox="105 -15 405 320" lleva el atributo
  * data-chispa-portatil o la clase portatil de A+B. Los trazos
  * admiten data-chispa-ojos y data-chispa-rayos, opcionales con el dibujo original.
- * Si existen, .entrada y .retrato de .presentacion acotan el arco en móvil.
+ * La frase y el retrato de .presentacion acotan el arco en móvil.
  */
 export function lanzarChispa(origen: HTMLElement, firma: HTMLElement, externa?: AbortSignal): void {
   if (externa?.aborted || !origen.isConnected || !firma.isConnected || document.hidden) return;
