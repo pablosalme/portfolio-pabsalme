@@ -42,7 +42,7 @@ const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor
 <ul class="evidencia" role="list">
   {
     datos.map(({ valor, antes, etiqueta, nota, mide, noMide, origen, par }) => (
-      <li class="dato" data-aparece>
+      <li class="dato">
         <div class="dato-cifra">
           <p class="dato-valor mono">
             {antes ? (
@@ -107,7 +107,8 @@ const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor
   }
 
   .dato-valor {
-    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+    color: var(--c-acento);
+    font-size: clamp(1.6rem, 3vw, 2rem);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -156,7 +157,7 @@ const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor
   }
 
   .barra-antes {
-    background: color-mix(in srgb, var(--c-suave) 45%, transparent);
+    background: var(--c-suave);
   }
 
   .barra-despues {
@@ -164,13 +165,12 @@ const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor
   }
 
   .dato-etiqueta {
-    font-weight: 560;
-    line-height: 1.35;
+    font: 700 1.2rem/1.35 var(--fuente-base);
+    letter-spacing: -0.02em;
   }
 
   .dato-nota {
-    font-size: var(--t-s);
-    line-height: 1.5;
+    font: italic 400 var(--t-s)/1.5 var(--fuente-lectura);
     color: var(--c-suave);
   }
 
@@ -213,22 +213,26 @@ const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor
     border-left: 1px solid var(--c-linea-fuerte);
   }
 
+  .dato-lectura dt {
+    color: var(--c-acento);
+  }
+
   .dato-lectura .dato-no {
-    border-left: 1px dashed var(--c-aviso);
+    border-left: 1px dashed var(--c-suave);
   }
 
-  .dato-no dt {
-    color: var(--c-aviso);
+  .dato-lectura .dato-no dt {
+    color: var(--c-suave);
   }
 
-  @media (min-width: 36rem) {
+  @container pagina (min-width: 36rem) {
     .dato-lectura {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--esp-4);
     }
   }
 
-  @media (min-width: 64rem) {
+  @container pagina (min-width: 64rem) {
     .dato {
       grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
       column-gap: var(--esp-5);

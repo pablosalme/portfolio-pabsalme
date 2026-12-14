@@ -109,6 +109,7 @@ video {
 }
 
 main {
+  container: pagina / inline-size;
   flex: 1;
   min-width: 0;
 }
@@ -167,6 +168,10 @@ summary {
 :focus-visible {
   outline: 3px solid var(--c-foco);
   outline-offset: 4px;
+}
+
+main:focus-visible {
+  outline-offset: -3px;
 }
 
 ::selection {
@@ -255,12 +260,28 @@ code,
 }
 
 .bloque > h2 {
+  position: relative;
   margin-bottom: 0.62em;
 }
 
 .bloque-ancho > h2 {
   max-width: calc(33 * var(--t-m));
   margin-inline: auto;
+}
+
+.cuenta {
+  display: none;
+}
+
+@container pagina (min-width: 56rem) {
+  .cuenta {
+    display: block;
+    position: absolute;
+    right: calc(100% + var(--esp-4));
+    top: 0.52em;
+    white-space: nowrap;
+    color: var(--c-suave);
+  }
 }
 
 .bloque-cuerpo > * + * {
@@ -313,6 +334,17 @@ code,
   .cabecera-pagina .entrada {
     margin-top: 1rem;
     padding-top: 1.5rem;
+  }
+}
+
+@container pagina (max-width: 19rem) {
+  h1:not(.firma),
+  h2,
+  h3,
+  p,
+  dd,
+  li {
+    hyphens: auto;
   }
 }
 

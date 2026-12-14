@@ -15,26 +15,26 @@ const t = textos(locale).orquestadores;
 
 <figure class="figura">
   <div class="esquema">
-    <div class="nodo nodo-yo" data-aparece>
+    <div class="nodo nodo-yo">
       <strong>{t.yo.titulo}</strong>
       <span>{t.yo.texto}</span>
     </div>
-    <p class="union union-1 rotulo" data-aparece>{t.hablo}</p>
-    <div class="nodo nodo-orq" data-aparece>
+    <p class="union union-1 rotulo">{t.hablo}</p>
+    <div class="nodo nodo-orq">
       <strong>{t.orquestador.titulo}</strong>
       <span>{t.orquestador.texto}</span>
     </div>
-    <p class="union union-2 rotulo" data-aparece>{t.delega}</p>
-    <div class="nodo nodo-hijos" data-aparece>
+    <p class="union union-2 rotulo">{t.delega}</p>
+    <div class="nodo nodo-hijos">
       <strong>{t.hijos.titulo}</strong>
       <span>{t.hijos.texto}</span>
     </div>
-    <p class="audita rotulo" data-aparece>{t.audita}</p>
-    <div class="nodo nodo-sup" data-aparece>
+    <p class="audita rotulo">{t.audita}</p>
+    <div class="nodo nodo-sup">
       <strong>{t.supervisor.titulo}</strong>
       <span>{t.supervisor.texto}</span>
     </div>
-    <ul class="base" role="list" data-aparece>
+    <ul class="base" role="list">
       {
         t.base.map(({ titulo, texto }) => (
           <li>
@@ -64,7 +64,9 @@ const t = textos(locale).orquestadores;
     background: var(--c-fondo);
   }
 
-  .nodo strong {
+  .esquema strong {
+    font-family: var(--fuente-base);
+    letter-spacing: -0.025em;
     font-size: var(--t-m);
   }
 
@@ -74,7 +76,7 @@ const t = textos(locale).orquestadores;
 
   /* Yo: el único nodo relleno */
   .nodo-yo {
-    background: var(--c-texto);
+    background: var(--c-acento);
     color: var(--c-fondo);
   }
 
@@ -134,7 +136,7 @@ const t = textos(locale).orquestadores;
     color: var(--c-suave);
   }
 
-  @media (min-width: 44rem) {
+  @container pagina (min-width: 44rem) {
     .esquema {
       grid-template-columns: minmax(0, 1fr) clamp(6rem, 14vw, 10rem) minmax(0, 1fr);
     }

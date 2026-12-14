@@ -74,7 +74,11 @@ const es = {
     contacto: 'Contacto',
   },
   caso: {
-    volver: 'Casos',
+    volver: 'Proyectos',
+    volverIndice: 'Volver a proyectos',
+    ruta: 'Ubicación',
+    ficha: 'Ficha técnica',
+    codigo: 'Ver el código',
     caso: 'Caso',
     de: 'de',
     stack: 'Stack',
@@ -84,6 +88,7 @@ const es = {
     problema: 'Problema',
     papel: 'Mi papel',
     comoFunciona: 'Cómo funciona',
+    comoFuncionaba: 'Cómo funcionaba',
     decisiones: 'Decisiones',
     fallos: 'Qué falló',
     deteccion: 'Cómo se detectó',
@@ -237,7 +242,7 @@ const es = {
       'Los cuatro casos de esta web son proyectos propios. De mi trabajo en Soltec no cuento detalles.',
   },
   autopilot: {
-    pie: 'Animación del repositorio público, 18 s. El agente preguntaba qué modelo usar. Para una revisión, t3-autopilot descartaba el modelo del propio agente, dejaba al final el proveedor sin cuota y devolvía una lista ordenada.',
+    pie: 'Animación sin sonido del repositorio público, 18 s. El agente preguntaba qué modelo usar. Para una revisión, t3-autopilot descartaba el modelo del propio agente, dejaba al final el proveedor sin cuota y devolvía una lista ordenada.',
     etiqueta: 'Cómo funcionaba t3-autopilot',
   },
   orquestadores: {
@@ -302,7 +307,11 @@ const en: Textos = {
     contacto: 'Contact',
   },
   caso: {
-    volver: 'Cases',
+    volver: 'Projects',
+    volverIndice: 'Back to projects',
+    ruta: 'Breadcrumb',
+    ficha: 'Technical details',
+    codigo: 'View code',
     caso: 'Case',
     de: 'of',
     stack: 'Stack',
@@ -312,6 +321,7 @@ const en: Textos = {
     problema: 'Problem',
     papel: 'My role',
     comoFunciona: 'How it works',
+    comoFuncionaba: 'How it worked',
     decisiones: 'Decisions',
     fallos: 'What failed',
     deteccion: 'How it was caught',
@@ -464,7 +474,7 @@ const en: Textos = {
       'The four cases on this site are projects of my own. I do not share details of my work at Soltec.',
   },
   autopilot: {
-    pie: "Animation from the public repository, 18 s. The agent asked which model to use. For reviews, t3-autopilot ruled out the agent's own model, put the provider with no quota left last and returned a ranked list.",
+    pie: "Silent animation from the public repository, 18 s. The agent asked which model to use. For reviews, t3-autopilot ruled out the agent's own model, put the provider with no quota left last and returned a ranked list.",
     etiqueta: 'How t3-autopilot worked',
   },
   orquestadores: {

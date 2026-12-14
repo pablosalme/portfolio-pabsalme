@@ -1,7 +1,4 @@
 ---
-// Caso, igual en los dos idiomas. El titular es lo que se descubrió; después, como un informe:
-// ficha con el stack y los enlaces (el repositorio primero, si es público), problema, papel, cómo
-// funciona, decisiones, qué falló, evidencia (cada dato con qué mide y qué no) y lo que sigue sin verificar.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DiagramaOrquestadores from '../components/DiagramaOrquestadores.astro';
 import Evidencia from '../components/Evidencia.astro';
@@ -34,8 +31,10 @@ const hayFigura = Boolean(d.flujo || d.figura);
 const repo = d.repo && d.repoPublico ? d.repo : null;
 const enlaces = [...(repo ? [{ etiqueta: t.repo, url: repo }] : []), ...d.enlaces];
 
-// Los apartados se numeran según los que tenga cada caso, y cada rótulo dice cuántos hay: «03 / 07».
-// Hace de contador de lectura sin JavaScript: en pantallas anchas el rótulo se queda fijo en su columna.
+const indiceProyectos = `${rutaInicio(locale)}#casos`;
+const fecha = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(d.fecha);
+
+// El contador solo incluye los apartados presentes en este proyecto.
 const total = dosCifras(5 + (hayFigura ? 1 : 0) + (d.fallos ? 1 : 0));
 let n = 0;
 const num = () => dosCifras(++n);
@@ -50,84 +49,53 @@ const num = () => dosCifras(++n);
   seccion="casos"
 >
   <article class="contenedor">
-    <header class="cabecera-caso">
-      <div class="cabecera-texto">
-        <p class="migas rotulo" data-aparece>
-          <a class="enlace-flecha" href={`${rutaInicio(locale)}#casos`}>
-            <Flecha dir="izquierda" tam={13} />
-            {t.volver}
-          </a>
-          <span aria-hidden="true">/</span>
-          <span>{t.caso} {dosCifras(indice + 1)} {t.de} {dosCifras(proyectos.length)}</span>
-        </p>
-        <!-- Mismo nombre de transición que su línea en la portada y que el «siguiente caso». -->
-        <h1 class="titular" data-aparece transition:name={`hallazgo-${clave}`}>{d.hallazgo}</h1>
-        <p class="proyecto" data-aparece>
-          <strong>{d.titulo}</strong>
-          <span class="proyecto-que">{d.subtitulo}</span>
-          {
-            repo && (
-              <a class="proyecto-repo enlace-flecha mono" href={repo} rel="noopener">
-                {repo.replace('https://', '')}
-                <Flecha dir="fuera" tam={13} />
-              </a>
-            )
-          }
-        </p>
+    <header class="cabecera-pagina">
+      <nav class="migas mono" aria-label={t.ruta}>
+        <a class="enlace-flecha" href={indiceProyectos}>
+          <Flecha dir="izquierda" tam={16} />
+          {t.volver}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">
+          <span class="visualmente-oculto">{t.caso} {indice + 1} {t.de} {proyectos.length}. </span>
+          {d.titulo}
+        </span>
+      </nav>
+      <h1 class="titular">{d.hallazgo}</h1>
+      <div class="metadatos mono">
+        <time datetime={d.fecha.toISOString().slice(0, 10)}>{fecha}</time>
+        {
+          repo && (
+            <a class="enlace-flecha" href={repo} rel="noopener noreferrer">
+              {t.codigo}
+              <Flecha dir="fuera" tam={16} />
+            </a>
+          )
+        }
       </div>
-      <!-- El hallazgo del titular, dibujado con sus datos. -->
-      <div class="cabecera-vineta" data-aparece>
-        <Vineta clave={clave} locale={locale} />
-      </div>
-      <p class="entrada" data-aparece>{d.resumen}</p>
-
-      <dl class="ficha" data-aparece>
-        <div>
-          <dt class="rotulo">{t.stack}</dt>
-          <dd>
-            <ul class="ficha-lista" role="list">
-              {d.stack.map((pieza) => <li>{pieza}</li>)}
-            </ul>
-          </dd>
-        </div>
-        <div>
-          <dt class="rotulo">{t.enlaces}</dt>
-          <dd>
-            {
-              enlaces.length > 0 ? (
-                <ul class="ficha-lista" role="list">
-                  {enlaces.map(({ etiqueta, url }) => (
-                    <li>
-                      <a class="enlace-flecha" href={url} rel="noopener">
-                        {etiqueta}
-                        <Flecha dir="fuera" tam={13} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span class="suave">{t.sinEnlaces}</span>
-              )
-            }
-          </dd>
-        </div>
-      </dl>
+      <p class="entrada">{d.resumen}</p>
     </header>
 
-    <section class="bloque" data-aparece aria-labelledby="s-problema">
-      <h2 class="rotulo" id="s-problema"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.problema}</h2>
+    <section class="bloque" aria-labelledby="s-problema">
+      <h2 id="s-problema">
+        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
+        {t.problema}
+      </h2>
       <div class="bloque-cuerpo prosa">
-        {d.problema.map((parrafo, i) => <p class:list={{ entrada: i === 0 }}>{parrafo}</p>)}
+        {d.problema.map((parrafo) => <p>{parrafo}</p>)}
       </div>
     </section>
 
-    <section class="bloque" data-aparece aria-labelledby="s-papel">
-      <h2 class="rotulo" id="s-papel"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.papel}</h2>
+    <section class="bloque" aria-labelledby="s-papel">
+      <h2 id="s-papel">
+        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
+        {t.papel}
+      </h2>
       <div class="bloque-cuerpo">
         <ul class="papel" role="list">
           {
             d.papel.map((accion) => (
-              <li data-aparece>
+              <li>
                 <svg class="tic" viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
                   <path d="M2 7.5l3.5 3.5L12 3" pathLength="1" />
                 </svg>
@@ -142,9 +110,10 @@ const num = () => dosCifras(++n);
 
     {
       hayFigura && (
-        <section class="bloque" data-aparece aria-labelledby="s-funciona">
-          <h2 class="rotulo" id="s-funciona">
-            <span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span> {t.comoFunciona}
+        <section class="bloque bloque-ancho" aria-labelledby="s-funciona">
+          <h2 id="s-funciona">
+            <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
+            {d.figura ? t.comoFuncionaba : t.comoFunciona}
           </h2>
           <div class="bloque-cuerpo">
             {d.flujo && <Flujo pasos={d.flujo.pasos} pie={d.flujo.pie} />}
@@ -155,13 +124,16 @@ const num = () => dosCifras(++n);
       )
     }
 
-    <section class="bloque" data-aparece aria-labelledby="s-decisiones">
-      <h2 class="rotulo" id="s-decisiones"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.decisiones}</h2>
+    <section class="bloque" aria-labelledby="s-decisiones">
+      <h2 id="s-decisiones">
+        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
+        {t.decisiones}
+      </h2>
       <div class="bloque-cuerpo">
-        <ol class:list={['decisiones', { 'decisiones-muchas': d.decisiones.length > 4 }]} role="list">
+        <ol class="decisiones" role="list">
           {
             d.decisiones.map(({ titulo, texto }, i) => (
-              <li data-aparece>
+              <li>
                 <span class="mono decision-num" aria-hidden="true">
                   {dosCifras(i + 1)}
                 </span>
@@ -178,15 +150,16 @@ const num = () => dosCifras(++n);
 
     {
       d.fallos && (
-        <section class="bloque" data-aparece aria-labelledby="s-fallos">
-          <h2 class="rotulo" id="s-fallos">
-            <span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span> {t.fallos}
+        <section class="bloque" aria-labelledby="s-fallos">
+          <h2 id="s-fallos">
+            <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
+            {t.fallos}
           </h2>
           <div class="bloque-cuerpo">
             {d.fallos.intro && <p class="prosa suave">{d.fallos.intro}</p>}
-            <ol class="decisiones fallos" role="list">
+            <ol class="decisiones" role="list">
               {d.fallos.lista.map(({ titulo, texto, deteccion, cambio }, i) => (
-                <li data-aparece>
+                <li>
                   <span class="mono decision-num" aria-hidden="true">
                     {dosCifras(i + 1)}
                   </span>
@@ -218,12 +191,15 @@ const num = () => dosCifras(++n);
       )
     }
 
-    <section class="bloque" data-aparece aria-labelledby="s-evidencia">
-      <h2 class="rotulo" id="s-evidencia"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.evidencia}</h2>
+    <section class="bloque bloque-ancho" aria-labelledby="s-evidencia">
+      <h2 id="s-evidencia">
+        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
+        {t.evidencia}
+      </h2>
       <div class="bloque-cuerpo">
         {
           d.evidencia.fecha && (
-            <p class="rotulo">
+            <p class="rotulo fecha-medicion">
               {t.medidoEl} <time datetime={d.evidencia.fecha}>{d.evidencia.fecha}</time>
             </p>
           )
@@ -233,180 +209,164 @@ const num = () => dosCifras(++n);
       </div>
     </section>
 
-    <section class="bloque" data-aparece aria-labelledby="s-limites">
-      <h2 class="rotulo" id="s-limites"><span class="rotulo-num">{num()}</span><span class="rotulo-total" aria-hidden="true">/ {total}</span>{' '}{t.limites}</h2>
+    <section class="bloque" aria-labelledby="s-limites">
+      <h2 id="s-limites">
+        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
+        {t.limites}
+      </h2>
       <div class="bloque-cuerpo">
         <p class="suave">{t.limitesIntro}</p>
         <ul class="limites" role="list">
-          {d.limites.map((limite) => <li data-aparece>{limite}</li>)}
+          {d.limites.map((limite) => <li>{limite}</li>)}
         </ul>
       </div>
     </section>
 
-    <nav class="siguiente" aria-label={t.otrosCasos} data-aparece>
-      <p class="rotulo">{t.siguiente}</p>
-      <a href={rutaProyecto(siguiente.clave, locale)}>
-        <span>
-          <span class="siguiente-nombre mono">{siguiente.entrada.data.titulo}</span>
-          <span class="siguiente-hallazgo" transition:name={`hallazgo-${siguiente.clave}`}>
-            {siguiente.entrada.data.hallazgo}
-          </span>
-        </span>
-        <Flecha tam={24} />
+    <aside class="bloque ficha" aria-labelledby="s-ficha">
+      <h2 id="s-ficha">{t.ficha}</h2>
+      <p>{d.subtitulo}</p>
+      <div class="vineta"><Vineta clave={clave} locale={locale} /></div>
+      <dl class="ficha-datos">
+        <div>
+          <dt class="rotulo">{t.stack}</dt>
+          <dd>
+            <ul class="ficha-lista" role="list">
+              {d.stack.map((pieza) => <li>{pieza}</li>)}
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt class="rotulo">{t.enlaces}</dt>
+          <dd>
+            {
+              enlaces.length > 0 ? (
+                <ul class="ficha-lista" role="list">
+                  {enlaces.map(({ etiqueta, url }) => (
+                    <li>
+                      <a class="enlace-flecha" href={url} rel="noopener noreferrer">
+                        {etiqueta}
+                        <Flecha dir="fuera" tam={13} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span class="suave">{t.sinEnlaces}</span>
+              )
+            }
+          </dd>
+        </div>
+      </dl>
+    </aside>
+
+    <nav class="bloque siguiente" aria-label={t.otrosCasos}>
+      <a class="otro" href={rutaProyecto(siguiente.clave, locale)}>
+        <span class="mono">{t.siguiente} · {siguiente.entrada.data.titulo}</span>
+        <span class="hallazgo">{siguiente.entrada.data.hallazgo}</span>
+        <Flecha tam={26} />
+      </a>
+      <a class="boton" href={indiceProyectos}>
+        <Flecha dir="izquierda" tam={18} />
+        {t.volverIndice}
       </a>
     </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .cabecera-caso {
-    padding-block: clamp(2rem, 6vw, 4.5rem) var(--esp-6);
-  }
-
-  .migas {
+  .migas,
+  .metadatos {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 0.75em;
-  }
-
-  .migas a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .migas a:hover {
+    gap: 0.2rem 0.7rem;
     color: var(--c-acento);
   }
 
-  h1 {
-    margin-top: var(--esp-4);
-    max-width: 24ch;
-  }
-
-  /* Nombre del proyecto y qué es, debajo del titular */
-  .proyecto {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.1rem 0.75rem;
-    margin-top: var(--esp-4);
-    font-size: var(--t-l);
-    line-height: 1.3;
-    color: var(--c-acento);
-  }
-
-  .proyecto-que {
+  .metadatos {
     color: var(--c-suave);
+    column-gap: var(--esp-4);
   }
 
-  .proyecto-repo {
-    font-size: var(--t-s);
-    overflow-wrap: anywhere;
+  .migas a:is(:hover, :focus-visible) :global(svg) {
+    transform: translateX(-3px);
   }
 
-  .cabecera-vineta {
-    max-width: 22rem;
-    margin-top: var(--esp-4);
-  }
-
-  .cabecera-caso .entrada {
-    margin-top: var(--esp-4);
-  }
-
-  /* Ficha: los datos fijos del caso */
-  .ficha {
-    display: grid;
-    margin-top: var(--esp-5);
-    border-top: 1px solid var(--c-linea);
-    font-size: var(--t-s);
-    line-height: 1.5;
-  }
-
-  .ficha > div {
-    display: grid;
-    gap: var(--esp-2);
-    align-content: start;
-    padding-block: var(--esp-3);
-    border-bottom: 1px solid var(--c-linea);
-  }
-
+  .papel,
+  .limites,
+  .decisiones,
   .ficha-lista {
-    display: grid;
-    gap: 0.3rem;
     padding: 0;
     list-style: none;
   }
 
-  /* Mi papel */
-  .papel {
+  .papel,
+  .limites {
     display: grid;
-    padding: 0;
-    list-style: none;
-    max-width: var(--ancho-prosa);
+    gap: 0.65em;
   }
 
-  .papel li {
+  .papel li,
+  .limites li {
     position: relative;
-    padding: var(--esp-2) 0 var(--esp-2) var(--esp-4);
+    padding-left: 1.4em;
   }
 
-  /* Marca de «hecho por mí»: la misma verificación que el signo de la cabecera. Se traza al llegar. */
   .papel .tic {
     position: absolute;
+    top: 0.52em;
     left: 0;
-    top: 0.95rem;
+    fill: none;
+    stroke: var(--c-acento);
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .limites li::before {
+    content: '';
+    position: absolute;
+    top: 0.78em;
+    left: 0;
+    width: 0.65em;
+    height: 2px;
+    background: var(--c-acento);
   }
 
   .autoria {
-    max-width: var(--ancho-prosa);
-    padding: var(--esp-3) var(--esp-3) var(--esp-3) var(--esp-4);
+    padding-left: 1.3em;
     border-left: 2px solid var(--c-acento);
-    background: var(--c-acento-fondo);
-    border-radius: 0 var(--radio) var(--radio) 0;
-  }
-
-  /* Decisiones y ejemplos */
-  .decisiones {
-    display: grid;
-    padding: 0;
-    list-style: none;
-    max-width: var(--ancho-prosa);
+    font-style: italic;
   }
 
   .decisiones li {
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr);
-    padding-block: var(--esp-4);
+    gap: 0.1rem;
+  }
+
+  .decisiones li + li {
+    margin-top: var(--esp-4);
+    padding-top: var(--esp-4);
     border-top: 1px solid var(--c-linea);
   }
 
-  .decisiones li:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-
   .decision-num {
-    padding-top: 0.2rem;
-    font-size: var(--t-s);
-    font-weight: 500;
+    padding-top: 0.22rem;
     color: var(--c-acento);
   }
 
   .decisiones h3 {
-    font-size: var(--t-l);
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
   }
 
   .decisiones p {
     margin-top: var(--esp-2);
-    color: var(--c-suave);
   }
 
-  /* Qué falló: cada fallo lleva cómo se detectó y qué cambió */
   .fallo-datos {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--esp-3);
     margin-top: var(--esp-3);
     font-size: var(--t-s);
@@ -414,147 +374,118 @@ const num = () => dosCifras(++n);
   }
 
   .fallo-datos > div {
-    display: grid;
-    align-content: start;
-    gap: 0.25rem;
+    flex: 1 1 15rem;
     padding-left: var(--esp-3);
-    border-left: 1px solid var(--c-linea-fuerte);
+    border-left: 1px solid var(--c-acento);
   }
 
-  @media (min-width: 36rem) {
-    .fallo-datos {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--esp-4);
-    }
+  .fallo-datos dt,
+  .ficha-datos dt {
+    margin-bottom: var(--esp-2);
+    color: var(--c-acento);
   }
 
-  /* Límites */
-  .limites {
+  .fecha-medicion {
+    max-width: calc(33 * var(--t-m));
+    margin-inline: auto;
+  }
+
+  .ficha {
     display: grid;
-    padding: 0;
-    list-style: none;
-    max-width: var(--ancho-prosa);
-    border-top: 1px dashed var(--c-aviso);
+    align-items: start;
+    border-top: 1px solid var(--c-linea);
+    padding-top: var(--esp-5);
   }
 
-  .limites li {
-    position: relative;
-    padding: var(--esp-3) 0 var(--esp-3) var(--esp-4);
-    border-bottom: 1px dashed var(--c-linea);
+  .ficha-datos {
+    margin-top: var(--esp-4);
+    font-size: var(--t-s);
+    line-height: 1.5;
   }
 
-  .limites li::before {
-    content: '';
-    position: absolute;
-    left: 0.1rem;
-    top: 1.75rem;
-    width: 0.6rem;
-    height: 2px;
-    background: var(--c-aviso);
+  .ficha-datos > div + div {
+    margin-top: var(--esp-4);
   }
 
-  /* Siguiente caso */
+  .ficha-lista {
+    display: grid;
+    gap: var(--esp-1);
+  }
+
+  .ficha-lista .enlace-flecha {
+    min-height: 2.25rem;
+  }
+
+  .vineta {
+    max-width: 16rem;
+    width: 100%;
+    margin-top: var(--esp-4);
+  }
+
   .siguiente {
     display: grid;
-    gap: var(--esp-2);
-    padding-top: var(--esp-4);
-    border-top: 1px solid var(--c-linea-fuerte);
+    gap: var(--esp-5);
+    justify-items: center;
+    padding-top: var(--esp-5);
+    border-top: 1px solid var(--c-acento);
   }
 
-  .siguiente a {
-    display: inline-flex;
+  .otro {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.75em;
-    justify-self: start;
-    max-width: var(--ancho-prosa);
-    font-size: var(--t-xl);
-    font-weight: 620;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    color: var(--c-texto);
+    gap: var(--esp-3);
     text-decoration: none;
-    text-wrap: balance;
   }
 
-  .siguiente-hallazgo {
-    display: block;
-    width: fit-content;
-  }
-
-  .siguiente a :global(svg) {
-    transition: transform var(--dur-2) var(--curva);
-  }
-
-  .siguiente a:hover :global(svg) {
-    transform: translateX(5px);
-  }
-
-  .siguiente-nombre {
-    display: block;
-    margin-bottom: var(--esp-2);
-    font-size: var(--t-s);
-    font-weight: 500;
-    letter-spacing: 0;
+  .otro .mono {
+    grid-column: 1 / -1;
     color: var(--c-suave);
   }
 
-  .siguiente a:hover {
-    color: var(--c-acento);
+  .hallazgo {
+    font: 700 clamp(1.5rem, 2.4vw, 2.08rem)/1.08 var(--fuente-base);
+    letter-spacing: -0.038em;
+    text-wrap: balance;
   }
 
-  .siguiente a :global(svg) {
-    flex: none;
-    color: var(--c-acento);
+  .otro:is(:hover, :focus-visible) .hallazgo {
+    text-decoration: underline;
+    text-decoration-thickness: 0.075em;
+    text-underline-offset: 0.12em;
   }
 
-  @media (min-width: 44rem) {
+  @container pagina (min-width: 42rem) {
     .ficha {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr) 15rem;
       column-gap: var(--esp-5);
-      border-bottom: 1px solid var(--c-linea);
     }
 
-    .ficha > div {
-      border-bottom: 0;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .decisiones-muchas {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--esp-5);
-      max-width: none;
-    }
-
-    .decisiones-muchas li:nth-child(2) {
-      padding-top: 0;
-      border-top: 0;
-    }
-  }
-
-  @media (min-width: 56rem) {
-    /* Titular a la izquierda y viñeta a la derecha; el resto de la cabecera, debajo y a todo el ancho. */
-    .cabecera-caso {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 22rem);
-      column-gap: var(--esp-5);
-      align-items: end;
-    }
-
-    .cabecera-vineta {
-      max-width: none;
+    .vineta {
+      grid-area: 1 / 2 / 4 / 3;
       margin-top: 0;
     }
+  }
 
-    .cabecera-caso .entrada,
-    .ficha {
-      grid-column: 1 / -1;
+  @container pagina (max-width: 41.99rem) {
+    .metadatos {
+      column-gap: 0.85rem;
+      font-size: 0.78rem;
     }
 
-    .cabecera-caso .entrada,
-    .ficha,
-    .siguiente {
-      margin-left: calc(var(--col-rotulo) + var(--col-hueco));
+    .decisiones li {
+      grid-template-columns: 1.75rem minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .otro :global(svg) {
+      transition: transform var(--dur-2) var(--curva);
+    }
+
+    .otro:is(:hover, :focus-visible) :global(svg) {
+      transform: translateX(4px);
     }
   }
 </style>

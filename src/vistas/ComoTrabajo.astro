@@ -29,26 +29,26 @@ const nombreDe = (clave: string): string => {
 >
   <div class="contenedor">
     <header class="cabecera-pagina">
-      <p class="rotulo" data-aparece>{t.tituloPagina}</p>
-      <h1 class="titular" data-aparece>{t.titulo}</h1>
-      <p class="entrada" data-aparece>{t.entrada}</p>
+      <p class="rotulo">{t.tituloPagina}</p>
+      <h1 class="titular">{t.titulo}</h1>
+      <p class="entrada">{t.entrada}</p>
     </header>
 
-    <section class="bloque" data-aparece aria-labelledby="s-reparto">
-      <h2 class="rotulo" id="s-reparto"><span class="rotulo-num">01</span><span class="rotulo-total" aria-hidden="true">/ 03</span>{' '}{t.reparto}</h2>
+    <section class="bloque bloque-ancho" aria-labelledby="s-reparto">
+      <h2 id="s-reparto"><span class="cuenta mono" aria-hidden="true">01 / 03</span>{t.reparto}</h2>
       <div class="bloque-cuerpo">
         <Metodo locale={locale} />
       </div>
     </section>
 
-    <section class="bloque" data-aparece aria-labelledby="s-reglas">
-      <h2 class="rotulo" id="s-reglas"><span class="rotulo-num">02</span><span class="rotulo-total" aria-hidden="true">/ 03</span>{' '}{t.reglas}</h2>
+    <section class="bloque" aria-labelledby="s-reglas">
+      <h2 id="s-reglas"><span class="cuenta mono" aria-hidden="true">02 / 03</span>{t.reglas}</h2>
       <div class="bloque-cuerpo">
         <p class="prosa suave">{t.reglasIntro}</p>
         <ol class="reglas" role="list">
           {
             t.lista.map(({ titulo, texto, caso }, i) => (
-              <li data-aparece>
+              <li>
                 <span class="mono regla-num" aria-hidden="true">
                   {dosCifras(i + 1)}
                 </span>
@@ -70,8 +70,8 @@ const nombreDe = (clave: string): string => {
       </div>
     </section>
 
-    <section class="bloque" data-aparece aria-labelledby="s-alcance">
-      <h2 class="rotulo" id="s-alcance"><span class="rotulo-num">03</span><span class="rotulo-total" aria-hidden="true">/ 03</span>{' '}{t.alcance}</h2>
+    <section class="bloque" aria-labelledby="s-alcance">
+      <h2 id="s-alcance"><span class="cuenta mono" aria-hidden="true">03 / 03</span>{t.alcance}</h2>
       <div class="bloque-cuerpo prosa">
         <p>{t.alcanceTexto}</p>
       </div>
@@ -80,19 +80,6 @@ const nombreDe = (clave: string): string => {
 </BaseLayout>
 
 <style>
-  .cabecera-pagina {
-    padding-block: clamp(2rem, 6vw, 4.5rem) var(--esp-6);
-  }
-
-  h1 {
-    margin-top: var(--esp-4);
-    max-width: 24ch;
-  }
-
-  .cabecera-pagina .entrada {
-    margin-top: var(--esp-4);
-  }
-
   .reglas {
     display: grid;
     padding: 0;
@@ -108,20 +95,19 @@ const nombreDe = (clave: string): string => {
 
   .regla-num {
     padding-top: 0.2rem;
-    font-size: var(--t-s);
+    font-size: var(--t-xs);
     font-weight: 500;
     color: var(--c-acento);
   }
 
   .reglas h3 {
-    font-size: var(--t-l);
+    font-size: clamp(1.3rem, 2.1vw, 1.55rem);
     line-height: 1.25;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.03em;
   }
 
   .reglas p {
     margin-top: var(--esp-2);
-    color: var(--c-suave);
   }
 
   .reglas .regla-caso {
@@ -131,18 +117,5 @@ const nombreDe = (clave: string): string => {
     gap: 0.25rem 0.75rem;
     margin-top: var(--esp-3);
     font-size: var(--t-s);
-  }
-
-  @media (min-width: 56rem) {
-    .cabecera-pagina .entrada {
-      margin-left: calc(var(--col-rotulo) + var(--col-hueco));
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .reglas {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--esp-5);
-    }
   }
 </style>
