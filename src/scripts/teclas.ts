@@ -40,6 +40,7 @@ function montar(escena: HTMLElement) {
   video.playsInline = true;
 
   let enPantalla = false;
+  let solicitado = false;
   let fotograma = 0;
   let espera = 0;
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
@@ -79,6 +80,7 @@ function montar(escena: HTMLElement) {
     escena.removeAttribute('data-lienzo');
     boton.hidden = true;
     video.pause();
+    if (video.src) URL.revokeObjectURL(video.src);
     video.removeAttribute('src');
     video.load();
   };
@@ -124,6 +126,22 @@ function montar(escena: HTMLElement) {
     }
   };
 
+  // El alojamiento entrega siempre el MP4 entero, incluso si el reproductor
+  // pide solo unos bytes. Una URL local permite repetirlo sin volver a pedirlo.
+  const cargar = async (url: string) => {
+    solicitado = true;
+    try {
+      const respuesta = await fetch(url, { signal });
+      if (!respuesta.ok) return desmontar();
+      const archivo = await respuesta.blob();
+      if (signal.aborted) return;
+      video.src = URL.createObjectURL(archivo);
+      actualizar();
+    } catch {
+      desmontar();
+    }
+  };
+
   const actualizar = () => {
     if (!enPantalla || document.hidden) {
       cancelarPintado();
@@ -131,7 +149,10 @@ function montar(escena: HTMLElement) {
       return;
     }
     if (!jugando || !video.paused) return;
-    if (!video.src) video.src = fuente;
+    if (!video.src) {
+      if (!solicitado) void cargar(fuente);
+      return;
+    }
     video.play().catch((error: DOMException) => {
       if (signal.aborted || error.name === 'AbortError') return;
       if (error.name !== 'NotAllowedError' || !boton.hidden) return desmontar();
@@ -187,12 +208,12 @@ function montar(escena: HTMLElement) {
           });
       }
       jugando = true;
-      // Durante las tres primeras poses el gesto acaba de empezar. Reiniciar
-      // la decodificación ahí puede cortar los avisos de fotograma en WebKit.
+      // Al principio basta con dejar seguir el gesto. Después, reiniciar desde
+      // el mismo archivo local. Un salto a currentTime = 0 en plena reproducción
+      // puede dejar a WebKit sin avisos de fotograma hasta el final del vídeo.
       if (video.currentTime >= 3 / 24) {
         cancelarPintado();
-        video.pause();
-        video.currentTime = 0;
+        video.load();
       }
       actualizar();
     },
