@@ -34,48 +34,100 @@
     background: var(--crema);
     color: var(--azul);
   }
+  /* La caja puede crecer si el lector amplía el interlineado o el espacio entre letras. */
   .firma-grupo {
+    --altura-mayuscula: 0.826em;
     display: block;
     position: relative;
-    aspect-ratio: 1280 / 420;
+    min-height: 32.8125cqi;
+    padding-top: calc(13.4375cqi - var(--altura-mayuscula));
+    padding-bottom: 7cqi;
     transform-origin: 58.203125% 48.095238%;
     transform: rotate(-3deg);
-    font: 700 12.109375cqi/.897 var(--fuente-base);
-    letter-spacing: -.05em;
+    font: 700 12.109375cqi/0.897 var(--fuente-base);
+    letter-spacing: -0.05em;
     text-align: left;
-    text-transform: none;
-    white-space: nowrap;
-    text-wrap: nowrap;
+    text-wrap: wrap;
   }
+
   .firma-texto {
     display: block;
-    position: absolute;
-    left: 28.515625%;
-    top: calc(40.952381% - .826em);
+    margin-inline: 28.515625% 1%;
   }
-  .firma-texto > span { display: block }
-  .firma-texto > span:first-child { margin-left: .051613em }
-  .firma svg { position: absolute; pointer-events: none; overflow: visible }
-  .portatil { width: 31.640625%; left: 1.5625%; top: -12.619048% }
-  .subrayado { width: 52.734375%; left: 28.90625%; top: 76.190476% }
-  .destellos { width: 13.28125%; left: 87.109375%; top: 11.190476% }
-  @supports (text-box:trim-start cap alphabetic) {
+
+  .firma-texto > span {
+    display: block;
+  }
+
+  .firma-texto > span:first-child {
+    margin-left: 0.051613em;
+    max-width: 55cqi;
+  }
+
+  .firma svg {
+    position: absolute;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .portatil {
+    width: 31.640625%;
+    left: 1.5625%;
+    top: -4.140625cqi;
+  }
+
+  .subrayado {
+    width: 52.734375%;
+    left: 28.90625%;
+    bottom: 2.734375cqi;
+  }
+
+  .destellos {
+    width: 13.28125%;
+    left: 87.109375%;
+    top: 3.671875cqi;
+  }
+
+  @supports (text-box: trim-start cap alphabetic) {
+    .firma-grupo {
+      --altura-mayuscula: 1cap;
+    }
+
     .firma-texto {
       text-box: trim-start cap alphabetic;
-      top: calc(40.952381% - 1cap);
-    }
-  }
-  @container firma (max-width: 28rem) {
-    .firma-grupo { aspect-ratio: 100 / 43; font-size: 15.2cqi }
-    .firma-texto { left: 25.75%; top: calc(40.5% - .826em) }
-    .portatil { width: 30%; left: -.5%; top: -1% }
-    .subrayado { width: 66.2%; left: 26.25%; top: 75.8% }
-    .destellos { width: 14.5%; left: 84%; top: 9% }
-    @supports (text-box:trim-start cap alphabetic) {
-      .firma-texto { top: calc(40.5% - 1cap) }
     }
   }
 
+  @container firma (max-width: 28rem) {
+    .firma-grupo {
+      min-height: 43cqi;
+      padding-top: calc(17.415cqi - var(--altura-mayuscula));
+      padding-bottom: 9cqi;
+      font-size: 15.2cqi;
+    }
+
+    .firma-texto {
+      margin-left: 25.75%;
+    }
+
+    .portatil {
+      width: 30%;
+      left: -0.5%;
+      top: -0.43cqi;
+    }
+
+    .subrayado {
+      width: 66.2%;
+      left: 26.25%;
+      bottom: 4.03cqi;
+    }
+
+    .destellos {
+      width: 14.5%;
+      left: 84%;
+      top: 3.87cqi;
+    }
+  }
 
   @keyframes trazar {
     from { stroke-dashoffset: 1 }

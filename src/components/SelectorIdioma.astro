@@ -38,6 +38,7 @@ const t = textos(locale);
 <style>
   ul {
     display: flex;
+    align-items: center;
     gap: 0.2rem;
     padding: 0;
     list-style: none;
@@ -58,17 +59,9 @@ const t = textos(locale);
   }
 
   .idioma[aria-current] {
-    position: relative;
-    isolation: isolate;
     min-width: 2.5rem;
+    min-height: 2.5rem;
     color: var(--c-fondo);
-  }
-
-  .idioma[aria-current]::before {
-    content: '';
-    position: absolute;
-    inset: 2px 0;
-    z-index: -1;
     background: var(--c-acento);
     border-radius: 50%;
   }
@@ -80,7 +73,7 @@ const t = textos(locale);
   }
 
   @media (forced-colors: active) {
-    .idioma[aria-current]::before {
+    .idioma[aria-current] {
       border: 2px solid CanvasText;
     }
   }

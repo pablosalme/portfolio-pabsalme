@@ -156,7 +156,7 @@ const datosEstructurados = {
     text-decoration: underline;
   }
 
-  @media (max-width: 44rem) {
+  @container pagina (max-width: 44rem) {
     .presentacion {
       grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
       gap: 1.1rem 0.75rem;
@@ -187,7 +187,7 @@ const datosEstructurados = {
     }
   }
 
-  @media (max-width: 41.99rem) {
+  @container pagina (max-width: 41.99rem) {
     .lineas,
     .mas {
       grid-template-columns: 1fr;
@@ -207,6 +207,16 @@ const datosEstructurados = {
 
     .mas a + a {
       border-top: 0;
+    }
+  }
+
+  @container pagina (max-width: 19rem) {
+    .presentacion {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .retrato {
+      width: 65%;
     }
   }
 </style>
