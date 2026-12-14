@@ -1,0 +1,37 @@
+# Las teclas del portfolio
+
+Las dos figuras, sus símbolos, los guantes y la chispa se construyen por código. No hay ficheros nativos de Blender, texturas externas ni fuentes que instalar. La página recibe dos archivos estáticos. Las herramientas de este directorio solo intervienen al cambiar la pieza.
+
+## Regenerar desde la raíz del proyecto
+
+Usa Python 3.11 y FFmpeg con `libx264`. La exportación original se hizo con FFmpeg 9.0.1. El paquete `bpy` ejecuta Blender y Cycles localmente.
+
+```sh
+python3.11 -m venv mockups/teclas/.venv
+. mockups/teclas/.venv/bin/activate
+python -m pip install -r herramientas/teclas/requirements.txt
+python -B herramientas/teclas/accion.py
+python -B herramientas/teclas/exportar.py
+```
+
+La primera orden de Python tras la instalación crea los 54 PNG RGBA de 960 × 480 en `mockups/teclas/render/`. Usa CPU de forma predeterminada. En un Mac compatible, añade `--metal` a `accion.py` para usar la GPU. El ruido residual del trazado de rayos puede variar ligeramente entre ejecuciones.
+
+Para revisar solo unas poses antes de lanzar el render completo, escribe los números de fotograma al final. Usa otra carpeta para no mezclar los borradores con la secuencia final.
+
+```sh
+python -B herramientas/teclas/accion.py --salida mockups/teclas/borrador --ancho 640 --muestras 8 0 7 13 19 24 28 39 43
+```
+
+## Editar la escena
+
+- `taller.py` construye los perfiles biselados y cóncavos, las caras, el calzado, los guantes y la estrella. También fija los materiales, las luces y la cámara ortográfica.
+- `accion.py` interpola las poses de cada cuerpo y cada mano en el espacio de la escena. El encuentro de las palmas ocupa los fotogramas 19 y 20. Las trayectorias de los pies determinan las sombras proyectadas y su intensidad al despegar. El 53 vuelve a la pose del 0.
+- `exportar.py` escribe `public/media/teclas/reposo.webp` y `public/media/teclas/choque.mp4`. Los PNG de trabajo y el entorno de Python quedan fuera de Git.
+
+## Cómo se reproduce
+
+El padre da la anchura a `<Teclas locale={locale} />`. El tamaño previsto es de 150 a 240 px, con proporción 2:1. El cartel de 480 × 240 se mantiene si se reduce el movimiento, falta JavaScript o falla el gráfico. El botón nativo permite repetir el gesto con un toque, un clic, Intro o Espacio.
+
+La secuencia de 2,25 s va a 24 fotogramas por segundo y carece de audio. El MP4 cuadrado sincroniza dos mitades de 480 × 240. Arriba va el color compuesto sobre `#FAF5E8` para comprimir mejor los bordes. Abajo va el canal alfa como imagen gris. `src/scripts/teclas.ts` retira el fondo de los píxeles semitransparentes en cada fotograma y dibuja solo el resultado RGBA. Si cambias el tamaño o el color de composición, ajusta también el lienzo en `Teclas.astro` y la función `componer`.
+
+Al revisar, comprueba los dos idiomas, el foco por teclado y el fondo crema en ambos temas. Verifica que la animación se pause al salir de pantalla, que al terminar se pueda repetir sin bucle y que la navegación de Astro desmonte la instancia anterior.
