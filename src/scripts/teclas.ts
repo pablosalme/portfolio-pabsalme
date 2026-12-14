@@ -49,6 +49,8 @@ function montar(escena: HTMLElement) {
   const { signal } = eventos;
   let repeticion: AbortController | undefined;
   let chispa: (() => void) | undefined;
+  const finChispa = 44 / 24;
+  let venceChispa = 0;
 
   const cancelarPintado = () => {
     video.cancelVideoFrameCallback(fotograma);
@@ -107,7 +109,7 @@ function montar(escena: HTMLElement) {
     if (chispa && !video.seeking && mediaTime >= 39 / 24) {
       const lanzar = chispa;
       chispa = undefined;
-      if (mediaTime < 44 / 24) lanzar();
+      if (mediaTime < finChispa && performance.now() < venceChispa) lanzar();
     }
   };
 
@@ -183,6 +185,9 @@ function montar(escena: HTMLElement) {
     'playing',
     () => {
       cancelarPintado();
+      // Una tarea larga puede congelar currentTime y retrasar los avisos mientras
+      // el vídeo avanza. Acotar el vuelo también por el tiempo desde cada reanudación.
+      venceChispa = performance.now() + (finChispa - video.currentTime) * 1000;
       fotograma = video.requestVideoFrameCallback(alRecibirFotograma);
     },
     { signal },
