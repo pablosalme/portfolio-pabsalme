@@ -14,12 +14,16 @@ function componer(pixeles: Uint8ClampedArray) {
   }
 }
 
+// ClientRouter conserva el módulo. Al volver al índice, el saludo queda a un toque.
+let saludoVisto = false;
+
 function montar(escena: HTMLElement) {
   const cartel = escena.querySelector('img')!;
   const boton = escena.querySelector('button')!;
   const lienzo = escena.querySelector('canvas')!;
   const video = document.createElement('video');
   if (!('requestVideoFrameCallback' in video) || !('IntersectionObserver' in window)) return;
+  if (!video.canPlayType('video/mp4')) return;
 
   const salida = lienzo.getContext('2d');
   const banda = document.createElement('canvas');
@@ -35,7 +39,8 @@ function montar(escena: HTMLElement) {
 
   let enPantalla = false;
   let fotograma = 0;
-  let jugando = true;
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  let jugando = !saludoVisto && !connection?.saveData;
   const eventos = new AbortController();
   const { signal } = eventos;
 
@@ -46,9 +51,13 @@ function montar(escena: HTMLElement) {
     if (cartel.naturalWidth) escena.removeAttribute('data-lienzo');
   };
 
-  cartel.addEventListener('load', () => {
-    if (!jugando) escena.removeAttribute('data-lienzo');
-  }, { signal });
+  const mostrarCartel = () => {
+    if (jugando || !cartel.naturalWidth) return;
+    escena.removeAttribute('data-lienzo');
+    boton.hidden = false;
+  };
+  cartel.addEventListener('load', mostrarCartel, { signal });
+  mostrarCartel();
 
   const desmontar = () => {
     if (signal.aborted) return;
@@ -70,6 +79,7 @@ function montar(escena: HTMLElement) {
       componer(imagen.data);
       salida.putImageData(imagen, 0, 0, 0, 0, width, height);
       if (!escena.hasAttribute('data-lienzo')) {
+        saludoVisto = true;
         escena.setAttribute('data-lienzo', '');
         boton.hidden = false;
       }
@@ -89,13 +99,9 @@ function montar(escena: HTMLElement) {
     video.play().catch((error: DOMException) => {
       if (signal.aborted || error.name === 'AbortError') return;
       if (error.name !== 'NotAllowedError' || !boton.hidden) return desmontar();
-      // Si solo se admite el inicio manual, espera a tener un fotograma válido.
+      // Si solo se admite el inicio manual, el propio cartel sirve de botón.
       reposo();
-      const habilitar = () => {
-        boton.hidden = false;
-      };
-      if (video.readyState >= video.HAVE_CURRENT_DATA) habilitar();
-      else video.addEventListener('loadeddata', habilitar, { once: true, signal });
+      mostrarCartel();
     });
   };
 
@@ -128,7 +134,7 @@ function montar(escena: HTMLElement) {
     'click',
     () => {
       jugando = true;
-      video.currentTime = 0;
+      if (video.src) video.currentTime = 0;
       actualizar();
     },
     { signal },
