@@ -30,10 +30,16 @@ for (const par of rutas) {
       assert.equal(uno(doc, 'html').attributes.lang, idioma);
       assert.equal(todos(doc, 'main h1').length, 1);
       assert.equal(paginas.get(ruta).size, ids.length, 'Hay identificadores duplicados');
-      assert.equal(sitemap.includes('<loc>' + origen + ruta + '</loc>'), !error, 'Sitemap');
       if (error) {
         assert.match(uno(doc, 'meta[name=robots]').attributes.content, /noindex/);
+        assert(!uno(doc, 'link[rel=canonical]'), 'La 404 no tiene URL canónica');
+        assert(!uno(doc, 'meta[property="og:url"]'), 'La 404 no tiene URL para compartir');
+        const base = origen + ruta.slice(0, -'.html'.length);
+        for (const sufijo of ['', '/', '.html']) {
+          assert(!sitemap.includes('<loc>' + base + sufijo + '</loc>'), '404 en el sitemap');
+        }
       } else {
+        assert(sitemap.includes('<loc>' + origen + ruta + '</loc>'), 'Falta en el sitemap');
         assert.equal(uno(doc, 'link[rel=canonical]').attributes.href, origen + ruta);
         for (const [lang, destino] of Object.entries({ ...par, 'x-default': par.es })) {
           const enlace = uno(doc, `link[hreflang="${lang}"]`);
