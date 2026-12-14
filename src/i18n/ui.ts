@@ -120,7 +120,7 @@ const es = {
       {
         actor: 'agentes',
         titulo: 'Escriben',
-        texto: 'El código y sus tests, coordinados por un orquestador.',
+        texto: 'El código y sus tests.',
       },
       {
         actor: 'agentes',
@@ -163,13 +163,13 @@ const es = {
       {
         titulo: 'Lo que no se ha probado, se dice',
         texto:
-          'Cada caso termina con lo que sigue sin verificar. En t3-autopilot, el adaptador de Orca: su prueba con un modelo real no llegó a terminar.',
+          'En cada caso cuento qué quedó sin verificar. En t3-autopilot, la prueba del adaptador de Orca con un modelo real no llegó a terminar.',
         caso: 't3-autopilot',
       },
       {
         titulo: 'Lo irreversible lo decido yo',
         texto:
-          'Los agentes deciden lo reversible. Lo que no tiene vuelta atrás, lo público y lo que cambia el resultado me lo preguntan a mí.',
+          'Los agentes decidían lo reversible. Me consultaban lo que no tenía vuelta atrás, lo público y lo que cambiaba el resultado.',
         caso: 'orquestadores',
       },
     ] satisfies Regla[] as Regla[],
@@ -353,7 +353,7 @@ const en: Textos = {
       {
         actor: 'agentes',
         titulo: 'They write',
-        texto: 'The code and its tests, coordinated by an orchestrator.',
+        texto: 'The code and its tests.',
       },
       {
         actor: 'agentes',
@@ -395,13 +395,13 @@ const en: Textos = {
       {
         titulo: 'What has not been tested gets said',
         texto:
-          'Every case ends with what is still unverified. In t3-autopilot, the Orca adapter: its test against a real model never finished.',
+          'In each case I explain what I left unverified. In t3-autopilot, the test of the Orca adapter with a real model never finished.',
         caso: 't3-autopilot',
       },
       {
         titulo: 'What is irreversible is my call',
         texto:
-          'The agents decide what is reversible. Anything that cannot be undone, anything public and anything that changes the outcome comes to me.',
+          'The agents decided what was reversible. They asked me about anything irreversible, anything public and anything that changed the outcome.',
         caso: 'orquestadores',
       },
     ],
