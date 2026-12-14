@@ -56,17 +56,9 @@ const es = {
   portada: {
     /** Subtítulo: una línea con qué hago y con qué. El nombre y el rol salen de src/consts.ts. */
     frase: 'Construyo software propio con agentes de IA y valido cada entrega.',
-    fotoAlt: 'Retrato de Pablo Salmerón',
-    datosTitulo: 'Datos',
-    datos: [
-      { etiqueta: 'Desde', valor: '2026-08' },
-      { etiqueta: 'Idiomas', valor: 'Español e inglés' },
-    ],
-    resumen: { abrir: 'Ver resumen', cerrar: 'Cerrar resumen', leer: 'Leer el caso' },
-    repo: 'GitHub',
+    fotoAlt: 'Pablo Salmerón sonriendo en su silla',
+    leer: 'Leer el caso',
     repoDe: (proyecto: string) => `Repositorio de ${proyecto} en GitHub`,
-    casos: 'Proyectos',
-    casosNota: 'Cuatro proyectos propios. Cada uno se titula con lo que descubrí al hacerlo.',
     mas: 'Más',
     masLista: [
       {
@@ -294,17 +286,9 @@ const en: Textos = {
   },
   portada: {
     frase: 'I build my own software with AI agents and validate every delivery.',
-    fotoAlt: 'Portrait of Pablo Salmerón',
-    datosTitulo: 'Facts',
-    datos: [
-      { etiqueta: 'Since', valor: '2026-08' },
-      { etiqueta: 'Languages', valor: 'Spanish and English' },
-    ],
-    resumen: { abrir: 'Show summary', cerrar: 'Hide summary', leer: 'Read the case' },
-    repo: 'GitHub',
+    fotoAlt: 'Pablo Salmerón smiling in his chair',
+    leer: 'Read the case',
     repoDe: (proyecto: string) => `${proyecto} repository on GitHub`,
-    casos: 'Projects',
-    casosNota: 'Four projects of my own. Each one is titled with what I found out by building it.',
     mas: 'More',
     masLista: [
       {

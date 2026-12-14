@@ -1,9 +1,7 @@
 ---
-// Portada, igual en los dos idiomas: el idioma sale de la URL (Astro.currentLocale).
-// Es un índice de pantalla y media: rol, nombre y una línea de hechos, dos datos en pares, los casos con una
-// línea cada uno y los enlaces al resto del sitio.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Flecha from '../components/Flecha.astro';
+import Firma from '../components/Firma.astro';
 import Foto from '../components/Foto.astro';
 import LineaCaso from '../components/LineaCaso.astro';
 import { CONTACTO, SITIO } from '../consts';
@@ -29,199 +27,186 @@ const datosEstructurados = {
 
 <BaseLayout alternativas={alternativasInicio()} datosEstructurados={datosEstructurados}>
   <div class="contenedor">
-    <section class="portada" aria-labelledby="presentacion">
-      <div class="portada-cabeza">
-        <div class="portada-texto">
-          <p class="rotulo portada-rol" data-aparece>{SITIO.rol}</p>
-          <h1 class="portada-nombre" id="presentacion" data-aparece>
-            {SITIO.nombre}<span class="cursor" aria-hidden="true"></span>
-          </h1>
-          <p class="portada-frase" data-aparece>{p.frase}</p>
+    <section class="presentacion" aria-labelledby="presentacion">
+      <div class="cartel">
+        <Firma />
+        <div class="apoyo">
+          <p class="frase">{p.frase}</p>
         </div>
+      </div>
+      <div class="retrato">
         <Foto alt={p.fotoAlt} />
       </div>
-
-      <h2 class="visualmente-oculto">{p.datosTitulo}</h2>
-      <dl class="datos" data-aparece>
-        {
-          p.datos.map(({ etiqueta, valor }) => (
-            <div>
-              <dt class="rotulo">{etiqueta}</dt>
-              <dd>{valor}</dd>
-            </div>
-          ))
-        }
-      </dl>
     </section>
 
-    <section class="bloque bloque-denso" data-aparece id="casos" aria-labelledby="t-casos">
-      <h2 class="rotulo" id="t-casos">{p.casos}</h2>
-      <div class="bloque-cuerpo">
-        <p class="suave casos-nota">{p.casosNota}</p>
-        <ol class="lineas" role="list">
-          {proyectos.map((proyecto, i) => <LineaCaso locale={locale} proyecto={proyecto} numero={i + 1} />)}
-        </ol>
-      </div>
+    <section class="proyectos" id="casos" aria-labelledby="t-casos">
+      <h2 id="t-casos">{t.nav.casos}</h2>
+      <ul class="lineas" role="list">
+        {proyectos.map((proyecto) => <LineaCaso locale={locale} proyecto={proyecto} />)}
+      </ul>
     </section>
 
-    <section class="bloque bloque-denso" data-aparece aria-labelledby="t-mas">
-      <h2 class="rotulo" id="t-mas">{p.mas}</h2>
-      <div class="bloque-cuerpo">
-        <ul class="mas" role="list">
-          {
-            p.masLista.map(({ pagina, titulo, texto }) => (
-              <li>
-                <a class="enlace-flecha" href={rutaPagina(pagina, locale)}>
-                  {titulo}
-                  <Flecha tam={16} />
-                </a>
-                <span class="suave">{texto}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </section>
+    <nav class="mas" aria-label={p.mas}>
+      {
+        p.masLista.map(({ pagina, titulo, texto }) => (
+          <a href={rutaPagina(pagina, locale)}>
+            <span class="titulo">{titulo}<Flecha tam={22} /></span>
+            <span class="suave">{texto}</span>
+          </a>
+        ))
+      }
+    </nav>
   </div>
 </BaseLayout>
 
 <style>
-  .portada {
-    padding-block: clamp(2.25rem, 6vw, 4.5rem) var(--esp-5);
-  }
-
-  .portada-cabeza {
+  /* La firma, la frase y el retrato mantienen su propio fondo también de noche. */
+  .presentacion {
+    --c-fondo: var(--crema);
+    --c-acento: var(--azul);
     display: grid;
-    gap: var(--esp-4);
+    grid-template-columns: minmax(0, 2.66fr) minmax(0, 1fr);
+    gap: 5.5%;
+    align-items: end;
+    padding-top: clamp(3rem, 5.5vw, 5.5rem);
+    padding-inline: var(--reserva);
+    margin-inline: calc(-1 * var(--reserva));
+    border-bottom: 3px solid;
+    color: var(--azul);
+    background: var(--crema);
   }
 
-  .portada-texto {
-    display: grid;
-    align-content: start;
+  .cartel :global(.firma) {
+    margin-left: -1.35%;
   }
 
-  .portada-rol {
-    color: var(--c-acento);
+  .apoyo {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-top: clamp(1.3rem, 2.3vw, 2rem);
   }
 
-  /* El nombre es lo más grande de la página; en pantallas estrechas ocupa dos líneas. */
-  .portada-nombre {
-    margin-top: var(--esp-2);
-    font-size: clamp(2.75rem, 1.2rem + 7.2vw, 5.75rem);
-    font-weight: 660;
-    line-height: 0.98;
-    letter-spacing: -0.045em;
+  .frase {
+    max-width: 35ch;
+    padding-bottom: clamp(2rem, 4vw, 3.8rem);
+    font: 500 clamp(1.4rem, 2.4vw, 2.125rem)/1.16 var(--fuente-base);
+    letter-spacing: -0.036em;
+    text-wrap: balance;
   }
 
-  /* Una sola línea en escritorio: qué hago y con qué. */
-  .portada-frase {
-    margin-top: var(--esp-4);
-    max-width: 36ch;
-    font-size: clamp(1.1875rem, 1rem + 0.9vw, 1.5rem);
-    font-weight: 480;
-    line-height: 1.3;
-    letter-spacing: -0.012em;
-    color: var(--c-suave);
+  .retrato {
+    width: 100%;
+    justify-self: end;
   }
 
-  /* Retrato: en móvil va encima del nombre; en pantallas anchas, a la derecha y con más presencia. */
-  .portada-cabeza :global(.foto) {
-    width: 7.5rem;
-    order: -1;
+  .proyectos {
+    padding-top: clamp(2.4rem, 4vw, 3.4rem);
   }
 
-  /* Datos en pares: dos, en dos columnas a cualquier ancho. El rol ya va sobre el nombre. */
-  .datos {
+  .proyectos h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    font: italic 400 clamp(1.6rem, 2.5vw, 2rem)/1.2 var(--fuente-lectura);
+    letter-spacing: -0.035em;
+  }
+
+  .proyectos h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .lineas,
+  .mas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--esp-4);
-    margin-top: var(--esp-5);
-    border-top: 1px solid var(--c-linea);
-    font-size: var(--t-s);
-    line-height: 1.45;
-  }
-
-  .datos > div {
-    display: grid;
-    align-content: start;
-    gap: 0.2rem;
-    padding-block: var(--esp-3);
-    border-bottom: 1px solid var(--c-linea);
-  }
-
-  .datos dd {
-    font-weight: 560;
-  }
-
-  .casos-nota {
-    font-size: var(--t-s);
+    column-gap: var(--hueco);
   }
 
   .lineas {
-    padding: 0;
+    padding: 2rem 0 0;
     list-style: none;
   }
 
-  /* Enlaces al resto del sitio */
   .mas {
-    display: grid;
-    padding: 0;
-    list-style: none;
-    max-width: var(--ancho-prosa);
-  }
-
-  .mas li {
-    display: grid;
-    align-content: start;
-    gap: 0.125rem;
-    padding-block: var(--esp-3);
-    border-top: 1px solid var(--c-linea);
-    font-size: var(--t-s);
-    line-height: 1.5;
-  }
-
-  .mas li:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .mas li:last-child {
-    padding-bottom: 0;
+    padding-block: 3.5rem var(--esp-6);
   }
 
   .mas a {
-    justify-self: start;
-    font-size: var(--t-l);
-    font-weight: 600;
-    letter-spacing: -0.012em;
+    padding-block: var(--esp-3);
+    border-block: 1px solid var(--c-linea);
+    font-size: var(--t-s);
+    line-height: 1.53;
+    text-decoration: none;
   }
 
-  @media (min-width: 44rem) {
+  .mas .titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.45rem;
+    font: italic 400 1.4rem/1.15 var(--fuente-lectura);
+    letter-spacing: -0.03em;
+  }
+
+  .mas a:is(:hover, :focus-visible) .titulo {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 44rem) {
+    .presentacion {
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+      gap: 1.1rem 0.75rem;
+      padding-top: 2.2rem;
+    }
+
+    .cartel {
+      display: contents;
+    }
+
+    .cartel :global(.firma) {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .apoyo {
+      margin: 0;
+    }
+
+    .frase {
+      font-size: clamp(1.1rem, 4.9vw, 1.55rem);
+      padding-bottom: 1rem;
+      line-height: 1.18;
+    }
+
+    .retrato {
+      max-width: 12rem;
+    }
+  }
+
+  @media (max-width: 41.99rem) {
+    .lineas,
     .mas {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--esp-5);
-      max-width: none;
+      grid-template-columns: 1fr;
     }
 
-    .mas li,
-    .mas li:first-child {
-      padding-block: 0;
+    .proyectos {
+      padding-top: 1.6rem;
+    }
+
+    .lineas {
+      padding-top: 0;
+    }
+
+    .mas {
+      padding-top: 1.4rem;
+    }
+
+    .mas a + a {
       border-top: 0;
-    }
-
-    .portada-cabeza:has(:global(.foto)) {
-      grid-template-columns: minmax(0, 1fr) clamp(11rem, 22vw, 15rem);
-      column-gap: var(--esp-5);
-      align-items: end;
-    }
-
-    .portada-frase {
-      max-width: none;
-    }
-
-    .portada-cabeza :global(.foto) {
-      width: 100%;
-      order: 0;
     }
   }
 </style>

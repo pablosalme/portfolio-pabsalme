@@ -1,0 +1,127 @@
+<h1 id="presentacion" class="firma" lang="es">
+  <span class="firma-grupo">
+    <svg class="portatil" aria-hidden="true" focusable="false" viewBox="105 -15 405 320">
+      <g transform="translate(190 63) scale(.90) rotate(-10 110 100)" fill="none" stroke="var(--azul)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 142 L5 32 Q4 20 18 19 L181 10 Q196 11 196 25 L204 145 L257 185 Q259 201 244 201 L66 206 Q56 206 51 199 L14 157 Z" fill="var(--azul)" />
+        <path d="M22 143 L13 32 Q12 22 22 21 L184 14 Q195 14 196 27 L204 145 Z" fill="var(--crema)" />
+        <path d="M42 117 L35 45 L174 38 L178 120 Z" stroke-width="6.8" />
+        <path d="M23 145 L205 145 L257 185 L70 190 Z" fill="var(--crema)" />
+        <path d="M65 157 L185 156 L206 168 L83 170Z" stroke-width="5" fill="var(--azul)" />
+        <path class="ojos" d="M88 64 L89 76 M126 62 L127 74" stroke-width="10" />
+        <path d="M82 89 Q114 119 141 85" stroke-width="7" />
+        <path d="M-26 60 L-47 50 M-18 25 L-49 -3 M7 -2 L-5 -32" stroke="var(--naranja)" stroke-width="10" />
+      </g>
+    </svg>
+    <span class="firma-texto"><span>era solo</span> <span>por probar</span></span>
+    <svg class="subrayado" aria-hidden="true" focusable="false" viewBox="455 358 675 65">
+      <path pathLength="1" transform="translate(-47 0) scale(1.1 1)" d="M470 395 Q640 361 1030 381 Q1078 383 1027 387 Q793 387 633 405 Q608 410 668 408 L952 398" fill="none" stroke="var(--naranja)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <svg class="destellos" aria-hidden="true" focusable="false" viewBox="1200 85 170 150">
+      <path d="M1250 120 q27 45 60 39 q-42 14 -33 62 q-20 -44 -60 -40 q41 -14 33 -61Z" fill="var(--naranja)" />
+      <path d="M1323 96 q8 24 31 22 q-21 7 -19 34 q-7 -26 -31 -23 q23 -6 19 -33Z" fill="var(--naranja)" />
+    </svg>
+  </span>
+</h1>
+
+<style>
+  /* B9. Caja óptica de 1280 × 420 extraída de la composición de 1500 × 500.
+     Una sola rotación conserva la distancia entre los dibujos y las líneas. */
+  .firma {
+    display: block;
+    width: 100%;
+    container: firma / inline-size;
+    isolation: isolate;
+    background: var(--crema);
+    color: var(--azul);
+  }
+  .firma-grupo {
+    display: block;
+    position: relative;
+    aspect-ratio: 1280 / 420;
+    transform-origin: 58.203125% 48.095238%;
+    transform: rotate(-3deg);
+    font: 700 12.109375cqi/.897 var(--fuente-base);
+    letter-spacing: -.05em;
+    text-align: left;
+    text-transform: none;
+    white-space: nowrap;
+    text-wrap: nowrap;
+  }
+  .firma-texto {
+    display: block;
+    position: absolute;
+    left: 28.515625%;
+    top: calc(40.952381% - .826em);
+  }
+  .firma-texto > span { display: block }
+  .firma-texto > span:first-child { margin-left: .051613em }
+  .firma svg { position: absolute; pointer-events: none; overflow: visible }
+  .portatil { width: 31.640625%; left: 1.5625%; top: -12.619048% }
+  .subrayado { width: 52.734375%; left: 28.90625%; top: 76.190476% }
+  .destellos { width: 13.28125%; left: 87.109375%; top: 11.190476% }
+  @supports (text-box:trim-start cap alphabetic) {
+    .firma-texto {
+      text-box: trim-start cap alphabetic;
+      top: calc(40.952381% - 1cap);
+    }
+  }
+  @container firma (max-width: 28rem) {
+    .firma-grupo { aspect-ratio: 100 / 43; font-size: 15.2cqi }
+    .firma-texto { left: 25.75%; top: calc(40.5% - .826em) }
+    .portatil { width: 30%; left: -.5%; top: -1% }
+    .subrayado { width: 66.2%; left: 26.25%; top: 75.8% }
+    .destellos { width: 14.5%; left: 84%; top: 9% }
+    @supports (text-box:trim-start cap alphabetic) {
+      .firma-texto { top: calc(40.5% - 1cap) }
+    }
+  }
+
+
+  @keyframes trazar {
+    from { stroke-dashoffset: 1 }
+    to { stroke-dashoffset: 0 }
+  }
+
+  @keyframes parpadear {
+    0%, 100% { transform: scaleY(1) }
+    45%, 60% { transform: scaleY(0.06) }
+  }
+
+  @keyframes destellar {
+    0%, 100% { transform: scale(1) }
+    42% { transform: scale(1.14) rotate(6deg) }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .subrayado path {
+      stroke-dasharray: 1;
+      animation: trazar 480ms ease-out both;
+    }
+
+    .destellos path,
+    .ojos {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .destellos path {
+      animation: destellar 270ms ease-out 320ms;
+    }
+
+    .destellos path + path {
+      animation-delay: 400ms;
+    }
+
+    @media (hover: hover) {
+      .firma:hover .ojos {
+        animation: parpadear 200ms ease-in-out;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .firma {
+      forced-color-adjust: none;
+    }
+  }
+</style>
