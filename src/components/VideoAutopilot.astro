@@ -32,13 +32,14 @@ const versiones = [
           height="500"
           poster={`${base}-${tema}.png`}
           aria-label={t.etiqueta}
+          aria-describedby="autopilot-pie"
         >
           <source src={`${base}-${tema}.mp4`} type="video/mp4" />
         </video>
       ))
     }
   </div>
-  <figcaption>{t.pie}</figcaption>
+  <figcaption id="autopilot-pie">{t.pie}</figcaption>
 </figure>
 
 <style>

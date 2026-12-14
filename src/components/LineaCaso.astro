@@ -1,292 +1,202 @@
 ---
-// Un caso en la portada: una línea con lo que se descubrió, su viñeta (el hallazgo dibujado con sus datos),
-// el nombre del proyecto y, si su repositorio es público, el enlace a GitHub. Toda la fila es el enlace al caso; el resumen se despliega sin salir
-// de la portada (<details>, funciona sin JavaScript).
 import Flecha from './Flecha.astro';
-import Vineta from './Vineta.astro';
 import { rutaProyecto, type Locale } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
-import { dosCifras, type Proyecto } from '../proyectos';
+import type { Proyecto } from '../proyectos';
 
 interface Props {
   locale: Locale;
   proyecto: Proyecto;
-  numero: number;
 }
 
-const { locale, proyecto, numero } = Astro.props;
+const { locale, proyecto } = Astro.props;
 const t = textos(locale).portada;
-const { titulo, subtitulo, hallazgo, resumen, repo, repoPublico } = proyecto.entrada.data;
-const ruta = rutaProyecto(proyecto.clave, locale);
+const { titulo, hallazgo, repo, repoPublico } = proyecto.entrada.data;
 ---
 
-<li class="linea" data-aparece>
-  <span class="linea-num mono" aria-hidden="true">{dosCifras(numero)}</span>
-  <!-- El mismo nombre de transición que el titular del caso: al entrar, la línea se convierte en él. -->
-  <h3 transition:name={`hallazgo-${proyecto.clave}`}>
-    <a href={ruta}>
-      <span class="linea-texto">{hallazgo}</span>
-      <Flecha tam={16} />
+<li class="linea">
+  <h3>
+    <a class="caso" href={rutaProyecto(proyecto.clave, locale)}>
+      <span class="visualmente-oculto">{t.leer} · {titulo}. </span>
+      {hallazgo}
     </a>
   </h3>
-  <div class="linea-vineta">
-    <Vineta clave={proyecto.clave} locale={locale} />
-  </div>
-  <div class="linea-pie">
-    <p class="linea-meta">
-      <span class="linea-nombre mono">{titulo}</span>
-      {
-        repo && repoPublico && (
-          <a class="linea-repo enlace-flecha" href={repo} rel="noopener" aria-label={t.repoDe(titulo)}>
-            {t.repo}
-            <Flecha dir="fuera" tam={12} />
-          </a>
-        )
-      }
-    </p>
-    <details class="linea-resumen despliegue">
-      <summary>
-        <span class="resumen-abrir">{t.resumen.abrir}</span>
-        <span class="resumen-cerrar">{t.resumen.cerrar}</span>
-        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
-          <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-          ></path>
-        </svg>
-      </summary>
-      <div class="linea-detalle">
-        <p><strong>{subtitulo}.</strong> {resumen}</p>
-        <a class="enlace-flecha" href={ruta}>
-          {t.resumen.leer}
-          <Flecha tam={13} />
+  <div class="datos">
+    <span class="mono" aria-hidden="true">{titulo}</span>
+    <span class="leer" aria-hidden="true">{t.leer}</span>
+    {
+      repo && repoPublico && (
+        <a class="repo enlace-flecha" href={repo} rel="noopener noreferrer" aria-label={t.repoDe(titulo)}>
+          GitHub
+          <Flecha dir="fuera" tam={15} />
         </a>
-      </div>
-    </details>
+      )
+    }
   </div>
+  <span class="flecha" aria-hidden="true"><Flecha tam={22} /></span>
 </li>
 
 <style>
   .linea {
     position: relative;
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    column-gap: var(--esp-2);
-    row-gap: var(--esp-2);
-    padding-block: var(--esp-3);
-    border-top: 1px solid var(--c-linea);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: center;
+    gap: 1.15rem 0.65rem;
   }
 
-  .linea:last-child {
-    border-bottom: 1px solid var(--c-linea);
+  .datos {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-height: 1.75rem;
+    gap: 0.25rem 1.25rem;
+    color: var(--c-suave);
+    font: italic 400 0.98rem/1.3 var(--fuente-lectura);
   }
 
-  .linea-num {
-    padding-top: 0.2rem;
-    font-size: var(--t-s);
-    font-weight: 500;
+  .datos:not(:has(.repo)) {
+    flex-wrap: nowrap;
+  }
+
+  .datos .mono {
+    min-width: 0;
+  }
+
+  .leer {
+    flex: none;
     color: var(--c-acento);
+    text-decoration: underline;
+    text-underline-offset: 0.23em;
   }
 
-  h3 {
-    font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.25rem);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.012em;
-    text-wrap: pretty;
-  }
-
-  h3 a {
-    color: var(--c-texto);
+  /* La superficie del caso incluye su rótulo. El repositorio es un enlace independiente. */
+  .caso {
+    display: block;
     text-decoration: none;
   }
 
-  /* El enlace cubre toda la fila */
-  h3 a::after {
+  .caso::after {
     content: '';
     position: absolute;
     inset: 0;
   }
 
-  /* Subrayado que crece desde la izquierda, línea a línea si el título ocupa varias */
-  .linea-texto {
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
-  }
-
-  .linea:hover .linea-texto,
-  h3 a:focus-visible .linea-texto {
-    background-size: 100% 1px;
-  }
-
-  /* La flecha va en línea tras la última palabra, también si el título ocupa dos líneas */
-  h3 a :global(svg) {
-    display: inline-block;
-    margin-left: 0.15em;
-    vertical-align: -0.08em;
-    color: var(--c-acento);
-  }
-
-  .linea:hover h3 a {
-    color: var(--c-acento);
-  }
-
-  /* La viñeta va bajo el titular en móvil y a la derecha de la fila en pantallas anchas. */
-  .linea-vineta {
-    grid-column: 2;
-    max-width: 17rem;
-  }
-
-  .linea-pie {
-    grid-column: 2;
-    display: grid;
-    gap: var(--esp-2);
-  }
-
-  .linea-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--esp-1) var(--esp-3);
-    font-size: var(--t-s);
-  }
-
-  .linea-nombre {
-    color: var(--c-suave);
-  }
-
-  /* Lo que se puede pulsar dentro de la fila va por encima del enlace que la cubre */
-  .linea-repo,
-  .linea-resumen {
+  .repo {
     position: relative;
     z-index: 1;
+    gap: 0.2em;
+    min-height: 1.75rem;
   }
 
-  .linea-repo {
-    font-family: var(--fuente-mono);
-    font-size: var(--t-xs);
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  .caso:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.075em;
+    text-underline-offset: 0.12em;
   }
 
-  .linea-repo:hover {
-    text-decoration-color: currentColor;
+  h3 {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: clamp(1.7rem, 2.4vw, 2.08rem);
+    line-height: 1.08;
   }
 
-  summary {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    width: fit-content;
-    font-family: var(--fuente-mono);
-    font-size: var(--t-xs);
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--c-suave);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  summary:hover {
+  .flecha {
+    grid-column: 2;
+    grid-row: 1;
     color: var(--c-acento);
   }
 
-  .resumen-cerrar,
-  [open] .resumen-abrir {
-    display: none;
+  @container pagina (min-width: 42rem) {
+    /* Cada pareja comparte la altura de sus rótulos, incluso si un nombre ocupa dos líneas. */
+    @supports (grid-template-rows: subgrid) {
+      .linea {
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+      }
+
+      h3 {
+        align-self: start;
+      }
+    }
+
+    .linea:nth-child(even) {
+      padding-left: var(--hueco);
+      border-left: 1px solid var(--c-linea);
+    }
+
+    .linea:nth-child(n + 3) {
+      padding-top: 1.85rem;
+      border-top: 1px solid var(--c-linea);
+    }
+
+    .linea:has(+ .linea + .linea) {
+      padding-bottom: 1.85rem;
+    }
   }
 
-  [open] .resumen-cerrar {
-    display: inline;
+  @container pagina (max-width: 56rem) {
+    .datos {
+      column-gap: 0.75rem;
+    }
+
+    .datos .mono {
+      font-size: 0.8125rem;
+    }
   }
 
-  [open] summary svg {
-    transform: rotate(180deg);
+  @container pagina (max-width: 41.99rem) {
+    .linea {
+      gap: 0.55rem 0.8rem;
+      padding-block: 1.15rem 1.3rem;
+    }
+
+    .linea + .linea {
+      border-top: 1px solid var(--c-linea);
+    }
+
+    .datos {
+      grid-column: 1 / -1;
+      column-gap: clamp(0.7rem, 4vw, 1.2rem);
+      font-size: 0.915rem;
+    }
+
+    h3 {
+      grid-column: 1;
+      font-size: clamp(1.5rem, 6.3vw, 1.95rem);
+    }
+
+    .flecha {
+      grid-row: 2;
+    }
   }
 
-  .linea-detalle {
-    display: grid;
-    gap: var(--esp-2);
-    justify-items: start;
-    max-width: var(--ancho-prosa);
-    padding-top: var(--esp-2);
-    font-size: var(--t-s);
-    line-height: 1.55;
-    color: var(--c-suave);
-  }
+  @container pagina (max-width: 19rem) {
+    .datos:not(:has(.repo)) {
+      flex-wrap: wrap;
+    }
 
-  .linea-detalle strong {
-    color: var(--c-texto);
+    h3 {
+      grid-column: 1 / -1;
+      font-size: 1.25rem;
+    }
+
+    .flecha {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    h3 a :global(svg),
-    summary svg {
+    .flecha {
       transition: transform var(--dur-2) var(--curva);
     }
 
-    .linea:hover h3 a :global(svg) {
-      transform: translateX(3px);
-    }
-
-    .linea-texto {
-      transition: background-size var(--dur-3) var(--curva);
-    }
-  }
-
-  /* Con ratón: al señalar una fila, los títulos de las demás bajan a gris (siguen cumpliendo AA). */
-  @media (hover: hover) and (pointer: fine) {
-    :global(.lineas:has(> .linea:hover)) .linea:not(:hover) h3 a {
-      color: var(--c-suave);
-    }
-  }
-
-  @media (min-width: 44rem) {
-    /* El botón del resumen sube a la derecha de la línea de datos; al abrirse, el texto queda debajo. */
-    .linea-pie {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .linea-meta,
-    .linea-resumen {
-      grid-area: 1 / 1;
-    }
-
-    .linea-meta {
-      padding-right: 11rem;
-    }
-
-    /* La caja del desplegable tapa la línea de datos: solo reaccionan su botón y su texto. */
-    .linea-resumen {
-      pointer-events: none;
-    }
-
-    summary,
-    .linea-detalle {
-      pointer-events: auto;
-    }
-
-    summary {
-      margin-left: auto;
-    }
-  }
-
-  @media (min-width: 56rem) {
-    .linea {
-      grid-template-columns: 2.25rem minmax(0, 1fr) 13.75rem;
-      column-gap: var(--esp-3);
-      row-gap: var(--esp-2);
-      align-items: start;
-    }
-
-    .linea-vineta {
-      grid-column: 3;
-      grid-row: 1 / span 2;
-      max-width: none;
-      margin-left: var(--esp-3);
+    .linea:has(.caso:is(:hover, :focus-visible)) .flecha {
+      transform: translateX(4px);
     }
   }
 </style>

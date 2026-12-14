@@ -16,7 +16,7 @@ const t = textos(locale).noEncontrada;
     <h1>{t.titulo}</h1>
     <p class="entrada suave">{t.texto}</p>
     <p>
-      <a class="enlace-flecha" href={rutaInicio(locale)}>
+      <a class="boton" href={rutaInicio(locale)}>
         <Flecha dir="izquierda" />
         {t.volver}
       </a>
@@ -34,7 +34,7 @@ const t = textos(locale).noEncontrada;
 
   h1 {
     font-size: var(--t-xxl);
-    font-weight: 640;
+    font-weight: 700;
     line-height: 1.04;
     letter-spacing: -0.035em;
   }

@@ -1,83 +1,43 @@
-// Mejoras que necesitan JavaScript y no son imprescindibles: conmutador de tema y hora del pie.
-// Lo imprescindible (tema antes de pintar y apariciones) va en línea en BaseLayout.
-// El módulo se ejecuta una vez; con el router de Astro cada página nueva llega por `astro:page-load`.
-
+// El primer color ya se ha aplicado en <head>. El módulo se ejecuta una sola vez con ClientRouter.
 const raiz = document.documentElement;
-
-/* Tema: un único manejador delegado, porque la cabecera se sustituye en cada navegación. */
-const CLAVE_TEMA = 'tema';
-const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)');
-
-const temaEfectivo = (): 'light' | 'dark' => {
-  const elegido = raiz.dataset.theme;
-  if (elegido === 'light' || elegido === 'dark') return elegido;
-  return sistemaOscuro.matches ? 'dark' : 'light';
-};
+const sistema = window.matchMedia('(prefers-color-scheme: dark)');
+let eleccion = raiz.dataset.theme;
 
 const pintarTema = () => {
-  const actual = temaEfectivo();
-  document.querySelectorAll<HTMLButtonElement>('[data-tema-boton]').forEach((boton) => {
-    const etiqueta = actual === 'dark' ? boton.dataset.aClaro : boton.dataset.aOscuro;
-    if (etiqueta) boton.setAttribute('aria-label', etiqueta);
-  });
+  // Al cambiar de página, Astro sustituye los atributos de <html> y el botón.
+  if (eleccion) raiz.dataset.theme = eleccion;
+  else delete raiz.dataset.theme;
+
+  const oscuro = eleccion ? eleccion === 'dark' : sistema.matches;
+  const boton = document.querySelector<HTMLButtonElement>('[data-tema-boton]');
+  if (boton) {
+    boton.hidden = false;
+    boton.setAttribute('aria-pressed', String(oscuro));
+    boton.title = (oscuro ? boton.dataset.aClaro : boton.dataset.aOscuro) ?? '';
+  }
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    meta.content = oscuro ? '#121735' : '#faf5e8';
+  }
 };
 
 document.addEventListener('click', (evento) => {
-  const boton = evento.target instanceof Element ? evento.target.closest('[data-tema-boton]') : null;
+  const boton = evento.target instanceof Element && evento.target.closest('[data-tema-boton]');
   if (!boton) return;
-  const nuevo = temaEfectivo() === 'dark' ? 'light' : 'dark';
-  raiz.dataset.theme = nuevo;
+  eleccion = boton.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
   try {
-    localStorage.setItem(CLAVE_TEMA, nuevo);
+    localStorage.setItem('tema', eleccion);
   } catch {
-    /* almacenamiento no disponible: el cambio dura hasta recargar */
+    // Con el almacenamiento bloqueado se mantiene la elección mientras navega el router.
   }
   pintarTema();
 });
 
-sistemaOscuro.addEventListener('change', pintarTema);
-
-/* Pie: hora actual en España. */
-let reloj: number | undefined;
-
-const iniciarHora = () => {
-  window.clearInterval(reloj);
-  const caja = document.querySelector<HTMLElement>('[data-hora]');
-  const valor = caja?.querySelector<HTMLTimeElement>('[data-hora-valor]');
-  if (!caja || !valor) return;
-  let formato: Intl.DateTimeFormat;
-  try {
-    formato = new Intl.DateTimeFormat(raiz.lang || 'es', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'Europe/Madrid',
-    });
-  } catch {
-    return;
-  }
-  const pintar = () => {
-    const ahora = new Date();
-    valor.textContent = formato.format(ahora);
-    valor.dateTime = ahora.toISOString();
-  };
-  pintar();
-  caja.hidden = false;
-  reloj = window.setInterval(pintar, 20_000);
-};
-
-const iniciar = () => {
+window.addEventListener('storage', ({ key, newValue }) => {
+  if (key !== 'tema' && key !== null) return;
+  eleccion = newValue === 'light' || newValue === 'dark' ? newValue : undefined;
   pintarTema();
-  iniciarHora();
-};
+});
 
-// `astro:page-load` salta en la primera carga y tras cada navegación. Si el router no llegara a cargar,
-// el sitio funciona como páginas sueltas y basta con la llamada directa.
-let iniciada = false;
-document.addEventListener('astro:page-load', () => {
-  iniciada = true;
-  iniciar();
-});
-window.addEventListener('load', () => {
-  if (!iniciada) iniciar();
-});
+sistema.addEventListener('change', pintarTema);
+document.addEventListener('astro:after-swap', pintarTema);
+pintarTema();

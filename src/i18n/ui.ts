@@ -22,14 +22,13 @@ interface Etapa {
   /** Fin, en AAAA-MM. Si falta, la etapa sigue abierta. */
   hasta?: string;
   titulo: string;
-  texto: string;
-  /** Enlaces de la etapa, si los tiene: se pintan tras el texto. */
+  texto?: string;
+  /** Enlaces públicos de la etapa, junto al título. */
   enlaces?: { etiqueta: string; url: string }[];
 }
 
-/** Perfiles de PabloInPublic: los mismos en los dos idiomas. */
+/** La trayectoria enlaza al mismo perfil en ambos idiomas. */
 const PABLOINPUBLIC = [
-  { etiqueta: 'TikTok', url: 'https://www.tiktok.com/@pabloinpublic' },
   { etiqueta: 'Instagram', url: 'https://www.instagram.com/pabloinpublic' },
 ];
 
@@ -41,32 +40,24 @@ interface EnlacePagina {
 
 const es = {
   descripcion:
-    'Pablo Salmerón, Software & Validation Engineer. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
+    'Pablo Salmerón, software engineer. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
   saltar: 'Saltar al contenido',
   irAlInicio: 'Ir al inicio',
   idioma: 'Idioma',
   idiomas: { es: 'Español', en: 'English' },
-  tema: { aOscuro: 'Cambiar a modo oscuro', aClaro: 'Cambiar a modo claro' },
+  tema: { oscuro: 'Tema oscuro', aOscuro: 'Cambiar a modo oscuro', aClaro: 'Cambiar a modo claro' },
   nav: {
     etiqueta: 'Secciones',
-    casos: 'Casos',
+    casos: 'Proyectos',
     metodo: 'Cómo trabajo',
     trayectoria: 'Trayectoria',
   },
   portada: {
     /** Subtítulo: una línea con qué hago y con qué. El nombre y el rol salen de src/consts.ts. */
     frase: 'Construyo software propio con agentes de IA y valido cada entrega.',
-    fotoAlt: 'Retrato de Pablo Salmerón',
-    datosTitulo: 'Datos',
-    datos: [
-      { etiqueta: 'Desde', valor: '2026-08' },
-      { etiqueta: 'Idiomas', valor: 'Español e inglés' },
-    ],
-    resumen: { abrir: 'Ver resumen', cerrar: 'Cerrar resumen', leer: 'Leer el caso' },
-    repo: 'GitHub',
+    fotoAlt: 'Pablo Salmerón sonriendo en su silla',
+    leer: 'Leer el caso',
     repoDe: (proyecto: string) => `Repositorio de ${proyecto} en GitHub`,
-    casos: 'Casos',
-    casosNota: 'Cuatro proyectos propios. Cada uno se titula con lo que descubrí al hacerlo.',
     mas: 'Más',
     masLista: [
       {
@@ -83,7 +74,11 @@ const es = {
     contacto: 'Contacto',
   },
   caso: {
-    volver: 'Casos',
+    volver: 'Proyectos',
+    volverIndice: 'Volver a proyectos',
+    ruta: 'Ubicación',
+    ficha: 'Ficha técnica',
+    codigo: 'Ver el código',
     caso: 'Caso',
     de: 'de',
     stack: 'Stack',
@@ -93,6 +88,7 @@ const es = {
     problema: 'Problema',
     papel: 'Mi papel',
     comoFunciona: 'Cómo funciona',
+    comoFuncionaba: 'Cómo funcionaba',
     decisiones: 'Decisiones',
     fallos: 'Qué falló',
     deteccion: 'Cómo se detectó',
@@ -124,7 +120,7 @@ const es = {
       {
         actor: 'agentes',
         titulo: 'Escriben',
-        texto: 'El código y sus tests, coordinados por un orquestador.',
+        texto: 'El código y sus tests.',
       },
       {
         actor: 'agentes',
@@ -161,19 +157,19 @@ const es = {
       {
         titulo: 'Un error se convierte en regla',
         texto:
-          'Cada fallo detectado se escribe como lección y se relee en cada turno: 123 registradas, 121 confirmadas, a 2026-12-06.',
+          'Cada fallo detectado se escribía como lección y se releía en cada turno. A 2026-12-06 había 123 registradas y 121 confirmadas.',
         caso: 'orquestadores',
       },
       {
         titulo: 'Lo que no se ha probado, se dice',
         texto:
-          'Cada caso termina con lo que sigue sin verificar. En t3-autopilot, el adaptador de Orca: su prueba con un modelo real no llegó a terminar.',
+          'En cada caso cuento qué quedó sin verificar. En t3-autopilot, la prueba del adaptador de Orca con un modelo real no llegó a terminar.',
         caso: 't3-autopilot',
       },
       {
         titulo: 'Lo irreversible lo decido yo',
         texto:
-          'Los agentes deciden lo reversible. Lo que no tiene vuelta atrás, lo público y lo que cambia el resultado me lo preguntan a mí.',
+          'Los agentes decidían lo reversible. Me consultaban lo que no tenía vuelta atrás, lo público y lo que cambiaba el resultado.',
         caso: 'orquestadores',
       },
     ] satisfies Regla[] as Regla[],
@@ -194,12 +190,10 @@ const es = {
       {
         desde: '2026-08',
         titulo: 'Soltec · Software & Validation Engineer',
-        texto: 'Equipo de Software y Testing, en el área de producto. Es mi empleo actual.',
       },
       {
         desde: '2026',
         titulo: 'PabloInPublic',
-        texto: 'Divulgación técnica sobre IA y automatización.',
         enlaces: PABLOINPUBLIC,
       },
       {
@@ -248,23 +242,23 @@ const es = {
       'Los cuatro casos de esta web son proyectos propios. De mi trabajo en Soltec no cuento detalles.',
   },
   autopilot: {
-    pie: 'Animación del repositorio público, 18 s. El agente pregunta qué modelo usar; t3-autopilot descarta el modelo del propio agente para una revisión, deja al final el proveedor sin cuota y responde con una lista ordenada.',
-    etiqueta: 'Cómo funciona t3-autopilot: pregunta, decide y responde',
+    pie: 'Animación sin sonido del repositorio público, 18 s. El agente preguntaba qué modelo usar. Para una revisión, t3-autopilot descartaba el modelo del propio agente, dejaba al final el proveedor sin cuota y devolvía una lista ordenada.',
+    etiqueta: 'Cómo funcionaba t3-autopilot',
   },
   orquestadores: {
-    pie: 'Esquema del sistema. Yo hablo con un orquestador por proyecto; el Supervisor los audita a todos.',
-    yo: { titulo: 'Yo', texto: 'Decido lo irreversible y lo que cambia el resultado.' },
+    pie: 'Hablaba con un orquestador por proyecto. El Supervisor los auditaba a todos.',
+    yo: { titulo: 'Yo', texto: 'Decidía lo irreversible y lo que cambiaba el resultado.' },
     hablo: 'una conversación por proyecto',
-    orquestador: { titulo: 'Orquestador', texto: 'Uno por proyecto. Coordina y no ejecuta.' },
-    delega: 'delega y revisa',
-    hijos: { titulo: 'Agentes hijo', texto: 'Ejecutan el trabajo y entregan un informe.' },
+    orquestador: { titulo: 'Orquestador', texto: 'Uno por proyecto. Coordinaba sin ejecutar.' },
+    delega: 'delegaba y revisaba',
+    hijos: { titulo: 'Agentes hijo', texto: 'Hacían el trabajo y entregaban un informe.' },
     supervisor: {
       titulo: 'Supervisor',
-      texto: 'Independiente. Sus revisores son de otro proveedor.',
+      texto: 'Independiente. Sus revisores eran de otro proveedor.',
     },
-    audita: 'audita a diario',
+    audita: 'auditaba a diario',
     base: [
-      { titulo: 'Reglas', texto: 'Un único fichero que leen todas las herramientas.' },
+      { titulo: 'Reglas', texto: 'Un único fichero que leían todas las herramientas.' },
       { titulo: 'Estado y lecciones', texto: 'Un fichero por orquestador, releído en cada turno.' },
     ],
   },
@@ -273,42 +267,30 @@ const es = {
     texto: 'La dirección no existe o se ha movido.',
     volver: 'Volver al inicio',
   },
-  pie: {
-    nota: 'El código de este sitio lo escribieron agentes de IA bajo mi dirección.',
-    actualizado: 'Última actualización',
-    hora: 'Hora en España',
-  },
+  pie: { volver: 'Volver arriba' },
 };
 
 type Textos = typeof es;
 
 const en: Textos = {
   descripcion:
-    'Pablo Salmerón, Software & Validation Engineer. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
+    'Pablo Salmerón, software engineer. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
   saltar: 'Skip to content',
   irAlInicio: 'Go to the home page',
   idioma: 'Language',
   idiomas: { es: 'Español', en: 'English' },
-  tema: { aOscuro: 'Switch to dark mode', aClaro: 'Switch to light mode' },
+  tema: { oscuro: 'Dark mode', aOscuro: 'Switch to dark mode', aClaro: 'Switch to light mode' },
   nav: {
     etiqueta: 'Sections',
-    casos: 'Cases',
+    casos: 'Projects',
     metodo: 'How I work',
     trayectoria: 'Background',
   },
   portada: {
     frase: 'I build my own software with AI agents and validate every delivery.',
-    fotoAlt: 'Portrait of Pablo Salmerón',
-    datosTitulo: 'Facts',
-    datos: [
-      { etiqueta: 'Since', valor: '2026-08' },
-      { etiqueta: 'Languages', valor: 'Spanish and English' },
-    ],
-    resumen: { abrir: 'Show summary', cerrar: 'Hide summary', leer: 'Read the case' },
-    repo: 'GitHub',
+    fotoAlt: 'Pablo Salmerón smiling in his chair',
+    leer: 'Read the case',
     repoDe: (proyecto: string) => `${proyecto} repository on GitHub`,
-    casos: 'Cases',
-    casosNota: 'Four projects of my own. Each one is titled with what I found out by building it.',
     mas: 'More',
     masLista: [
       {
@@ -325,7 +307,11 @@ const en: Textos = {
     contacto: 'Contact',
   },
   caso: {
-    volver: 'Cases',
+    volver: 'Projects',
+    volverIndice: 'Back to projects',
+    ruta: 'Breadcrumb',
+    ficha: 'Technical details',
+    codigo: 'View code',
     caso: 'Case',
     de: 'of',
     stack: 'Stack',
@@ -335,6 +321,7 @@ const en: Textos = {
     problema: 'Problem',
     papel: 'My role',
     comoFunciona: 'How it works',
+    comoFuncionaba: 'How it worked',
     decisiones: 'Decisions',
     fallos: 'What failed',
     deteccion: 'How it was caught',
@@ -366,7 +353,7 @@ const en: Textos = {
       {
         actor: 'agentes',
         titulo: 'They write',
-        texto: 'The code and its tests, coordinated by an orchestrator.',
+        texto: 'The code and its tests.',
       },
       {
         actor: 'agentes',
@@ -402,19 +389,19 @@ const en: Textos = {
       {
         titulo: 'An error becomes a rule',
         texto:
-          'Every failure that is caught is written down as a lesson and re-read on every turn: 123 recorded, 121 confirmed, as of 2026-12-06.',
+          'Each failure was recorded as a lesson and re-read on every turn. As of 2026-12-06, 123 had been recorded and 121 confirmed.',
         caso: 'orquestadores',
       },
       {
         titulo: 'What has not been tested gets said',
         texto:
-          'Every case ends with what is still unverified. In t3-autopilot, the Orca adapter: its test against a real model never finished.',
+          'In each case I explain what I left unverified. In t3-autopilot, the test of the Orca adapter with a real model never finished.',
         caso: 't3-autopilot',
       },
       {
         titulo: 'What is irreversible is my call',
         texto:
-          'The agents decide what is reversible. Anything that cannot be undone, anything public and anything that changes the outcome comes to me.',
+          'The agents decided what was reversible. They asked me about anything irreversible, anything public and anything that changed the outcome.',
         caso: 'orquestadores',
       },
     ],
@@ -435,12 +422,10 @@ const en: Textos = {
       {
         desde: '2026-08',
         titulo: 'Soltec · Software & Validation Engineer',
-        texto: 'Software and Testing team, in the product area. This is my current job.',
       },
       {
         desde: '2026',
         titulo: 'PabloInPublic',
-        texto: 'Technical content about AI and automation.',
         enlaces: PABLOINPUBLIC,
       },
       {
@@ -489,23 +474,23 @@ const en: Textos = {
       'The four cases on this site are projects of my own. I do not share details of my work at Soltec.',
   },
   autopilot: {
-    pie: "Animation from the public repository, 18 s. The agent asks which model to use; t3-autopilot rules out the agent's own model for a review, moves the provider with no quota left to the end and answers with a ranked list.",
-    etiqueta: 'How t3-autopilot works: ask, decide and answer',
+    pie: "Silent animation from the public repository, 18 s. The agent asked which model to use. For reviews, t3-autopilot ruled out the agent's own model, put the provider with no quota left last and returned a ranked list.",
+    etiqueta: 'How t3-autopilot worked',
   },
   orquestadores: {
-    pie: 'Outline of the system. I talk to one orchestrator per project; the Supervisor audits all of them.',
-    yo: { titulo: 'Me', texto: 'I decide what is irreversible and what changes the outcome.' },
+    pie: 'I spoke to one orchestrator per project. The Supervisor audited them all.',
+    yo: { titulo: 'Me', texto: 'I made irreversible decisions and those that changed the outcome.' },
     hablo: 'one thread per project',
-    orquestador: { titulo: 'Orchestrator', texto: 'One per project. It coordinates and does not execute.' },
-    delega: 'delegates and reviews',
-    hijos: { titulo: 'Child agents', texto: 'They do the work and hand back a report.' },
+    orquestador: { titulo: 'Orchestrator', texto: 'One per project. It coordinated without doing the work.' },
+    delega: 'delegated and reviewed',
+    hijos: { titulo: 'Child agents', texto: 'They did the work and handed back a report.' },
     supervisor: {
       titulo: 'Supervisor',
-      texto: 'Independent. Its reviewers come from a different provider.',
+      texto: 'Independent. Its reviewers came from a different provider.',
     },
-    audita: 'audits daily',
+    audita: 'audited daily',
     base: [
-      { titulo: 'Rules', texto: 'A single file read by every tool.' },
+      { titulo: 'Rules', texto: 'All the tools read the same file.' },
       { titulo: 'State and lessons', texto: 'One file per orchestrator, re-read on every turn.' },
     ],
   },
@@ -514,11 +499,7 @@ const en: Textos = {
     texto: 'This address does not exist or has moved.',
     volver: 'Back to the home page',
   },
-  pie: {
-    nota: 'The code for this site was written by AI agents under my direction.',
-    actualizado: 'Last updated',
-    hora: 'Time in Spain',
-  },
+  pie: { volver: 'Back to top' },
 };
 
 export const UI: Record<Locale, Textos> = { es, en };

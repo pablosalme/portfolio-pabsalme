@@ -1,12 +1,13 @@
 ---
 // Flecha dibujada en SVG: no depende de que la fuente tenga el glifo.
 interface Props {
-  dir?: 'derecha' | 'izquierda' | 'fuera';
+  dir?: 'derecha' | 'izquierda' | 'fuera' | 'arriba';
   tam?: number;
 }
 
 const { dir = 'derecha', tam = 14 } = Astro.props;
 const trazos = {
+  arriba: 'M8 14V2M4 6l4-4 4 4',
   derecha: 'M2 8h11M9 4l4 4-4 4',
   izquierda: 'M14 8H3M7 4 3 8l4 4',
   fuera: 'M4.5 11.5l7-7M6 4.5h5.5V10',

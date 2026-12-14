@@ -19,7 +19,7 @@ const t = textos(locale);
       LOCALES.map((otro) => (
         <li>
           {otro === locale ? (
-            <span class="idioma" aria-current="true">
+            <span class="idioma" aria-current="true" lang={HREFLANG[otro]}>
               <span aria-hidden="true">{otro.toUpperCase()}</span>
               <span class="visualmente-oculto">{t.idiomas[otro]}</span>
             </span>
@@ -38,46 +38,43 @@ const t = textos(locale);
 <style>
   ul {
     display: flex;
+    align-items: center;
+    gap: 0.2rem;
     padding: 0;
-    margin: 0;
     list-style: none;
-    border: 1px solid var(--c-linea);
-    border-radius: var(--radio);
-  }
-
-  li + li {
-    border-left: 1px solid var(--c-linea);
   }
 
   .idioma {
     display: grid;
     place-items: center;
-    min-width: 2.5rem;
-    height: 2.25rem;
-    padding-inline: var(--esp-2);
-    font-family: var(--fuente-mono);
-    font-size: var(--t-xs);
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    color: var(--c-suave);
+    min-width: 2.35rem;
+    min-height: 2.75rem;
+    font: 500 var(--t-xs)/1 var(--fuente-mono);
     text-decoration: none;
   }
 
-  a.idioma:hover {
-    color: var(--c-texto);
-    background: var(--c-superficie);
+  a.idioma:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.13em;
   }
 
   .idioma[aria-current] {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
     color: var(--c-fondo);
-    background: var(--c-texto);
+    background: var(--c-acento);
+    border-radius: 50%;
   }
 
-  li:first-child .idioma {
-    border-radius: calc(var(--radio) - 1px) 0 0 calc(var(--radio) - 1px);
+  @media (max-width: 24rem) {
+    .idioma {
+      min-width: 2rem;
+    }
   }
 
-  li:last-child .idioma {
-    border-radius: 0 calc(var(--radio) - 1px) calc(var(--radio) - 1px) 0;
+  @media (forced-colors: active) {
+    .idioma[aria-current] {
+      border: 2px solid CanvasText;
+    }
   }
 </style>

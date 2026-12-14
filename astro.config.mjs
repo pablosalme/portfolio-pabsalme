@@ -37,23 +37,8 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
-  // Fuentes locales (paquetes de Fontsource): nada se pide a servidores externos.
+  // La fuente de datos viaja con el sitio. Titulares y prosa usan las del sistema.
   fonts: [
-    {
-      provider: fontProviders.local(),
-      name: 'Inter',
-      cssVariable: '--fuente-inter',
-      fallbacks: ['system-ui', 'sans-serif'],
-      options: {
-        variants: [
-          {
-            src: ['@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'],
-            weight: '100 900',
-            style: 'normal',
-          },
-        ],
-      },
-    },
     {
       provider: fontProviders.local(),
       name: 'IBM Plex Mono',
@@ -61,11 +46,6 @@ export default defineConfig({
       fallbacks: ['ui-monospace', 'monospace'],
       options: {
         variants: [
-          {
-            src: ['@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2'],
-            weight: 400,
-            style: 'normal',
-          },
           {
             src: ['@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2'],
             weight: 500,
