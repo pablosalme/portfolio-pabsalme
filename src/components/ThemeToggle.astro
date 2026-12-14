@@ -42,8 +42,7 @@ const { oscuro, aOscuro, aClaro } = Astro.props;
 </button>
 
 <style>
-  .tema-boton:not([hidden]) {
-    display: grid;
+  .tema-boton {
     place-items: center;
     width: 2.75rem;
     aspect-ratio: 1;
@@ -54,12 +53,24 @@ const { oscuro, aOscuro, aClaro } = Astro.props;
     color: var(--c-acento);
   }
 
-  .tema-boton:not([hidden]):hover {
+  .tema-boton:not([hidden]) {
+    display: grid;
+  }
+
+  /* Evita que el selector de idioma salte mientras se inicializa el botón. */
+  @media (scripting: enabled) {
+    .tema-boton[hidden] {
+      display: grid;
+      visibility: hidden;
+    }
+  }
+
+  .tema-boton:hover {
     background: var(--c-superficie);
   }
 
   @media (max-width: 44rem) {
-    .tema-boton:not([hidden]) {
+    .tema-boton {
       width: 2.5rem;
     }
   }
