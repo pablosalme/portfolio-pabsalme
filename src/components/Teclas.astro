@@ -7,7 +7,7 @@ const { locale } = Astro.props;
 const accion = locale === 'es' ? 'Haz que las teclas choquen los cinco' : 'Make the keys high-five';
 ---
 
-<teclas-vivas>
+<teclas-vivas data-video="/media/teclas/choque.mp4">
   <img src="/media/teclas/reposo.webp" alt="" width="480" height="240" draggable="false" />
   <button type="button" aria-label={accion} title={accion} hidden>
     <canvas width="480" height="240" aria-hidden="true"></canvas>

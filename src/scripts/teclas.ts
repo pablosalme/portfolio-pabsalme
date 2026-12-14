@@ -18,6 +18,8 @@ function componer(pixeles: Uint8ClampedArray) {
 let saludoVisto = false;
 
 function montar(escena: HTMLElement) {
+  const fuente = escena.dataset.video;
+  if (!fuente) return;
   const cartel = escena.querySelector('img')!;
   const boton = escena.querySelector('button')!;
   const lienzo = escena.querySelector('canvas')!;
@@ -43,9 +45,12 @@ function montar(escena: HTMLElement) {
   let jugando = !saludoVisto && !connection?.saveData;
   const eventos = new AbortController();
   const { signal } = eventos;
+  let repeticion: AbortController | undefined;
+  let chispa: (() => void) | undefined;
 
   const reposo = () => {
     jugando = false;
+    chispa = undefined;
     video.cancelVideoFrameCallback(fotograma);
     // Si el cartel no llegó, conservar la última pose dibujada en lugar de una imagen rota.
     if (cartel.naturalWidth) escena.removeAttribute('data-lienzo');
@@ -62,6 +67,7 @@ function montar(escena: HTMLElement) {
   const desmontar = () => {
     if (signal.aborted) return;
     eventos.abort();
+    repeticion?.abort();
     observador.disconnect();
     reposo();
     escena.removeAttribute('data-lienzo');
@@ -71,7 +77,7 @@ function montar(escena: HTMLElement) {
     video.load();
   };
 
-  const pintar = () => {
+  const pintar: VideoFrameRequestCallback = (_, { mediaTime }) => {
     if (!jugando || video.paused) return;
     try {
       lectura.drawImage(video, 0, 0);
@@ -85,7 +91,15 @@ function montar(escena: HTMLElement) {
       }
       fotograma = video.requestVideoFrameCallback(pintar);
     } catch {
-      desmontar();
+      return desmontar();
+    }
+
+    // La estrella llega a la punta del dedo en el fotograma 39. Si la red o el
+    // decodificador tardan demasiado, dejar que se apague dentro del vídeo.
+    if (chispa && !video.seeking && mediaTime >= 39 / 24) {
+      const lanzar = chispa;
+      chispa = undefined;
+      if (mediaTime < 44 / 24) lanzar();
     }
   };
 
@@ -95,7 +109,7 @@ function montar(escena: HTMLElement) {
       return;
     }
     if (!jugando || !video.paused) return;
-    if (!video.src) video.src = '/media/teclas/choque.mp4';
+    if (!video.src) video.src = fuente;
     video.play().catch((error: DOMException) => {
       if (signal.aborted || error.name === 'AbortError') return;
       if (error.name !== 'NotAllowedError' || !boton.hidden) return desmontar();
@@ -133,8 +147,30 @@ function montar(escena: HTMLElement) {
   boton.addEventListener(
     'click',
     () => {
+      repeticion?.abort();
+      chispa = undefined;
+      const firma = escena.closest('.presentacion')?.querySelector<HTMLElement>('.firma');
+      if (firma) {
+        const intento = new AbortController();
+        repeticion = intento;
+        // El saludo inicial solo necesita el vídeo. Cada toque puede cancelar el anterior.
+        void import('./chispa')
+          .then(({ lanzarChispa }) => {
+            if (!intento.signal.aborted && jugando) {
+              chispa = () => lanzarChispa(escena, firma, intento.signal);
+            }
+          })
+          .catch(() => {
+            // Sigue disponible el choque de manos aunque falle este módulo opcional.
+          });
+      }
       jugando = true;
-      if (video.src) video.currentTime = 0;
+      // Durante las tres primeras poses el gesto acaba de empezar. Reiniciar
+      // la decodificación ahí puede cortar los avisos de fotograma en WebKit.
+      if (video.currentTime >= 3 / 24) {
+        video.pause();
+        video.currentTime = 0;
+      }
       actualizar();
     },
     { signal },

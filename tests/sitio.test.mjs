@@ -30,6 +30,19 @@ for (const par of rutas) {
       assert.equal(uno(doc, 'html').attributes.lang, idioma);
       assert.equal(todos(doc, 'main h1').length, 1);
       assert.equal(paginas.get(ruta).size, ids.length, 'Hay identificadores duplicados');
+      if (ruta === PAGINAS.inicio[idioma]) {
+        const teclas = uno(doc, 'teclas-vivas');
+        const boton = uno(teclas, 'button');
+        assert(teclas.attributes['data-video']?.startsWith('/media/'), 'Vídeo local de las teclas');
+        assert(!uno(teclas, 'video'), 'No precargar el vídeo sin saber si se admite movimiento');
+        assert(uno(teclas, 'img[src]'), 'Falta la ilustración estática');
+        assert('hidden' in boton.attributes, 'El botón necesita JavaScript');
+        assert(boton.attributes['aria-label']?.trim(), 'Falta el nombre accesible de la acción');
+        for (const clave of Object.keys(SLUGS)) {
+          const enlace = alternativasProyecto(clave)[idioma];
+          assert(uno(doc, `main a[href="${enlace}"]`), 'Falta un proyecto en el índice ' + enlace);
+        }
+      }
       if (error) {
         assert.match(uno(doc, 'meta[name=robots]').attributes.content, /noindex/);
         assert(!uno(doc, 'link[rel=canonical]'), 'La 404 no tiene URL canónica');
@@ -58,6 +71,7 @@ for (const par of rutas) {
         ...todos(doc, '[href]').map((n) => n.attributes.href),
         ...todos(doc, '[src]').map((n) => n.attributes.src),
         ...todos(doc, '[poster]').map((n) => n.attributes.poster),
+        ...todos(doc, '[data-video]').map((n) => n.attributes['data-video']),
         ...todos(doc, 'img[srcset]').flatMap((n) =>
           n.attributes.srcset.split(',').map((entrada) => entrada.trim().split(/\s+/)[0]),
         ),
