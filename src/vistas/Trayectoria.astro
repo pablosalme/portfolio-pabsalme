@@ -39,20 +39,16 @@ const t = textos(locale).trayectoria;
                   {hasta ? <time datetime={hasta}>{hasta}</time> : t.hoy}
                 </p>
                 <div>
-                  <h3>{titulo}</h3>
-                  <p>{texto}</p>
-                  {enlaces && (
-                    <ul class="etapa-enlaces" role="list">
-                      {enlaces.map(({ etiqueta, url }) => (
-                        <li>
-                          <a class="enlace-flecha" href={url} rel="noopener">
-                            {etiqueta}
-                            <Flecha dir="fuera" tam={13} />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <h3>
+                    {titulo}
+                    {enlaces?.map(({ etiqueta, url }) => (
+                      <a class="enlace-flecha" href={url} rel="noopener noreferrer">
+                        {etiqueta}
+                        <Flecha dir="fuera" tam={15} />
+                      </a>
+                    ))}
+                  </h3>
+                  {texto && <p>{texto}</p>}
                 </div>
               </li>
             ))
@@ -126,15 +122,16 @@ const t = textos(locale).trayectoria;
     color: var(--c-suave);
   }
 
-  /* Enlaces de una etapa: en línea, bajo su texto. */
-  .etapa-enlaces {
+  .etapas h3 {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--esp-1) var(--esp-4);
-    margin-top: var(--esp-2);
-    padding: 0;
-    list-style: none;
-    font-size: var(--t-s);
+    align-items: baseline;
+    gap: 0 0.6em;
+  }
+
+  .etapas a {
+    font: italic 400 var(--t-s)/1.4 var(--fuente-lectura);
+    letter-spacing: normal;
   }
 
   @media (min-width: 44rem) {

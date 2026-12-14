@@ -22,14 +22,13 @@ interface Etapa {
   /** Fin, en AAAA-MM. Si falta, la etapa sigue abierta. */
   hasta?: string;
   titulo: string;
-  texto: string;
-  /** Enlaces de la etapa, si los tiene: se pintan tras el texto. */
+  texto?: string;
+  /** Enlaces públicos de la etapa, junto al título. */
   enlaces?: { etiqueta: string; url: string }[];
 }
 
-/** Perfiles de PabloInPublic: los mismos en los dos idiomas. */
+/** La trayectoria enlaza al mismo perfil en ambos idiomas. */
 const PABLOINPUBLIC = [
-  { etiqueta: 'TikTok', url: 'https://www.tiktok.com/@pabloinpublic' },
   { etiqueta: 'Instagram', url: 'https://www.instagram.com/pabloinpublic' },
 ];
 
@@ -153,7 +152,7 @@ const es = {
       {
         titulo: 'Un error se convierte en regla',
         texto:
-          'Cada fallo detectado se escribe como lección y se relee en cada turno: 123 registradas, 121 confirmadas, a 2026-12-06.',
+          'Cada fallo detectado se escribía como lección y se releía en cada turno. A 2026-12-06 había 123 registradas y 121 confirmadas.',
         caso: 'orquestadores',
       },
       {
@@ -186,12 +185,10 @@ const es = {
       {
         desde: '2026-08',
         titulo: 'Soltec · Software & Validation Engineer',
-        texto: 'Equipo de Software y Testing, en el área de producto. Es mi empleo actual.',
       },
       {
         desde: '2026',
         titulo: 'PabloInPublic',
-        texto: 'Divulgación técnica sobre IA y automatización.',
         enlaces: PABLOINPUBLIC,
       },
       {
@@ -240,23 +237,23 @@ const es = {
       'Los cuatro casos de esta web son proyectos propios. De mi trabajo en Soltec no cuento detalles.',
   },
   autopilot: {
-    pie: 'Animación del repositorio público, 18 s. El agente pregunta qué modelo usar; t3-autopilot descarta el modelo del propio agente para una revisión, deja al final el proveedor sin cuota y responde con una lista ordenada.',
-    etiqueta: 'Cómo funciona t3-autopilot: pregunta, decide y responde',
+    pie: 'Animación del repositorio público, 18 s. El agente preguntaba qué modelo usar. Para una revisión, t3-autopilot descartaba el modelo del propio agente, dejaba al final el proveedor sin cuota y devolvía una lista ordenada.',
+    etiqueta: 'Cómo funcionaba t3-autopilot',
   },
   orquestadores: {
-    pie: 'Esquema del sistema. Yo hablo con un orquestador por proyecto; el Supervisor los audita a todos.',
-    yo: { titulo: 'Yo', texto: 'Decido lo irreversible y lo que cambia el resultado.' },
+    pie: 'Hablaba con un orquestador por proyecto. El Supervisor los auditaba a todos.',
+    yo: { titulo: 'Yo', texto: 'Decidía lo irreversible y lo que cambiaba el resultado.' },
     hablo: 'una conversación por proyecto',
-    orquestador: { titulo: 'Orquestador', texto: 'Uno por proyecto. Coordina y no ejecuta.' },
-    delega: 'delega y revisa',
-    hijos: { titulo: 'Agentes hijo', texto: 'Ejecutan el trabajo y entregan un informe.' },
+    orquestador: { titulo: 'Orquestador', texto: 'Uno por proyecto. Coordinaba sin ejecutar.' },
+    delega: 'delegaba y revisaba',
+    hijos: { titulo: 'Agentes hijo', texto: 'Hacían el trabajo y entregaban un informe.' },
     supervisor: {
       titulo: 'Supervisor',
-      texto: 'Independiente. Sus revisores son de otro proveedor.',
+      texto: 'Independiente. Sus revisores eran de otro proveedor.',
     },
-    audita: 'audita a diario',
+    audita: 'auditaba a diario',
     base: [
-      { titulo: 'Reglas', texto: 'Un único fichero que leen todas las herramientas.' },
+      { titulo: 'Reglas', texto: 'Un único fichero que leían todas las herramientas.' },
       { titulo: 'Estado y lecciones', texto: 'Un fichero por orquestador, releído en cada turno.' },
     ],
   },
@@ -382,7 +379,7 @@ const en: Textos = {
       {
         titulo: 'An error becomes a rule',
         texto:
-          'Every failure that is caught is written down as a lesson and re-read on every turn: 123 recorded, 121 confirmed, as of 2026-12-06.',
+          'Each failure was recorded as a lesson and re-read on every turn. As of 2026-12-06, 123 had been recorded and 121 confirmed.',
         caso: 'orquestadores',
       },
       {
@@ -415,12 +412,10 @@ const en: Textos = {
       {
         desde: '2026-08',
         titulo: 'Soltec · Software & Validation Engineer',
-        texto: 'Software and Testing team, in the product area. This is my current job.',
       },
       {
         desde: '2026',
         titulo: 'PabloInPublic',
-        texto: 'Technical content about AI and automation.',
         enlaces: PABLOINPUBLIC,
       },
       {
@@ -469,23 +464,23 @@ const en: Textos = {
       'The four cases on this site are projects of my own. I do not share details of my work at Soltec.',
   },
   autopilot: {
-    pie: "Animation from the public repository, 18 s. The agent asks which model to use; t3-autopilot rules out the agent's own model for a review, moves the provider with no quota left to the end and answers with a ranked list.",
-    etiqueta: 'How t3-autopilot works: ask, decide and answer',
+    pie: "Animation from the public repository, 18 s. The agent asked which model to use. For reviews, t3-autopilot ruled out the agent's own model, put the provider with no quota left last and returned a ranked list.",
+    etiqueta: 'How t3-autopilot worked',
   },
   orquestadores: {
-    pie: 'Outline of the system. I talk to one orchestrator per project; the Supervisor audits all of them.',
-    yo: { titulo: 'Me', texto: 'I decide what is irreversible and what changes the outcome.' },
+    pie: 'I spoke to one orchestrator per project. The Supervisor audited them all.',
+    yo: { titulo: 'Me', texto: 'I made irreversible decisions and those that changed the outcome.' },
     hablo: 'one thread per project',
-    orquestador: { titulo: 'Orchestrator', texto: 'One per project. It coordinates and does not execute.' },
-    delega: 'delegates and reviews',
-    hijos: { titulo: 'Child agents', texto: 'They do the work and hand back a report.' },
+    orquestador: { titulo: 'Orchestrator', texto: 'One per project. It coordinated without doing the work.' },
+    delega: 'delegated and reviewed',
+    hijos: { titulo: 'Child agents', texto: 'They did the work and handed back a report.' },
     supervisor: {
       titulo: 'Supervisor',
-      texto: 'Independent. Its reviewers come from a different provider.',
+      texto: 'Independent. Its reviewers came from a different provider.',
     },
-    audita: 'audits daily',
+    audita: 'audited daily',
     base: [
-      { titulo: 'Rules', texto: 'A single file read by every tool.' },
+      { titulo: 'Rules', texto: 'All the tools read the same file.' },
       { titulo: 'State and lessons', texto: 'One file per orchestrator, re-read on every turn.' },
     ],
   },
