@@ -2,7 +2,7 @@
 titulo: "panel-agentes"
 subtitulo: "Monitor local de agentes de IA"
 hallazgo: "Una revisión independiente encontró 21 problemas. 20 eran reales"
-resumen: "Panel local y de solo lectura que muestra en vivo qué agentes de IA trabajan, cuáles esperan y cuáles se han atascado."
+resumen: "Me hice un panel para saber qué agente esperaba una respuesta mía. Por el camino descubrí que diez cambios distintos parecían un bucle."
 repo: "https://github.com/pablosalme/panel-agentes"
 repoPublico: true
 orden: 3
@@ -15,18 +15,18 @@ stack:
   - "LaunchAgent de macOS"
   - "tsc, Biome y node --test"
 problema:
-  - "Quien trabaja con muchos agentes de IA a la vez en T3 Code, con un orquestador por proyecto, agentes hijo y subagentes, pierde de vista qué está trabajando, qué espera una respuesta y qué se ha atascado o ha fallado."
-  - "El panel lo muestra en vivo, de un vistazo y en solo lectura."
+  - "Tenía varias conversaciones abiertas en T3 Code. Para saber si algún agente me había hecho una pregunta, iba abriéndolas una a una."
+  - "Quería verlo de un vistazo. También quería que el panel me avisara si un agente llevaba un rato repitiendo el mismo cambio."
 papel:
   - "Definí el producto y sus límites: solo monitoriza y solo en local."
   - "Dirigí y prioricé cada iteración."
   - "Pedí revisiones independientes a otros modelos."
-autoria: "El código lo escribieron agentes de IA (Claude Opus y Claude Fable) coordinados por orquestadores, con revisión de otros modelos. No es código escrito a mano por mí."
+autoria: "Yo decidí qué tenía que mostrar el panel y qué revisar primero. Claude Opus y Claude Fable escribieron el código bajo la coordinación de los orquestadores. Otros modelos lo revisaron."
 flujo:
   pie: "Del cambio en la base de datos a la pantalla. La conexión solo existe durante el recálculo."
   pasos:
     - titulo: "SQLite de T3 Code"
-      detalle: "Se lee en solo lectura."
+      detalle: "La conexión solo permite leer."
     - titulo: "stat"
       detalle: "Detecta que el fichero ha cambiado."
     - titulo: "Recálculo"
@@ -36,8 +36,10 @@ flujo:
     - titulo: "Navegador"
       detalle: "En 127.0.0.1, con CSP estricta."
 decisiones:
-  - titulo: "Leer la base de datos, no la API"
-    texto: "El panel lee la SQLite de T3 Code en solo lectura y no su API RPC, que no está documentada, cambia y pide credenciales. El esquema está versionado: si cambia, el panel sigue funcionando en lo que puede y avisa nombrando la tabla o la columna que falta."
+  - titulo: "Qué cuenta como repetir un cambio"
+    texto: "Diez cambios en diez ficheros distintos tenían el mismo título, «Changed files». El panel avisó de un bucle. En otra prueba, el mismo cambio se repitió nueve veces sin título y se le escapó. Ahora el detector compara el fichero, la longitud del cambio y cómo empieza y termina. Al repetir las dos pruebas, solo avisó en la segunda."
+  - titulo: "Abrir la base de datos en modo de solo lectura"
+    texto: "La API RPC de T3 Code cambiaba, pedía credenciales y carecía de documentación. Elegí leer su base de datos SQLite. Si falta una tabla o una columna, el panel avisa de cuál es y sigue mostrando lo que puede leer."
   - titulo: "Huella mínima"
     texto: "Detecta los cambios con stat, solo abre la conexión mientras recalcula y envía por SSE solo lo que ha cambiado, con contrapresión."
   - titulo: "Seguridad local"
@@ -89,8 +91,12 @@ evidencia:
       mide: "El contraste de color de los textos."
       noMide: "La accesibilidad completa: no está probado con lector de pantalla."
 limites:
+  - "El aviso salta con ocho coincidencias entre las últimas veinte llamadas. Puede que un agente esté consultando si ya ha terminado una tarea. Hace falta mirar qué ocurre antes de pararlo."
   - "Solo está probado en Chrome sin interfaz, no en otros navegadores."
   - "Sin probar con lector de pantalla."
   - "Sin probar tras un reinicio del Mac."
   - "No hay demo ni vídeo."
+enlaces:
+  - etiqueta: "Ver los tres ejemplos de la prueba en GitHub"
+    url: "https://github.com/pablosalme/panel-agentes/blob/f3bd0536896fae4ff2538105738eebd1d08440e9/test/metrics.test.ts#L137-L148"
 ---

@@ -2,7 +2,7 @@
 titulo: "panel-agentes"
 subtitulo: "Local monitor for AI agents"
 hallazgo: "An independent review found 21 issues. 20 were real"
-resumen: "A local, read-only dashboard that shows live which AI agents are working, which are waiting and which are stuck."
+resumen: "I built a dashboard to see which agent was waiting for my reply. Along the way I found that ten different edits looked like a loop."
 repo: "https://github.com/pablosalme/panel-agentes"
 repoPublico: true
 orden: 3
@@ -15,13 +15,13 @@ stack:
   - "macOS LaunchAgent"
   - "tsc, Biome and node --test"
 problema:
-  - "Anyone running many AI agents at once in T3 Code, with one orchestrator per project, child agents and subagents, loses track of what is working, what is waiting for an answer and what is stuck or has failed."
-  - "The dashboard shows it live, at a glance and read-only."
+  - "I had several conversations open in T3 Code. To find out if an agent had asked me a question, I had to open each one in turn."
+  - "I wanted to see that at a glance. I also wanted the dashboard to flag an agent that kept making the same edit."
 papel:
   - "I defined the product and its limits: it only monitors, and only locally."
   - "I directed and prioritised every iteration."
   - "I asked other models for independent reviews."
-autoria: "The code was written by AI agents (Claude Opus and Claude Fable) coordinated by orchestrators, with review from other models. It is not code I wrote by hand."
+autoria: "I decided what the dashboard should show and what to review first. Claude Opus and Claude Fable wrote the code, coordinated by the orchestrators. Other models reviewed it."
 flujo:
   pie: "From a change in the database to the screen. The connection only exists while recomputing."
   pasos:
@@ -36,8 +36,10 @@ flujo:
     - titulo: "Browser"
       detalle: "On 127.0.0.1, with a strict CSP."
 decisiones:
-  - titulo: "Read the database, not the API"
-    texto: "The dashboard reads T3 Code's SQLite database read-only instead of its RPC API, which is undocumented, changes and asks for credentials. The schema is versioned: if it changes, the dashboard keeps working where it can and warns by naming the missing table or column."
+  - titulo: "What counts as repeating an edit?"
+    texto: "Ten edits to ten different files shared the title “Changed files”. The dashboard flagged a loop. In another test, it missed nine identical edits with no title. The detector now compares the file, the length of the change and how it starts and ends. With that change, only the second example triggered a warning."
+  - titulo: "Open the database in read-only mode"
+    texto: "T3 Code's RPC API kept changing, required credentials and had no documentation. I chose to read its SQLite database. If a table or column is missing, the dashboard identifies it and keeps showing whatever it can still read."
   - titulo: "Minimal footprint"
     texto: "It detects changes with stat, only opens the connection while recomputing and sends just what changed over SSE, with backpressure."
   - titulo: "Local security"
@@ -89,8 +91,12 @@ evidencia:
       mide: "The colour contrast of the texts."
       noMide: "Full accessibility: it has not been tested with a screen reader."
 limites:
+  - "Eight matches in the last twenty calls trigger a warning. The agent might just be checking whether a task has finished. I need to see what's happening before stopping it."
   - "Only tested in headless Chrome, not in other browsers."
   - "Not tested with a screen reader."
   - "Not tested after a Mac restart."
   - "There is no demo or video."
+enlaces:
+  - etiqueta: "See the three detector test cases on GitHub"
+    url: "https://github.com/pablosalme/panel-agentes/blob/f3bd0536896fae4ff2538105738eebd1d08440e9/test/metrics.test.ts#L137-L148"
 ---
