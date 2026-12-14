@@ -1,17 +1,23 @@
 ---
+import { ANCHOS_RETRATO } from '../consts';
+
 interface Props {
   alt: string;
 }
 
 const { alt } = Astro.props;
+const versiones = ANCHOS_RETRATO.map((ancho) => `/media/foto/pablo-${ancho}.webp ${ancho}w`);
 ---
 
 <img
   class="foto"
   src="/media/foto/pablo.webp"
+  srcset={[...versiones, '/media/foto/pablo.webp 960w'].join(', ')}
+  sizes="(max-width: 19rem) 61vw, (max-width: 44rem) min(37vw, 14rem), min(24vw, 19.5rem)"
   alt={alt}
   width="960"
   height="960"
+  loading="eager"
   decoding="async"
   fetchpriority="high"
 />

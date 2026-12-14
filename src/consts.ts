@@ -7,6 +7,9 @@ export const SITIO = {
   rol: 'software engineer',
 } as const;
 
+// El original cuadrado de 960 px conserva su URL pública y sirve a las pantallas de mayor densidad.
+export const ANCHOS_RETRATO = [160, 240, 320, 448, 640] as const;
+
 export interface EnlaceContacto {
   etiqueta: string;
   /** URL completa. */

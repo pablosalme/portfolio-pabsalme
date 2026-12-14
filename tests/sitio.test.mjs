@@ -58,6 +58,9 @@ for (const par of rutas) {
         ...todos(doc, '[href]').map((n) => n.attributes.href),
         ...todos(doc, '[src]').map((n) => n.attributes.src),
         ...todos(doc, '[poster]').map((n) => n.attributes.poster),
+        ...todos(doc, 'img[srcset]').flatMap((n) =>
+          n.attributes.srcset.split(',').map((entrada) => entrada.trim().split(/\s+/)[0]),
+        ),
       ];
       for (const ref of referencias) {
         const { origin, pathname, hash } = new URL(ref, origen + ruta);
