@@ -1,7 +1,7 @@
 ---
 titulo: "Editor de vídeo"
 subtitulo: "De la grabación en bruto al MP4 final, sin borradores"
-hallazgo: "El error medio bajó de 43,2 a 19,1\u00A0ms. En 7 de las 21 palabras subió."
+hallazgo: "El error absoluto medio bajó de 43,2 a 19,1\u00A0ms. En 7 de las 21 palabras subió."
 resumen: "Me hice un editor para pasar de OBS a un MP4 con subtítulos. Probé una herramienta para transcribir y otra para decidir cuándo sale cada palabra."
 orden: 4
 fecha: 2026-11-23
@@ -46,7 +46,7 @@ decisiones:
   - titulo: "Autorrevisión en cada montaje"
     texto: "Cada montaje pasa una revisión automática de A/V, sincronía, chasquidos, sonoridad (LUFS) y zonas seguras."
 evidencia:
-  intro: "El 14 de diciembre de 2026 se recalcularon los errores con la toma del 24 de noviembre. Las otras comprobaciones son del 6 de diciembre. Los datos marcados como «documentado» proceden de informes del proyecto."
+  intro: "El 14 de diciembre de 2026 se recalcularon las medias y los recuentos con los tiempos guardados de la toma del 24 de noviembre. Las otras comprobaciones son del 6 de diciembre. Los datos marcados como «documentado» proceden de informes del proyecto."
   lista:
     - antes: "43,2 ms"
       valor: "19,1 ms"

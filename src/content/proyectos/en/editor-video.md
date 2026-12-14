@@ -1,7 +1,7 @@
 ---
 titulo: "Video editor"
 subtitulo: "From raw recording to final MP4, with no drafts"
-hallazgo: "Mean timing error fell from 43.2 to 19.1\u00A0ms. It got worse for 7 of the 21 words."
+hallazgo: "Mean absolute timing error fell from 43.2 to 19.1\u00A0ms. It got worse for 7 of the 21 words."
 resumen: "I built an editor to turn OBS recordings into subtitled MP4s. To improve sync, I tried using one tool for the transcript and another for the timing."
 orden: 4
 fecha: 2026-11-23
@@ -46,7 +46,7 @@ decisiones:
   - titulo: "Self-review on every edit"
     texto: "Every edit goes through an automatic review of A/V, sync, clicks, loudness (LUFS) and safe zones."
 evidencia:
-  intro: "The timing errors were recalculated on 14 December 2026 using the 24 November recording. The other checks date from 6 December. Figures marked “Documented” come from project reports."
+  intro: "The averages and counts were recalculated on 14 December 2026 using the timings saved from the 24 November recording. The other checks date from 6 December. Figures marked “Documented” come from project reports."
   lista:
     - antes: "43.2 ms"
       valor: "19.1 ms"
