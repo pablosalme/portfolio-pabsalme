@@ -35,6 +35,8 @@ function montar(escena: HTMLElement) {
   const { width, height } = lienzo;
   banda.width = width;
   banda.height = height * 2;
+  // Centro del bloque de 16 × 16 que exportar.py deja bajo el alfa transparente.
+  const marca = (8 * width + 8) * 4;
   video.preload = 'auto';
   video.muted = true;
   video.playsInline = true;
@@ -49,8 +51,6 @@ function montar(escena: HTMLElement) {
   const { signal } = eventos;
   let repeticion: AbortController | undefined;
   let chispa: (() => void) | undefined;
-  const finChispa = 44 / 24;
-  let venceChispa = 0;
 
   const cancelarPintado = () => {
     video.cancelVideoFrameCallback(fotograma);
@@ -87,11 +87,15 @@ function montar(escena: HTMLElement) {
     video.load();
   };
 
-  const pintar = (mediaTime: number) => {
+  const pintar = () => {
     if (!jugando || video.paused) return;
+    let entrega: boolean;
     try {
       lectura.drawImage(video, 0, 0);
       const imagen = lectura.getImageData(0, 0, width, height * 2);
+      // Solo las poses 39 a 43 tienen el cuadrado azul. El reloj del vídeo puede
+      // seguir congelado tras una pausa aunque drawImage ya lea otra pose.
+      entrega = imagen.data[marca + 2] - imagen.data[marca] > 128;
       componer(imagen.data);
       salida.putImageData(imagen, 0, 0, 0, 0, width, height);
       if (!escena.hasAttribute('data-lienzo')) {
@@ -104,30 +108,21 @@ function montar(escena: HTMLElement) {
       return desmontar();
     }
 
-    // La estrella llega a la punta del dedo en el fotograma 39. Si la red o el
-    // decodificador tardan demasiado, dejar que se apague dentro del vídeo.
-    if (chispa && !video.seeking && mediaTime >= 39 / 24) {
+    if (chispa && entrega && !video.seeking) {
       const lanzar = chispa;
       chispa = undefined;
-      if (mediaTime < finChispa && performance.now() < venceChispa) lanzar();
+      lanzar();
     }
   };
 
   const alRecibirFotograma: VideoFrameRequestCallback = (_, { mediaTime }) => {
-    const actual = video.currentTime;
-    // Al reanudar, el reloj del vídeo puede recuperar unos milisegundos de
-    // retraso. Adelantar el límite si procede sin prolongar nunca la ventana.
-    venceChispa = Math.min(venceChispa, performance.now() + (finChispa - actual) * 1000);
-    const adelanto = mediaTime - actual;
-    if (adelanto >= 1 / 24) {
-      // Firefox a veces anuncia una pose varios fotogramas por delante de la
-      // que drawImage puede leer. Ese aviso no debe disparar ni descartar la chispa.
-      pintar(actual);
-    } else if (adelanto > 0) {
-      // Para la pose siguiente basta esperar a su instante de presentación.
-      espera = window.setTimeout(() => pintar(mediaTime), Math.ceil(adelanto * 1000) + 2);
+    // Firefox puede anunciar la siguiente pose antes de que drawImage la lea.
+    // Si anuncia varias por delante, pintar la disponible sin detener el gesto.
+    const adelanto = mediaTime - video.currentTime;
+    if (adelanto > 0 && adelanto < 1 / 24) {
+      espera = window.setTimeout(pintar, Math.ceil(adelanto * 1000) + 2);
     } else {
-      pintar(mediaTime);
+      pintar();
     }
   };
 
@@ -188,9 +183,6 @@ function montar(escena: HTMLElement) {
     'playing',
     () => {
       cancelarPintado();
-      // Una tarea larga puede congelar currentTime y retrasar los avisos mientras
-      // el vídeo avanza. Acotar el vuelo también por el tiempo desde cada reanudación.
-      venceChispa = performance.now() + (finChispa - video.currentTime) * 1000;
       fotograma = video.requestVideoFrameCallback(alRecibirFotograma);
     },
     { signal },
