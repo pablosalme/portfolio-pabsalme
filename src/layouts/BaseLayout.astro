@@ -307,6 +307,21 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
     gap: 0.4em;
   }
 
+  @media print {
+    .pie {
+      --c-acento: var(--azul);
+      padding-block: 1rem;
+      color: var(--noche);
+      background: none;
+      border-top: 1px solid;
+      break-inside: avoid;
+    }
+
+    .pie-persona {
+      font-size: 1.3rem;
+    }
+  }
+
   @container franja (max-width: 56rem) {
     .cabecera-interior {
       gap: 1.25rem;

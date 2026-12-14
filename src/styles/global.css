@@ -397,11 +397,23 @@ code,
 }
 
 @media print {
+  :root[data-theme],
+  :root:not([data-theme='light']) {
+    color-scheme: light;
+    --c-fondo: white;
+    --c-texto: var(--noche);
+    --c-acento: var(--azul);
+    --c-suave: #515373;
+    --reserva: min(1.5rem, var(--margen));
+    --solo-claro: block;
+    --solo-oscuro: none;
+  }
+
   .cabecera-acciones,
   .nav,
   .saltar,
   .volver {
-    display: none;
+    display: none !important;
   }
 
   h1,
@@ -410,8 +422,14 @@ code,
     break-after: avoid;
   }
 
+  .presentacion {
+    print-color-adjust: exact;
+  }
+
   .foto,
-  figure {
+  figure,
+  .presentacion,
+  .linea {
     break-inside: avoid;
   }
 }
