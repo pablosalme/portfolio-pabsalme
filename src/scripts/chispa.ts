@@ -34,6 +34,8 @@ function trazarVuelo(teclas: DOMRect, firma: DOMRect, portatil: SVGSVGElement) {
   if (!visible(x, y) || !visible(finX, finY) || distancia < 40 || distancia > 1050) return;
   if (!arriba && y <= bottom) return;
 
+  const seccion = portatil.closest('.presentacion');
+  const retrato = seccion?.querySelector('.retrato')?.getBoundingClientRect();
   const ruta = ['M', x, y];
   if (arriba) {
     // Salir entre «probar» y los destellos, luego coronar el rótulo.
@@ -43,14 +45,24 @@ function trazarVuelo(teclas: DOMRect, firma: DOMRect, portatil: SVGSVGElement) {
       left + width * 0.9, top + height * 0.55, left + width * 0.84, top + height * 0.25,
       'C', left + width * 0.73, alto, left + width * 0.45, alto, finX, finY,
     );
+  } else if (retrato && retrato.top >= teclas.bottom) {
+    // En una columna la frase ocupa todo el ancho y la foto está debajo.
+    // Doblar antes de llegar al texto y subir por el margen izquierdo.
+    const lado = left / 2;
+    const paso = bottom + Math.min(7, (y - bottom) * 0.05);
+    const radio = Math.min(tamano, (x - lado) / 2, (y - paso) / 3);
+    ruta.push(
+      'C', x - radio, y - radio, lado, y + radio, lado, y - radio,
+      'L', lado, paso + radio,
+      'Q', lado, paso, lado + radio, paso,
+      'Q', finX, paso, finX, finY,
+    );
   } else {
     // Junto a la última línea, aprovechar primero el margen entre texto y retrato.
-    const seccion = portatil.closest('.presentacion');
-    const retrato = seccion?.querySelector('.retrato')?.getBoundingClientRect();
     const texto = bordeDelTexto(seccion?.querySelector('.frase, .entrada'));
     const margen = retrato?.width ? retrato.left - tamano / 2 : left + width * 0.59;
     const lado = Math.max(x, Math.min(margen, left + width * 0.63));
-    const paso = bottom + Math.min(9, (y - bottom) * 0.055);
+    const paso = bottom + Math.min(5, (y - bottom) * 0.045);
     const radio = Math.min(width * 0.1, (y - paso) * 0.44);
     const libre = Math.max(0, lado - (texto ?? lado) - tamano * 1.25);
     const arco = Math.min(radio, lado - x, libre);
