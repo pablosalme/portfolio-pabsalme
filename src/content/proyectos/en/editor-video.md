@@ -1,8 +1,8 @@
 ---
 titulo: "Video editor"
 subtitulo: "From raw recording to final MP4, with no drafts"
-hallazgo: "The transcript's word timings were off by 43.2\u00A0ms; with a forced aligner, 19.1\u00A0ms"
-resumen: "An engine that turns each raw OBS recording into a single final MP4, vertical or horizontal, with subtitles and a self-review pass."
+hallazgo: "Mean timing error fell from 43.2 to 19.1\u00A0ms. It got worse for 7 of the 21 words."
+resumen: "I built an editor to turn OBS recordings into subtitled MP4s. To improve sync, I tried using one tool for the transcript and another for the timing."
 orden: 4
 fecha: 2026-11-23
 stack:
@@ -20,7 +20,7 @@ papel:
   - "I directed the preliminary research: 7 reports and a synthesis."
   - "I set up the OBS recording: 4K camera, screen capture and microphone."
   - "My corrections to each edit become permanent rules."
-autoria: "The code was written by Claude Code agents directed by me. The project has no version control, so that authorship cannot be checked against a history."
+autoria: "I directed the Claude Code agents that wrote the code. I started tracking changes in Git on 13 December 2026, when the editor was already working."
 flujo:
   pie: "Simplified outline of the engine: from the recording to the final MP4."
   pasos:
@@ -38,7 +38,7 @@ flujo:
       detalle: "Reel or YouTube."
 decisiones:
   - titulo: "Scribe for the text, MFA for the timing"
-    texto: "ElevenLabs Scribe transcribes and Montreal Forced Aligner sets when each word is spoken. The timings the transcriber returns are not enough for word-by-word subtitles: that is the figure in the title of this case."
+    texto: "I let ElevenLabs Scribe transcribe the audio and Montreal Forced Aligner locate the start of each word. For one word, the error fell from 147 to 3 ms. For another, it jumped from 5 to 35 ms. I'd have missed the second one if I'd only looked at the mean."
   - titulo: "A single ffmpeg pass with VideoToolbox"
     texto: "The whole edit comes out of one hardware encode, with no intermediate files."
   - titulo: "Align camera, screen and microphone by audio"
@@ -46,15 +46,15 @@ decisiones:
   - titulo: "Self-review on every edit"
     texto: "Every edit goes through an automatic review of A/V, sync, clicks, loudness (LUFS) and safe zones."
 evidencia:
-  intro: "There are two sources. “Checked”: I measured it on 2026-12-06, while preparing this case. “Documented”: it comes from the project's own documentation and has not been measured again."
+  intro: "The timing errors were recalculated on 14 December 2026 using the 24 November recording. The other checks date from 6 December. Figures marked “Documented” come from project reports."
   lista:
     - antes: "43.2 ms"
       valor: "19.1 ms"
-      etiqueta: "mean error of the per-word timings"
-      nota: "With ElevenLabs Scribe's own timings and with Montreal Forced Aligner, on one real YouTube take."
-      mide: "How far each word's timing is from the voice, on that take."
-      noMide: "Other takes, voices or languages: it is a single recording."
-      origen: documentado
+      etiqueta: "mean absolute error in word start times"
+      nota: "I compared Scribe and the aligner on the same 21 words in one take. The aligner did better on 12, tied on 2 and did worse on 7."
+      mide: "How far each tool's start time was from the onset automatically detected in the audio."
+      noMide: "How the subtitles look in the final video or how well this works for another speaker. The reference itself is automated."
+      origen: comprobado
     - valor: "128"
       etiqueta: "tests"
       nota: "They pass in 76.5 s."
@@ -99,6 +99,6 @@ evidencia:
 limites:
   - "The figures marked “documented” come from the project's documentation: nobody external has measured them."
   - "There are no reliable figures for the previous setup, so I do not quantify the improvement."
-  - "There is no public repository and no version history."
+  - "The repository is private and its history doesn't cover the initial development."
   - "No sample videos have been published yet."
 ---

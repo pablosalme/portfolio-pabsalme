@@ -1,8 +1,8 @@
 ---
 titulo: "Editor de vídeo"
 subtitulo: "De la grabación en bruto al MP4 final, sin borradores"
-hallazgo: "Los tiempos por palabra de la transcripción erraban 43,2\u00A0ms; con un alineador, 19,1\u00A0ms"
-resumen: "Motor que convierte cada grabación en bruto de OBS en un único MP4 final, en vertical o en horizontal, con subtítulos y autorrevisión."
+hallazgo: "El error medio bajó de 43,2 a 19,1\u00A0ms. En 7 de las 21 palabras subió."
+resumen: "Me hice un editor para pasar de OBS a un MP4 con subtítulos. Probé una herramienta para transcribir y otra para decidir cuándo sale cada palabra."
 orden: 4
 fecha: 2026-11-23
 stack:
@@ -20,7 +20,7 @@ papel:
   - "Dirigí la investigación previa: 7 informes y una síntesis."
   - "Monté la grabación en OBS: cámara 4K, captura de pantalla y micrófono."
   - "Mis correcciones a cada montaje pasan a ser reglas permanentes."
-autoria: "El código lo escribieron agentes de Claude Code dirigidos por mí. El proyecto no tiene control de versiones, así que esa autoría no se puede comprobar en un historial."
+autoria: "Dirigí a los agentes de Claude Code que escribieron el código. Empecé a guardar el historial en Git el 13 de diciembre de 2026, cuando el editor ya funcionaba."
 flujo:
   pie: "Esquema simplificado del motor: de la grabación al MP4 final."
   pasos:
@@ -38,7 +38,7 @@ flujo:
       detalle: "Reel o YouTube."
 decisiones:
   - titulo: "Scribe para el texto, MFA para los tiempos"
-    texto: "ElevenLabs Scribe transcribe y Montreal Forced Aligner fija cuándo suena cada palabra. Los tiempos que da el transcriptor no bastan para subtítulos palabra a palabra: es el dato que titula este caso."
+    texto: "Dejé que ElevenLabs Scribe transcribiera el audio y que Montreal Forced Aligner buscara el inicio de cada palabra. En una, el error pasó de 147 a 3 ms. En otra, de 5 a 35 ms. Si solo miro la media, me pierdo la segunda."
   - titulo: "Un solo pase de ffmpeg con VideoToolbox"
     texto: "Todo el montaje sale de una única codificación por hardware, sin ficheros intermedios."
   - titulo: "Alinear cámara, pantalla y micro por el audio"
@@ -46,15 +46,15 @@ decisiones:
   - titulo: "Autorrevisión en cada montaje"
     texto: "Cada montaje pasa una revisión automática de A/V, sincronía, chasquidos, sonoridad (LUFS) y zonas seguras."
 evidencia:
-  intro: "Hay dos orígenes. «Comprobado»: lo medí el 2026-12-06, al preparar este caso. «Documentado»: sale de la documentación del propio proyecto y no se ha vuelto a medir."
+  intro: "El 14 de diciembre de 2026 se recalcularon los errores con la toma del 24 de noviembre. Las otras comprobaciones son del 6 de diciembre. Los datos marcados como «documentado» proceden de informes del proyecto."
   lista:
     - antes: "43,2 ms"
       valor: "19,1 ms"
-      etiqueta: "error medio de los tiempos por palabra"
-      nota: "Con los tiempos de ElevenLabs Scribe y con Montreal Forced Aligner, en una toma real de YouTube."
-      mide: "Cuánto se aparta de la voz el tiempo de cada palabra, en esa toma."
-      noMide: "Otras tomas, voces o idiomas: es una sola grabación."
-      origen: documentado
+      etiqueta: "error absoluto medio al marcar el inicio de cada palabra"
+      nota: "Comparé Scribe y el alineador en las mismas 21 palabras de una toma. Con el alineador, el error bajó en 12, se mantuvo en 2 y subió en 7."
+      mide: "La distancia entre el inicio que marcó cada herramienta y el que detectó automáticamente el análisis del audio."
+      noMide: "Cómo se ve el subtítulo en el vídeo terminado ni qué pasaría con otra voz. La referencia también es automática."
+      origen: comprobado
     - valor: "128"
       etiqueta: "tests"
       nota: "Pasan en 76,5 s."
@@ -99,6 +99,6 @@ evidencia:
 limites:
   - "Las cifras marcadas como «documentado» salen de la documentación del proyecto: no las ha medido nadie externo."
   - "No hay cifras fiables del sistema anterior, así que no cuantifico la mejora."
-  - "No hay repositorio público ni historial de versiones."
+  - "El repositorio es privado y el historial no cubre el desarrollo inicial."
   - "Todavía no hay vídeos de muestra publicados."
 ---
