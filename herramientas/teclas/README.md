@@ -30,8 +30,12 @@ python -B herramientas/teclas/accion.py --salida mockups/teclas/borrador --ancho
 
 ## Cómo se reproduce
 
-El padre da la anchura a `<Teclas locale={locale} />`. El tamaño previsto es de 150 a 240 px, con proporción 2:1. El cartel de 480 × 240 se mantiene si se reduce el movimiento, falta JavaScript o falla el gráfico. El botón nativo permite repetir el gesto con un toque, un clic, Intro o Espacio.
+El padre da la anchura a `<Teclas locale={locale} />`. La portada reserva una caja de proporción 2:1 junto a la foto. El cartel de 480 × 240 se mantiene si se reduce el movimiento, falta JavaScript o falla el vídeo. Si solo falla el cartel, al terminar se conserva el último fotograma dibujado.
 
 La secuencia de 2,25 s va a 24 fotogramas por segundo y carece de audio. El MP4 cuadrado sincroniza dos mitades de 480 × 240. Arriba va el color compuesto sobre `#FAF5E8` para comprimir mejor los bordes. Abajo va el canal alfa como imagen gris. `src/scripts/teclas.ts` retira el fondo de los píxeles semitransparentes en cada fotograma y dibuja solo el resultado RGBA. Si cambias el tamaño o el color de composición, ajusta también el lienzo en `Teclas.astro` y la función `componer`.
 
-Al revisar, comprueba los dos idiomas, el foco por teclado y el fondo crema en ambos temas. Verifica que la animación se pause al salir de pantalla, que al terminar se pueda repetir sin bucle y que la navegación de Astro desmonte la instancia anterior.
+El saludo se reproduce una vez al entrar en pantalla. El botón nativo permite repetir el gesto con un toque, un clic, Intro o Espacio. Si el navegador pide ahorrar datos se espera a la primera pulsación antes de cargar el vídeo.
+
+Al pulsar se importa `src/scripts/chispa.ts`. En el fotograma 39, a los 1,625 segundos, la estrella empieza a salir de las manos. El vuelo sigue una curva hasta el portátil de `Firma.astro`. El origen está al 50 % del ancho y el 37 % de la altura de la caja. Si cambia el momento de la entrega, actualiza el intervalo de fotogramas de `teclas.ts` y la posición de partida de `trazarVuelo`. Usa el tiempo del fotograma que se ha dibujado para mantener la sincronía después de una pausa.
+
+Al revisar, comprueba los dos idiomas, el foco por teclado y el fondo crema en ambos temas. Verifica que la animación se pause al salir de pantalla, que al terminar se pueda repetir sin bucle y que la navegación de Astro desmonte la instancia anterior. Prueba que se pueda interrumpir el vuelo al desplazar la página, cambiar de tamaño o elegir movimiento reducido.
