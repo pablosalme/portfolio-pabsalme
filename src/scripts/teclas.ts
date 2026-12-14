@@ -41,6 +41,7 @@ function montar(escena: HTMLElement) {
 
   let enPantalla = false;
   let fotograma = 0;
+  let espera = 0;
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   let jugando = !saludoVisto && !connection?.saveData;
   const eventos = new AbortController();
@@ -48,10 +49,15 @@ function montar(escena: HTMLElement) {
   let repeticion: AbortController | undefined;
   let chispa: (() => void) | undefined;
 
+  const cancelarPintado = () => {
+    video.cancelVideoFrameCallback(fotograma);
+    window.clearTimeout(espera);
+  };
+
   const reposo = () => {
     jugando = false;
     chispa = undefined;
-    video.cancelVideoFrameCallback(fotograma);
+    cancelarPintado();
     // Si el cartel no llegó, conservar la última pose dibujada en lugar de una imagen rota.
     if (cartel.naturalWidth) escena.removeAttribute('data-lienzo');
   };
@@ -77,7 +83,7 @@ function montar(escena: HTMLElement) {
     video.load();
   };
 
-  const pintar: VideoFrameRequestCallback = (_, { mediaTime }) => {
+  const pintar = (mediaTime: number) => {
     if (!jugando || video.paused) return;
     try {
       lectura.drawImage(video, 0, 0);
@@ -89,7 +95,7 @@ function montar(escena: HTMLElement) {
         escena.setAttribute('data-lienzo', '');
         boton.hidden = false;
       }
-      fotograma = video.requestVideoFrameCallback(pintar);
+      fotograma = video.requestVideoFrameCallback(alRecibirFotograma);
     } catch {
       return desmontar();
     }
@@ -103,8 +109,20 @@ function montar(escena: HTMLElement) {
     }
   };
 
+  const alRecibirFotograma: VideoFrameRequestCallback = (_, { mediaTime }) => {
+    // Firefox puede anunciar la pose nueva mientras drawImage aún lee la anterior.
+    // Esperar al instante de presentación solo si el aviso se adelanta unos milisegundos.
+    const adelanto = (mediaTime - video.currentTime) * 1000;
+    if (adelanto > 0 && adelanto < 1000 / 24) {
+      espera = window.setTimeout(() => pintar(mediaTime), Math.ceil(adelanto) + 2);
+    } else {
+      pintar(mediaTime);
+    }
+  };
+
   const actualizar = () => {
     if (!enPantalla || document.hidden) {
+      cancelarPintado();
       video.pause();
       return;
     }
@@ -139,8 +157,8 @@ function montar(escena: HTMLElement) {
   video.addEventListener(
     'playing',
     () => {
-      video.cancelVideoFrameCallback(fotograma);
-      fotograma = video.requestVideoFrameCallback(pintar);
+      cancelarPintado();
+      fotograma = video.requestVideoFrameCallback(alRecibirFotograma);
     },
     { signal },
   );
@@ -168,6 +186,7 @@ function montar(escena: HTMLElement) {
       // Durante las tres primeras poses el gesto acaba de empezar. Reiniciar
       // la decodificación ahí puede cortar los avisos de fotograma en WebKit.
       if (video.currentTime >= 3 / 24) {
+        cancelarPintado();
         video.pause();
         video.currentTime = 0;
       }
