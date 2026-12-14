@@ -29,8 +29,14 @@ function trazarVuelo(teclas: DOMRect, firma: DOMRect, portatil: SVGSVGElement) {
   const { x: finX, y: finY } = contacto.matrixTransform(matriz);
   const distancia = Math.hypot(finX - x, finY - y);
   const tamano = Math.min(arriba ? 26 : 16, Math.max(11, width * 0.035));
+  // Con zoom táctil solo se ve una parte de la ventana de composición.
+  const vista = window.visualViewport;
+  const inicioX = vista?.offsetLeft ?? 0;
+  const inicioY = vista?.offsetTop ?? 0;
+  const derecha = inicioX + (vista?.width ?? window.innerWidth);
+  const abajo = inicioY + (vista?.height ?? window.innerHeight);
   const visible = (px: number, py: number) =>
-    px > 0 && px < window.innerWidth && py > 0 && py < window.innerHeight;
+    px > inicioX && px < derecha && py > inicioY && py < abajo;
   if (!visible(x, y) || !visible(finX, finY) || distancia < 40 || distancia > 1050) return;
   if (!arriba && y <= bottom) return;
 

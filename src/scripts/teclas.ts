@@ -110,11 +110,15 @@ function montar(escena: HTMLElement) {
   };
 
   const alRecibirFotograma: VideoFrameRequestCallback = (_, { mediaTime }) => {
-    // Firefox puede anunciar la pose nueva mientras drawImage aún lee la anterior.
-    // Esperar al instante de presentación solo si el aviso se adelanta unos milisegundos.
-    const adelanto = (mediaTime - video.currentTime) * 1000;
-    if (adelanto > 0 && adelanto < 1000 / 24) {
-      espera = window.setTimeout(() => pintar(mediaTime), Math.ceil(adelanto) + 2);
+    const actual = video.currentTime;
+    const adelanto = mediaTime - actual;
+    if (adelanto >= 1 / 24) {
+      // Firefox a veces anuncia una pose varios fotogramas por delante de la
+      // que drawImage puede leer. Ese aviso no debe disparar ni descartar la chispa.
+      pintar(actual);
+    } else if (adelanto > 0) {
+      // Para la pose siguiente basta esperar a su instante de presentación.
+      espera = window.setTimeout(() => pintar(mediaTime), Math.ceil(adelanto * 1000) + 2);
     } else {
       pintar(mediaTime);
     }
