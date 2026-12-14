@@ -1,7 +1,6 @@
 // Imágenes Open Graph generadas en build con astro-og-canvas (CanvasKit, sin servicios externos).
 // Salida, por idioma: /og/<idioma>/portada.png, metodo.png, trayectoria.png y <clave>.png (1200×630).
 import { OGImageRoute } from 'astro-og-canvas';
-import { SITIO } from '../../consts';
 import { LOCALES } from '../../i18n/rutas';
 import { textos } from '../../i18n/ui';
 import { proyectosDe } from '../../proyectos';
@@ -15,19 +14,19 @@ const paginas: Record<string, PaginaOg> = {};
 for (const locale of LOCALES) {
   const t = textos(locale);
   paginas[`${locale}/portada`] = {
-    titulo: SITIO.nombre,
-    descripcion: t.portada.frase,
+    titulo: t.portada.frase,
+    descripcion: 'pabsalme.com',
   };
-  paginas[`${locale}/metodo`] = { titulo: t.metodo.tituloPagina, descripcion: t.metodo.titulo };
+  paginas[`${locale}/metodo`] = { titulo: t.metodo.titulo, descripcion: t.metodo.tituloPagina };
   paginas[`${locale}/trayectoria`] = {
-    titulo: t.trayectoria.tituloPagina,
-    descripcion: t.trayectoria.titulo,
+    titulo: t.trayectoria.titulo,
+    descripcion: t.trayectoria.tituloPagina,
   };
   // En los casos, el nombre del proyecto y lo que se descubrió.
   for (const { clave, entrada } of await proyectosDe(locale)) {
     paginas[`${locale}/${clave}`] = {
-      titulo: entrada.data.titulo,
-      descripcion: entrada.data.hallazgo,
+      titulo: entrada.data.hallazgo,
+      descripcion: entrada.data.titulo,
     };
   }
 }
@@ -38,16 +37,29 @@ const FUENTES = ['./src/assets/fonts/Inter_400Regular.ttf', './src/assets/fonts/
 export const { getStaticPaths, GET } = await OGImageRoute({
   pages: paginas,
   getImageOptions: (_ruta, pagina: PaginaOg) => ({
-    title: pagina.titulo,
+    // Evita dejar la última palabra o una cifra con su unidad solas en una línea.
+    title: pagina.titulo.replace(/ ([^ ]+)$/, '\u00a0$1'),
     description: pagina.descripcion,
-    // Mismos colores que el tema oscuro del sitio.
-    bgGradient: [[19, 20, 18]],
-    border: { color: [140, 192, 224], width: 12, side: 'inline-start' },
-    padding: 80,
+    // La franja es una exportación de la firma y el nombre a tamaño final. Solo se distribuyen píxeles.
+    logo: { path: './src/assets/firma-og.png' },
+    bgGradient: [[250, 245, 232]],
+    padding: 60,
     fonts: FUENTES,
     font: {
-      title: { families: ['Inter'], weight: 'Bold', size: 68, color: [236, 235, 230], lineHeight: 1.15 },
-      description: { families: ['Inter'], weight: 'Normal', size: 36, color: [168, 165, 156], lineHeight: 1.4 },
+      title: {
+        families: ['Inter'],
+        weight: 'Bold',
+        size: 54,
+        lineHeight: 1.07,
+        color: [25, 42, 175],
+      },
+      description: {
+        families: ['Inter'],
+        weight: 'Normal',
+        size: 31,
+        lineHeight: 1.2,
+        color: [18, 23, 53],
+      },
     },
   }),
 });

@@ -26,6 +26,8 @@ interface Props {
   descripcion?: string;
   /** Ruta de la imagen OG dentro del sitio. Por defecto, la portada del idioma. */
   imagenOg?: string;
+  /** Titular que se lee en la tarjeta. Si se omite, se usa la imagen de portada. */
+  textoOg?: string;
   tipoOg?: 'website' | 'article';
   noIndexar?: boolean;
   /** Ruta de esta página en cada idioma. `null` si no tiene traducción propia (404). */
@@ -43,6 +45,7 @@ const {
   titulo,
   descripcion = t.descripcion,
   imagenOg = `/og/${locale}/portada.png`,
+  textoOg,
   tipoOg = 'website',
   noIndexar = false,
   alternativas = null,
@@ -60,6 +63,13 @@ const navegacion = [
 const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : `${SITIO.nombre} · ${SITIO.rol}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const imagenAbsoluta = new URL(imagenOg, Astro.site);
+const altOg = [
+  'era solo por probar',
+  SITIO.nombre,
+  SITIO.rol,
+  textoOg ?? t.portada.frase,
+  textoOg ? titulo : 'pabsalme.com',
+].join(' · ');
 const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
 ---
 
@@ -118,14 +128,14 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={tituloCompleto} />
+    <meta property="og:image:alt" content={altOg} />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={tituloCompleto} />
     <meta name="twitter:description" content={descripcion} />
     <meta name="twitter:image" content={imagenAbsoluta} />
-    <meta name="twitter:image:alt" content={tituloCompleto} />
+    <meta name="twitter:image:alt" content={altOg} />
 
     {
       datosEstructurados && (
