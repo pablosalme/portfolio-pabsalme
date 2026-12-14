@@ -1,11 +1,11 @@
 ---
 titulo: "t3-autopilot"
 subtitulo: "Qué modelo usar para cada subtarea"
-hallazgo: "Un plan se agotó en 3\u00A0minutos: quedarse sin cuota no es fallar"
-resumen: "Servidor MCP de código abierto que recomendaba proveedor, modelo y esfuerzo para cada subtarea de un orquestador de IA."
+hallazgo: "Me fundí la cuota de un plan en tres minutos."
+resumen: "Quería que los agentes eligieran el modelo adecuado para cada tarea. Tuve que distinguir entre agotar la cuota y un fallo del proveedor."
 repo: "https://github.com/pablosalme/t3-autopilot"
 repoPublico: true
-orden: 1
+orden: 2
 fecha: 2026-11-19
 stack:
   - "TypeScript"
@@ -16,8 +16,8 @@ stack:
   - "GitHub Actions en Linux, macOS y Windows"
   - "npm"
 problema:
-  - "El orquestador repartía trabajo entre varios proveedores de modelos y tenía que elegir modelo y esfuerzo para cada subtarea. Si lo hacía a ojo, gastaba cuota de más o elegía mal el modelo."
-  - "t3-autopilot recomendaba proveedor, modelo y esfuerzo según el tipo de trabajo, los modelos disponibles y las suscripciones. Aprendía de los resultados."
+  - "Cada vez que delegaba una tarea tenía que decidir qué modelo usar y cuánto dejarle razonar. Una vez agoté en tres minutos un plan con muy poca cuota."
+  - "Me hice un servidor MCP que recomendaba un modelo y un nivel de esfuerzo según la tarea y mis suscripciones. Lo desconecté el 23 de noviembre de 2026. El código sigue en GitHub y el paquete en npm."
 papel:
   - "Identifiqué el problema: elegir a ojo el modelo y el esfuerzo de cada subtarea."
   - "Definí el producto y lo que queda fuera."
@@ -66,6 +66,7 @@ evidencia:
       mide: "El ritmo de publicación de esos días."
       noMide: "La madurez del proyecto."
 limites:
+  - "Los tres minutos son lo que me pasó con aquel plan. El incidente no se cronometró en una prueba independiente."
   - "El adaptador de Orca quedó sin verificar. La prueba con un modelo real no llegó a terminar."
   - "Los arreglos de la revisión externa, previstos para la 0.2.1, quedaron sin aplicar."
 enlaces:

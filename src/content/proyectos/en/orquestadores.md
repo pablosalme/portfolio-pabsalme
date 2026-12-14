@@ -1,9 +1,9 @@
 ---
 titulo: "Orchestrator system and Supervisor"
 subtitulo: "One coordinating agent per project and a daily audit"
-hallazgo: "A rule banned an expensive reasoning mode and, by naming it, switched it on"
+hallazgo: "A rule banned an expensive reasoning mode and switched it on just by naming it."
 resumen: "I had one AI orchestrator per project, a single rules file and a Supervisor that ran daily audits. Only decisions I had to make reached me."
-orden: 2
+orden: 3
 fecha: 2026-11-16
 stack:
   - "T3 Code with MCP tools: delegate_task, t3_thread_send, t3_thread_list and t3_pending_request"
@@ -15,7 +15,8 @@ stack:
   - "One state and lessons file per orchestrator"
   - "Supervisor with a dashboard and a scheduled daily audit"
 problema:
-  - "Around 13 areas of work, many open threads with agents and several model providers. I ended up as the messenger between agents, with no control and no memory from one session to the next."
+  - "I kept playing messenger between agents. With so many conversations open, I had to start each new session by explaining what we’d decided in the last one."
+  - "I tried giving each project a coordinator and having a Supervisor check on them daily. I retired that setup on 12 December 2026. I still delegate tasks, now directly."
 papel:
   - "I designed the system and its rules."
   - "I made the decisions that changed the outcome, from which model did each job to which projects entered or left the system."
@@ -80,4 +81,7 @@ limites:
   - "The exact number of Supervisor runs was not checked."
   - "The Supervisor’s reviewers ran on Codex until 2026-12-06, then switched to Claude and Grok."
   - "Only the outline and anonymised examples are shown here. The actual rules and state files are not public."
+enlaces:
+  - etiqueta: "Why I retired the orchestrators (in Spanish)"
+    url: "https://x.com/pabsalme/status/2131864169008034074"
 ---

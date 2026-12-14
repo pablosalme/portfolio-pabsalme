@@ -1,11 +1,11 @@
 ---
 titulo: "panel-agentes"
 subtitulo: "Local monitor for AI agents"
-hallazgo: "An independent review found 21 issues. 20 were real"
+hallazgo: "An independent review found 21 issues. 20 were real."
 resumen: "I built a dashboard to see which agent was waiting for my reply. Along the way I found that ten different edits looked like a loop."
 repo: "https://github.com/pablosalme/panel-agentes"
 repoPublico: true
-orden: 3
+orden: 1
 fecha: 2026-11-24
 stack:
   - "Node 24 and uncompiled TypeScript"

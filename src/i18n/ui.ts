@@ -40,7 +40,7 @@ interface EnlacePagina {
 
 const es = {
   descripcion:
-    'Pablo Salmerón, software engineer. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
+    'Soy Pablo Salmerón, software engineer. Aquí cuento qué he montado con IA, qué se me ha roto por el camino y cómo lo he comprobado.',
   saltar: 'Saltar al contenido',
   irAlInicio: 'Ir al inicio',
   idioma: 'Idioma',
@@ -53,8 +53,7 @@ const es = {
     trayectoria: 'Trayectoria',
   },
   portada: {
-    /** Subtítulo: una línea con qué hago y con qué. El nombre y el rol salen de src/consts.ts. */
-    frase: 'Construyo software propio con agentes de IA y valido cada entrega.',
+    frase: 'Probablemente esté montando algo con IA ahora mismo.',
     fotoAlt: 'Pablo Salmerón sonriendo en su silla',
     leer: 'Leer el caso',
     repoDe: (proyecto: string) => `Repositorio de ${proyecto} en GitHub`,
@@ -63,12 +62,12 @@ const es = {
       {
         pagina: 'metodo',
         titulo: 'Cómo trabajo',
-        texto: 'Cómo valido lo que hacen los agentes: seis reglas, cada una con su caso.',
+        texto: 'Qué compruebo cuando un agente me dice que ya está.',
       },
       {
         pagina: 'trayectoria',
         titulo: 'Trayectoria',
-        texto: 'De soporte de IT a validar software, con una línea por etapa.',
+        texto: 'De dar soporte informático a validar software.',
       },
     ] satisfies EnlacePagina[] as EnlacePagina[],
     contacto: 'Contacto',
@@ -111,7 +110,7 @@ const es = {
       'Cómo valido lo que hacen los agentes de IA en mis proyectos: quién hace qué y seis reglas, cada una con el caso que la respalda.',
     titulo: 'Los agentes escriben el código. Nada se da por bueno sin probarlo.',
     entrada:
-      'El reparto es el mismo en los cuatro casos. Los agentes hacen el trabajo de escribir y probar; las decisiones y la validación son mías.',
+      'En estos cuatro proyectos decidí qué construir y qué dar por bueno. Los agentes escribieron el código y las pruebas.',
     reparto: 'Reparto',
     repartoPie: 'Quién hace qué en cada entrega.',
     actores: { yo: 'Yo', agentes: 'Agentes de IA' },
@@ -125,7 +124,7 @@ const es = {
       {
         actor: 'agentes',
         titulo: 'Revisan',
-        texto: 'Otro modelo revisa por separado. Sus hallazgos son información, no órdenes.',
+        texto: 'Un segundo agente revisa el cambio por su cuenta. Compruebo lo que encuentra.',
       },
       {
         actor: 'yo',
@@ -139,19 +138,19 @@ const es = {
       {
         titulo: 'Un agente no revisa su propio trabajo',
         texto:
-          'La revisión la hace otro modelo, por separado. En t3-autopilot, seis revisores encontraron 101 problemas, ninguno crítico.',
+          'Pido una revisión independiente. En t3-autopilot, seis revisores señalaron 101 problemas. Ninguno era crítico.',
         caso: 't3-autopilot',
       },
       {
         titulo: 'Un arreglo sin test no cuenta',
         texto:
-          'En panel-agentes, los 20 problemas reales que encontró la revisión se arreglaron con test.',
+          'En panel-agentes, cada uno de los 20 fallos confirmados se corrigió con una prueba que lo reproducía.',
         caso: 'panel-agentes',
       },
       {
         titulo: 'Un dato sin fecha no se publica',
         texto:
-          'Cada dato de esta web lleva su fecha, qué mide y qué no. En el editor de vídeo separo lo que medí yo de lo que solo está documentado.',
+          'En el editor de vídeo, los tiempos de 21 palabras salen de una toma del 24 de noviembre. Marco aparte las cifras que solo constan en los informes.',
         caso: 'editor-video',
       },
       {
@@ -176,7 +175,7 @@ const es = {
     verCaso: 'Caso',
     alcance: 'Alcance',
     alcanceTexto:
-      'Esto describe mis proyectos propios, que son los cuatro casos de esta web. De cómo se trabaja en mi empleo no cuento nada aquí.',
+      'Estas reglas salen de mis proyectos personales. Las voy cambiando según lo que falla.',
   },
   trayectoria: {
     tituloPagina: 'Trayectoria',
@@ -199,8 +198,8 @@ const es = {
       {
         desde: '2025',
         hasta: '2026-08',
-        titulo: 'SumaKey · Fundador y desarrollador',
-        texto: 'SaaS de fidelización, en autoempleo. Lo cerré el 2026-08-20.',
+        titulo: 'SumaKey · Cofundador y desarrollador',
+        texto: 'Hicimos tarjetas de fidelización para Wallet. Cerramos el 20 de agosto de 2026.',
       },
       {
         desde: '2024-09',
@@ -274,7 +273,7 @@ type Textos = typeof es;
 
 const en: Textos = {
   descripcion:
-    'Pablo Salmerón, software engineer. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
+    'I’m Pablo Salmerón, a software engineer. Here’s what I’ve built with AI, what broke along the way and how I tested it.',
   saltar: 'Skip to content',
   irAlInicio: 'Go to the home page',
   idioma: 'Language',
@@ -287,7 +286,7 @@ const en: Textos = {
     trayectoria: 'Background',
   },
   portada: {
-    frase: 'I build my own software with AI agents and validate every delivery.',
+    frase: 'I’m probably building something with AI right now.',
     fotoAlt: 'Pablo Salmerón smiling in his chair',
     leer: 'Read the case',
     repoDe: (proyecto: string) => `${proyecto} repository on GitHub`,
@@ -296,12 +295,12 @@ const en: Textos = {
       {
         pagina: 'metodo',
         titulo: 'How I work',
-        texto: 'How I validate what the agents do: six rules, each with its case.',
+        texto: 'What I check when an agent tells me it’s done.',
       },
       {
         pagina: 'trayectoria',
         titulo: 'Background',
-        texto: 'From IT support to validating software, one line per stage.',
+        texto: 'How I went from IT support to software validation.',
       },
     ],
     contacto: 'Contact',
@@ -344,7 +343,7 @@ const en: Textos = {
       'How I validate what AI agents do in my projects: who does what, and six rules, each with the case that backs it.',
     titulo: 'The agents write the code. Nothing is accepted until it has been tested.',
     entrada:
-      'The split is the same across all four cases. The agents do the writing and the testing; the decisions and the validation are mine.',
+      'On these four projects, I decided what to build and what to sign off on. The agents wrote the code and the tests.',
     reparto: 'Split',
     repartoPie: 'Who does what in each delivery.',
     actores: { yo: 'Me', agentes: 'AI agents' },
@@ -358,7 +357,7 @@ const en: Textos = {
       {
         actor: 'agentes',
         titulo: 'They review',
-        texto: 'Another model reviews separately. Its findings are information, not orders.',
+        texto: 'A second agent reviews the change independently. I check the findings.',
       },
       {
         actor: 'yo',
@@ -372,18 +371,18 @@ const en: Textos = {
       {
         titulo: 'An agent does not review its own work',
         texto:
-          'The review is done by another model, separately. In t3-autopilot, six reviewers found 101 issues, none critical.',
+          'I ask for an independent review. Six reviewers flagged 101 issues in t3-autopilot. None were critical.',
         caso: 't3-autopilot',
       },
       {
         titulo: 'A fix without a test does not count',
-        texto: 'In panel-agentes, the 20 real issues found by the review were fixed with a test.',
+        texto: 'In panel-agentes, each of the 20 confirmed issues got a fix and a test that reproduced it.',
         caso: 'panel-agentes',
       },
       {
         titulo: 'A figure without a date is not published',
         texto:
-          'Every figure on this site carries its date, what it measures and what it does not. In the video editor I separate what I measured myself from what is only documented.',
+          'For the video editor, the timings for 21 words come from one recording on 24 November. I flag the figures that only appear in the reports.',
         caso: 'editor-video',
       },
       {
@@ -393,7 +392,7 @@ const en: Textos = {
         caso: 'orquestadores',
       },
       {
-        titulo: 'What has not been tested gets said',
+        titulo: 'I spell out what’s still untested',
         texto:
           'In each case I explain what I left unverified. In t3-autopilot, the test of the Orca adapter with a real model never finished.',
         caso: 't3-autopilot',
@@ -408,7 +407,7 @@ const en: Textos = {
     verCaso: 'Case',
     alcance: 'Scope',
     alcanceTexto:
-      'This describes my own projects, which are the four cases on this site. I say nothing here about how work is done at my job.',
+      'These rules come from my personal projects. I adjust them as I find out what breaks.',
   },
   trayectoria: {
     tituloPagina: 'Background',
@@ -431,8 +430,8 @@ const en: Textos = {
       {
         desde: '2025',
         hasta: '2026-08',
-        titulo: 'SumaKey · Founder and developer',
-        texto: 'A loyalty SaaS, as self-employment. I closed it on 2026-08-20.',
+        titulo: 'SumaKey · Co-founder and developer',
+        texto: 'We made loyalty cards for Wallet. We closed SumaKey on 20 August 2026.',
       },
       {
         desde: '2024-09',

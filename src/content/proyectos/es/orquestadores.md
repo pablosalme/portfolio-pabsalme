@@ -1,9 +1,9 @@
 ---
 titulo: "Sistema de orquestadores y Supervisor"
 subtitulo: "Un agente coordinador por proyecto y una auditoría diaria"
-hallazgo: "Una regla prohibía un modo de razonamiento caro y, al nombrarlo, lo activaba"
+hallazgo: "Una regla prohibía un modo de razonamiento caro y, al nombrarlo, lo activaba."
 resumen: "Tenía un orquestador de IA por proyecto, un fichero de reglas y un Supervisor que auditaba a diario. Solo me llegaba lo que me tocaba decidir."
-orden: 2
+orden: 3
 fecha: 2026-11-16
 stack:
   - "T3 Code con herramientas MCP: delegate_task, t3_thread_send, t3_thread_list y t3_pending_request"
@@ -15,7 +15,8 @@ stack:
   - "Un fichero de estado y lecciones por orquestador"
   - "Supervisor con panel y auditoría diaria programada"
 problema:
-  - "Unos 13 ámbitos de trabajo, muchas conversaciones abiertas con agentes y varios proveedores de modelos. Acababa haciendo de mensajero entre agentes, sin control y sin memoria entre una sesión y la siguiente."
+  - "Acababa haciendo de mensajero entre agentes. Con tantas conversaciones abiertas, al empezar una sesión nueva ya tocaba volver a explicar lo que habíamos decidido en la anterior."
+  - "Probé a poner un coordinador por proyecto y un Supervisor que los revisara a diario. El 12 de diciembre de 2026 retiré ese sistema. Sigo delegando tareas, ahora directamente."
 papel:
   - "Diseñé el sistema y sus reglas."
   - "Tomé las decisiones que cambiaban el resultado, desde qué modelo hacía cada trabajo hasta qué proyectos entraban o salían del sistema."
@@ -80,4 +81,7 @@ limites:
   - "El número exacto de ejecuciones del Supervisor quedó sin comprobar."
   - "Hasta el 2026-12-06 los revisores del Supervisor eran de Codex. Después pasaron a ser de Claude y Grok."
   - "Aquí solo se muestran el esquema y ejemplos anonimizados. Las reglas y los estados reales no son públicos."
+enlaces:
+  - etiqueta: "Leer por qué retiré los orquestadores"
+    url: "https://x.com/pabsalme/status/2131864169008034074"
 ---

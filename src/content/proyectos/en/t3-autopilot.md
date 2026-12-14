@@ -1,11 +1,11 @@
 ---
 titulo: "t3-autopilot"
 subtitulo: "Which model to use for each subtask"
-hallazgo: "A plan ran out in 3\u00A0minutes: running out of quota is not failing"
-resumen: "Open-source MCP server that recommended a provider, model and effort level for each subtask of an AI orchestrator."
+hallazgo: "I burned through a plan’s quota in three minutes."
+resumen: "I wanted agents to pick a model for each task. The system had to tell the difference between running out of quota and a provider failure."
 repo: "https://github.com/pablosalme/t3-autopilot"
 repoPublico: true
-orden: 1
+orden: 2
 fecha: 2026-11-19
 stack:
   - "TypeScript"
@@ -16,8 +16,8 @@ stack:
   - "GitHub Actions on Linux, macOS and Windows"
   - "npm"
 problema:
-  - "The orchestrator distributed work across several model providers and had to pick a model and an effort level for every subtask. Guessing meant using more quota than necessary or picking the wrong model."
-  - "t3-autopilot recommended a provider, model and effort level based on the kind of work, the models available and the subscriptions in place, and it learned from the results."
+  - "Every time I delegated a task, I had to decide which model to use and how much reasoning effort to give it. Once I used up a plan’s small quota in three minutes."
+  - "I built an MCP server that recommended a model and a reasoning effort level based on the task and my subscriptions. I disconnected it on 23 November 2026. The code is still on GitHub and the package is on npm."
 papel:
   - "I identified the problem: picking the model and effort level for every subtask by eye."
   - "I defined the product and what stays out of it."
@@ -66,6 +66,7 @@ evidencia:
       mide: "The release pace over those days."
       noMide: "The maturity of the project."
 limites:
+  - "The three minutes are my account of what happened with that plan. The incident wasn’t timed in an independent test."
   - "The Orca adapter remained unverified. The test against a real model never finished."
   - "The fixes from the external review, planned for 0.2.1, had not been applied."
 enlaces:

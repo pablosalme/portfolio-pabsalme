@@ -1,11 +1,11 @@
 ---
 titulo: "panel-agentes"
 subtitulo: "Monitor local de agentes de IA"
-hallazgo: "Una revisión independiente encontró 21 problemas. 20 eran reales"
+hallazgo: "Una revisión independiente encontró 21 problemas. 20 eran reales."
 resumen: "Me hice un panel para saber qué agente esperaba una respuesta mía. Por el camino descubrí que diez cambios distintos parecían un bucle."
 repo: "https://github.com/pablosalme/panel-agentes"
 repoPublico: true
-orden: 3
+orden: 1
 fecha: 2026-11-24
 stack:
   - "Node 24 y TypeScript sin compilar"
