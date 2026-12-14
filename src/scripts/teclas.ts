@@ -16,6 +16,7 @@ function componer(pixeles: Uint8ClampedArray) {
 
 // ClientRouter conserva el módulo. Al volver al índice, el saludo queda a un toque.
 let saludoVisto = false;
+let cargaChispa: Promise<typeof import('./chispa')> | undefined;
 
 function montar(escena: HTMLElement) {
   const fuente = escena.dataset.video;
@@ -196,8 +197,9 @@ function montar(escena: HTMLElement) {
       if (firma) {
         const intento = new AbortController();
         repeticion = intento;
-        // El saludo inicial solo necesita el vídeo. Cada toque puede cancelar el anterior.
-        void import('./chispa')
+        // Compartir la descarga pendiente. En WebKit, cada toque puede iniciar otra.
+        cargaChispa ??= import('./chispa');
+        void cargaChispa
           .then(({ lanzarChispa }) => {
             if (!intento.signal.aborted && jugando) {
               chispa = () => lanzarChispa(escena, firma, intento.signal);
@@ -205,6 +207,7 @@ function montar(escena: HTMLElement) {
           })
           .catch(() => {
             // Sigue disponible el choque de manos aunque falle este módulo opcional.
+            cargaChispa = undefined;
           });
       }
       jugando = true;
