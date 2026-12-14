@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "npm run build && node --test tests/sitio.test.mjs",
     "deploy:dry": "npm run build && npx wrangler@4 deploy --dry-run",
     "deploy": "npm run build && npx wrangler@4 deploy",
     "astro": "astro"
@@ -21,7 +22,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "ultrahtml": "^1.7.0"
   },
   "engines": {
     "node": ">=22.23.4"

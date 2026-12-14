@@ -165,7 +165,7 @@ const transicionPagina = {
 
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
-    <link rel="canonical" href={canonica} />
+    {!noIndexar && <link rel="canonical" href={canonica} />}
     {
       alternativas && (
         <>
@@ -200,7 +200,7 @@ const transicionPagina = {
     }
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:url" content={canonica} />
+    {!noIndexar && <meta property="og:url" content={canonica} />}
     <meta property="og:image" content={imagenAbsoluta} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
