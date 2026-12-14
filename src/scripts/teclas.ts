@@ -115,6 +115,9 @@ function montar(escena: HTMLElement) {
 
   const alRecibirFotograma: VideoFrameRequestCallback = (_, { mediaTime }) => {
     const actual = video.currentTime;
+    // Al reanudar, el reloj del vídeo puede recuperar unos milisegundos de
+    // retraso. Adelantar el límite si procede sin prolongar nunca la ventana.
+    venceChispa = Math.min(venceChispa, performance.now() + (finChispa - actual) * 1000);
     const adelanto = mediaTime - actual;
     if (adelanto >= 1 / 24) {
       // Firefox a veces anuncia una pose varios fotogramas por delante de la
