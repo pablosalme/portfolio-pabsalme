@@ -1,65 +1,46 @@
 ---
-// Contacto: GitHub y LinkedIn. El email no es público.
 import Flecha from './Flecha.astro';
 import { CONTACTO } from '../consts';
+
+interface Props {
+  etiqueta: string;
+}
+
+const { etiqueta } = Astro.props;
 ---
 
-<ul class="contacto" role="list">
+<nav class="contacto" aria-label={etiqueta}>
   {
-    CONTACTO.map(({ etiqueta, usuario, url }) => (
-      <li>
-        <span class="rotulo">{etiqueta}</span>
-        <a class="enlace-flecha" href={url} rel="me noopener">
-          {usuario}
-          <Flecha dir="fuera" tam={16} />
-        </a>
-      </li>
+    CONTACTO.map(({ etiqueta, url }) => (
+      <a class="enlace-flecha" href={url} rel="me noopener noreferrer">
+        {etiqueta}
+        <Flecha dir="fuera" tam={20} />
+      </a>
     ))
   }
-</ul>
+</nav>
 
 <style>
   .contacto {
-    display: grid;
-    padding: 0;
-    list-style: none;
-    max-width: var(--ancho-prosa);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.8rem;
+    font: 700 1.28rem/1.25 var(--fuente-base);
+    letter-spacing: -0.025em;
   }
 
-  li {
-    display: grid;
-    gap: var(--esp-1);
-    padding-block: var(--esp-3);
-    border-top: 1px solid var(--c-linea);
+  .contacto a {
+    gap: 0.33em;
   }
 
-  li:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  li:last-child {
-    padding-bottom: 0;
-  }
-
-  a {
-    font-size: var(--t-l);
-    font-weight: 560;
-    letter-spacing: -0.01em;
-    overflow-wrap: anywhere;
-  }
-
-  @media (min-width: 44rem) {
+  @media (max-width: 44rem) {
     .contacto {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--esp-5);
-      max-width: none;
+      column-gap: clamp(0.55rem, 4vw, 1rem);
+      font-size: 1rem;
     }
 
-    li,
-    li:first-child {
-      padding-block: 0;
-      border-top: 0;
+    .contacto :global(svg) {
+      width: 1.12em;
     }
   }
 </style>

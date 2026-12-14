@@ -41,15 +41,15 @@ interface EnlacePagina {
 
 const es = {
   descripcion:
-    'Pablo Salmerón, Software & Validation Engineer. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
+    'Pablo Salmerón, software engineer. Cuatro casos de software propio hecho con agentes de IA: qué falló y qué mide cada dato.',
   saltar: 'Saltar al contenido',
   irAlInicio: 'Ir al inicio',
   idioma: 'Idioma',
   idiomas: { es: 'Español', en: 'English' },
-  tema: { aOscuro: 'Cambiar a modo oscuro', aClaro: 'Cambiar a modo claro' },
+  tema: { oscuro: 'Tema oscuro', aOscuro: 'Cambiar a modo oscuro', aClaro: 'Cambiar a modo claro' },
   nav: {
     etiqueta: 'Secciones',
-    casos: 'Casos',
+    casos: 'Proyectos',
     metodo: 'Cómo trabajo',
     trayectoria: 'Trayectoria',
   },
@@ -65,7 +65,7 @@ const es = {
     resumen: { abrir: 'Ver resumen', cerrar: 'Cerrar resumen', leer: 'Leer el caso' },
     repo: 'GitHub',
     repoDe: (proyecto: string) => `Repositorio de ${proyecto} en GitHub`,
-    casos: 'Casos',
+    casos: 'Proyectos',
     casosNota: 'Cuatro proyectos propios. Cada uno se titula con lo que descubrí al hacerlo.',
     mas: 'Más',
     masLista: [
@@ -273,26 +273,22 @@ const es = {
     texto: 'La dirección no existe o se ha movido.',
     volver: 'Volver al inicio',
   },
-  pie: {
-    nota: 'El código de este sitio lo escribieron agentes de IA bajo mi dirección.',
-    actualizado: 'Última actualización',
-    hora: 'Hora en España',
-  },
+  pie: { volver: 'Volver arriba' },
 };
 
 type Textos = typeof es;
 
 const en: Textos = {
   descripcion:
-    'Pablo Salmerón, Software & Validation Engineer. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
+    'Pablo Salmerón, software engineer. Four case studies of my own software built with AI agents: what failed and what each figure measures.',
   saltar: 'Skip to content',
   irAlInicio: 'Go to the home page',
   idioma: 'Language',
   idiomas: { es: 'Español', en: 'English' },
-  tema: { aOscuro: 'Switch to dark mode', aClaro: 'Switch to light mode' },
+  tema: { oscuro: 'Dark mode', aOscuro: 'Switch to dark mode', aClaro: 'Switch to light mode' },
   nav: {
     etiqueta: 'Sections',
-    casos: 'Cases',
+    casos: 'Projects',
     metodo: 'How I work',
     trayectoria: 'Background',
   },
@@ -307,7 +303,7 @@ const en: Textos = {
     resumen: { abrir: 'Show summary', cerrar: 'Hide summary', leer: 'Read the case' },
     repo: 'GitHub',
     repoDe: (proyecto: string) => `${proyecto} repository on GitHub`,
-    casos: 'Cases',
+    casos: 'Projects',
     casosNota: 'Four projects of my own. Each one is titled with what I found out by building it.',
     mas: 'More',
     masLista: [
@@ -514,11 +510,7 @@ const en: Textos = {
     texto: 'This address does not exist or has moved.',
     volver: 'Back to the home page',
   },
-  pie: {
-    nota: 'The code for this site was written by AI agents under my direction.',
-    actualizado: 'Last updated',
-    hora: 'Time in Spain',
-  },
+  pie: { volver: 'Back to top' },
 };
 
 export const UI: Record<Locale, Textos> = { es, en };

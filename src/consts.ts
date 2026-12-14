@@ -3,24 +3,21 @@
 export const SITIO = {
   /** Nombre que aparece en cabecera, títulos e imagen OG. */
   nombre: 'Pablo Salmerón',
-  /** Puesto actual. Se escribe igual en los dos idiomas. */
-  rol: 'Software & Validation Engineer',
+  /** Presentación breve en los dos idiomas. El puesto completo va en la trayectoria. */
+  rol: 'software engineer',
 } as const;
 
 export interface EnlaceContacto {
   etiqueta: string;
-  /** Texto visible del enlace (usuario o ruta corta). */
-  usuario: string;
   /** URL completa. */
   url: string;
 }
 
 // El email no es público: el contacto es por GitHub y LinkedIn.
 export const CONTACTO: EnlaceContacto[] = [
-  { etiqueta: 'GitHub', usuario: 'github.com/pablosalme', url: 'https://github.com/pablosalme' },
+  { etiqueta: 'GitHub', url: 'https://github.com/pablosalme' },
   {
     etiqueta: 'LinkedIn',
-    usuario: 'linkedin.com/in/pablo-salmeron',
     url: 'https://www.linkedin.com/in/pablo-salmeron/',
   },
 ];

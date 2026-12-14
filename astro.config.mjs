@@ -37,23 +37,8 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
-  // Fuentes locales (paquetes de Fontsource): nada se pide a servidores externos.
+  // La fuente de datos viaja con el sitio. Titulares y prosa usan las del sistema.
   fonts: [
-    {
-      provider: fontProviders.local(),
-      name: 'Inter',
-      cssVariable: '--fuente-inter',
-      fallbacks: ['system-ui', 'sans-serif'],
-      options: {
-        variants: [
-          {
-            src: ['@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'],
-            weight: '100 900',
-            style: 'normal',
-          },
-        ],
-      },
-    },
     {
       provider: fontProviders.local(),
       name: 'IBM Plex Mono',

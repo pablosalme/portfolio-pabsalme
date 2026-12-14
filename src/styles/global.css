@@ -1,102 +1,79 @@
-/*
- * Base del sitio. Todo el aspecto sale de las variables de :root; el tema oscuro solo cambia variables.
- * Tema: sigue al sistema (prefers-color-scheme) salvo que el conmutador fije data-theme en <html>.
- * Idea visual: informe técnico. Papel cálido, tinta, un solo acento, rótulos en monoespaciada y filetes.
- * Movimiento: todo lo que se mueve está al final de este fichero y dentro de
- * `prefers-reduced-motion: no-preference`. Sin JavaScript o con movimiento reducido, el sitio es estático
- * y completo: nada depende de una animación para verse.
- */
-
+/* Colores de la firma y del retrato. El naranja se reserva para el dibujo. */
 :root {
+  --crema: #faf5e8;
+  --azul: #192aaf;
+  --naranja: #ff572c;
+  --noche: #121735;
+
   color-scheme: light;
-
-  /* Color (contraste AA comprobado sobre fondo y superficie) */
-  --c-fondo: #faf9f6;
-  --c-superficie: #f1efe9;
-  --c-texto: #1b1a18;
-  --c-suave: #57534c;
-  --c-linea: #dbd7ce;
-  --c-linea-fuerte: #1b1a18;
-  --c-acento: #1a5276;
-  --c-acento-fondo: #e3ecf2;
-  --c-aviso: #8a4a0b;
-
-  /* Lo que solo se ve en un tema (iconos, vídeos con versión clara y oscura) */
+  --c-fondo: var(--crema);
+  --c-texto: var(--noche);
+  --c-acento: var(--azul);
+  --c-suave: #515373;
+  --c-foco: var(--azul);
   --solo-claro: block;
   --solo-oscuro: none;
+  --reserva: 0px;
 
-  /* Tipografía. Las familias las define Astro (astro.config.mjs → fonts). */
-  --fuente-base: var(--fuente-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fuente-mono: var(--fuente-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --t-xs: 0.75rem;
-  --t-s: 0.875rem;
-  --t-m: 1.0625rem;
-  --t-l: clamp(1.1875rem, 0.95rem + 1vw, 1.375rem);
-  --t-xl: clamp(1.5rem, 1.1rem + 1.8vw, 2.125rem);
-  --t-xxl: clamp(2.125rem, 1.1rem + 4.6vw, 4rem);
-  --interlineado: 1.6;
+  --c-linea: color-mix(in srgb, var(--c-acento) 31%, var(--c-fondo));
+  --c-linea-fuerte: var(--c-acento);
+  --c-superficie: color-mix(in srgb, var(--c-acento) 6%, var(--c-fondo));
+  --c-acento-fondo: color-mix(in srgb, var(--c-acento) 9%, var(--c-fondo));
 
-  /* Espaciado y forma */
+  /* Las dos pilas de sistema no envían fuentes al navegador. */
+  --fuente-base: 'Helvetica Neue', Arial, sans-serif;
+  --fuente-lectura: Georgia, 'Times New Roman', serif;
+  --fuente-mono: var(--fuente-plex-mono), ui-monospace, Menlo, Consolas, monospace;
+  --t-xs: 0.875rem;
+  --t-s: 1rem;
+  --t-m: clamp(1.125rem, 1rem + 0.35vw, 1.25rem);
+  --t-l: clamp(1.375rem, 2.1vw, 1.875rem);
+  --t-xl: clamp(1.75rem, 3.2vw, 2.375rem);
+  --t-xxl: clamp(2.375rem, 5.3vw, 4.125rem);
+
   --esp-1: 0.25rem;
   --esp-2: 0.5rem;
   --esp-3: 1rem;
   --esp-4: 1.5rem;
   --esp-5: 2.5rem;
-  --esp-6: 4rem;
-  --esp-7: 6rem;
-  --radio: 3px;
-
-  /* Retícula: columna de rótulos a la izquierda y columna de contenido */
-  --ancho-max: 70rem;
-  --margen: clamp(1rem, 4vw, 2.5rem);
-  --col-rotulo: 11rem;
-  --col-hueco: 2.5rem;
-  --ancho-prosa: 41rem;
-
-  /* Movimiento: tres duraciones cortas para la interfaz, una larga para lo que entra en pantalla */
+  --esp-6: clamp(2.8rem, 5vw, 4.2rem);
+  --radio: 0.18rem;
+  --ancho-max: 75rem;
+  --ancho-prosa: 33em;
+  --margen: clamp(1.25rem, 4.5vw, 4.25rem);
+  --hueco: clamp(1rem, 2.2vw, 2rem);
   --dur-1: 120ms;
-  --dur-2: 200ms;
-  --dur-3: 320ms;
-  --dur-4: 620ms;
+  --dur-2: 180ms;
   --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --curva-entrada: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Oscuro por sistema, si el usuario no ha elegido claro */
+/* El sistema manda hasta que se elige un tema. También funciona sin JavaScript. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --c-fondo: #131412;
-    --c-superficie: #1d1e1b;
-    --c-texto: #ecebe6;
-    --c-suave: #a8a59c;
-    --c-linea: #30312d;
-    --c-linea-fuerte: #ecebe6;
-    --c-acento: #8cc0e0;
-    --c-acento-fondo: #17262f;
-    --c-aviso: #e0a458;
+    --c-fondo: var(--noche);
+    --c-texto: var(--crema);
+    --c-acento: #bfcdff;
+    --c-suave: #c1c3d6;
+    --c-foco: var(--crema);
     --solo-claro: none;
     --solo-oscuro: block;
+    --reserva: min(2rem, var(--margen));
   }
 }
 
-/* Oscuro elegido con el conmutador */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --c-fondo: #131412;
-  --c-superficie: #1d1e1b;
-  --c-texto: #ecebe6;
-  --c-suave: #a8a59c;
-  --c-linea: #30312d;
-  --c-linea-fuerte: #ecebe6;
-  --c-acento: #8cc0e0;
-  --c-acento-fondo: #17262f;
-  --c-aviso: #e0a458;
+  --c-fondo: var(--noche);
+  --c-texto: var(--crema);
+  --c-acento: #bfcdff;
+  --c-suave: #c1c3d6;
+  --c-foco: var(--crema);
   --solo-claro: none;
   --solo-oscuro: block;
+  --reserva: min(2rem, var(--margen));
 }
 
-/* Reset mínimo */
 *,
 *::before,
 *::after {
@@ -117,16 +94,11 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* Grano de papel muy leve sobre el fondo: gris medio al 5 %, así vale para los dos temas. */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E")
-      0 0 / 180px 180px,
-    var(--c-fondo);
+  background: var(--c-fondo);
   color: var(--c-texto);
-  font-family: var(--fuente-base);
-  font-size: var(--t-m);
-  line-height: var(--interlineado);
+  font: 400 var(--t-m)/1.65 var(--fuente-lectura);
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
 }
 
 img,
@@ -136,31 +108,35 @@ video {
   max-width: 100%;
 }
 
-/* Enlaces: el subrayado está siempre, atenuado; al pasar por encima toma el color del texto. */
-a {
-  color: var(--c-acento);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+main {
+  flex: 1;
+  min-width: 0;
 }
 
-a:hover {
-  text-decoration-color: currentColor;
-}
-
-:focus-visible {
-  outline: 2px solid var(--c-acento);
-  outline-offset: 3px;
-  border-radius: 1px;
+.contenedor {
+  width: calc(100% - 2 * var(--margen));
+  max-width: var(--ancho-max);
+  margin-inline: auto;
 }
 
 h1,
 h2,
 h3 {
-  line-height: 1.15;
-  font-weight: 620;
-  letter-spacing: -0.015em;
+  font: 700 var(--t-xxl)/1.025 var(--fuente-base);
+  letter-spacing: -0.05em;
   text-wrap: balance;
+  color: var(--c-acento);
+}
+
+h2 {
+  font-size: var(--t-xl);
+  letter-spacing: -0.04em;
+}
+
+h3 {
+  font-size: var(--t-l);
+  line-height: 1.1;
+  letter-spacing: -0.038em;
 }
 
 p,
@@ -169,158 +145,139 @@ dd {
   text-wrap: pretty;
 }
 
-strong {
-  font-weight: 620;
+a {
+  color: var(--c-acento);
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.21em;
 }
 
-code,
-.mono {
-  font-family: var(--fuente-mono);
-  font-size: 0.92em;
+a:hover {
+  text-decoration-thickness: 0.15em;
+}
+
+a:active {
+  text-decoration-style: double;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-foco);
+  outline-offset: 4px;
 }
 
 ::selection {
-  background: var(--c-acento);
   color: var(--c-fondo);
+  background: var(--c-acento);
 }
 
-/* Layout */
-main {
-  flex: 1;
-}
-
-.contenedor {
-  width: 100%;
-  max-width: calc(var(--ancho-max) + 2 * var(--margen));
-  margin-inline: auto;
-  padding-inline: var(--margen);
-}
-
-/* Rótulo: etiqueta pequeña en monoespaciada. Es la voz «de ficha» del sitio. */
+code,
+.mono,
 .rotulo {
-  font-family: var(--fuente-mono);
-  font-size: var(--t-xs);
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 500 var(--t-xs)/1.45 var(--fuente-mono);
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.rotulo,
+.suave {
   color: var(--c-suave);
 }
 
-.rotulo-num {
-  color: var(--c-acento);
-  margin-right: 0.35em;
+.enlace-flecha,
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
 }
 
-/* «/ 07» tras el número de apartado: el contador de lectura va en el propio rótulo, no flota sobre el texto. */
-.rotulo-total {
-  margin-right: 0.7em;
+.enlace-flecha svg,
+.boton svg {
+  flex: none;
 }
 
-/*
- * Bloque: unidad de sección. Un filete fuerte arriba, el rótulo a la izquierda y el contenido a la derecha.
- * En móvil el rótulo va encima.
- */
+.boton {
+  padding: 0.72em 1.12em;
+  color: var(--c-fondo);
+  background: var(--c-acento);
+  border: 2px solid var(--c-acento);
+  border-radius: 99rem;
+  min-height: 3rem;
+  font: 700 1rem/1.2 var(--fuente-base);
+  text-decoration: none;
+}
+
+.boton:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+/* Lectura compartida. Los diagramas y las tablas pueden salir de la columna de texto. */
+.cabecera-pagina {
+  margin-block: clamp(1.3rem, 4.6vw, 4rem) var(--esp-5);
+  text-align: center;
+}
+
+.titular {
+  max-width: 24ch;
+  margin: 0.87rem auto 1.1rem;
+}
+
+.entrada {
+  font-size: var(--t-l);
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+}
+
+.cabecera-pagina .entrada {
+  max-width: 28em;
+  margin: 2.3rem auto 0;
+  padding-top: 2.3rem;
+  border-top: 1px solid var(--c-linea);
+  text-align: left;
+}
+
+.prosa,
 .bloque {
-  position: relative;
-  display: grid;
-  gap: var(--esp-3);
-  padding-block: var(--esp-4) var(--esp-6);
+  max-width: var(--ancho-prosa);
+  margin-inline: auto;
 }
 
-/* El filete es un elemento propio para poder dibujarlo de izquierda a derecha al entrar en pantalla. */
-.bloque::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--c-linea-fuerte);
-  transform-origin: left center;
+.bloque {
+  margin-bottom: var(--esp-6);
 }
 
-.bloque > .rotulo {
-  align-self: start;
+.bloque-ancho {
+  max-width: 55rem;
 }
 
-.bloque-cuerpo {
-  min-width: 0;
+.bloque > h2 {
+  margin-bottom: 0.62em;
+}
+
+.bloque-ancho > h2 {
+  max-width: calc(33 * var(--t-m));
+  margin-inline: auto;
 }
 
 .bloque-cuerpo > * + * {
   margin-top: var(--esp-4);
 }
 
-@media (min-width: 56rem) {
-  .bloque {
-    grid-template-columns: var(--col-rotulo) minmax(0, 1fr);
-    column-gap: var(--col-hueco);
-  }
-
-  .bloque > .rotulo {
-    position: sticky;
-    top: var(--esp-4);
-  }
-}
-
-/* Bloque denso: para la portada, que se lee de un vistazo. */
-.bloque-denso {
-  padding-block: var(--esp-3) var(--esp-5);
-}
-
-.bloque-denso .bloque-cuerpo > * + * {
-  margin-top: var(--esp-3);
-}
-
-/* Titular de página: una frase con un hecho, no un nombre de sección. */
-.titular {
-  font-size: clamp(1.75rem, 1.05rem + 3vw, 3rem);
-  font-weight: 640;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-/* Prosa: ancho de lectura */
-.prosa {
-  max-width: var(--ancho-prosa);
-}
-
 .prosa > * + * {
-  margin-top: var(--esp-3);
-}
-
-.entrada {
-  font-size: var(--t-l);
-  line-height: 1.45;
-  max-width: var(--ancho-prosa);
-}
-
-.suave {
-  color: var(--c-suave);
-}
-
-/* Figura con pie */
-.figura {
-  margin: 0;
+  margin-top: 1em;
 }
 
 .figura figcaption {
-  margin-top: var(--esp-3);
-  max-width: var(--ancho-prosa);
-  font-size: var(--t-s);
+  max-width: 60ch;
+  margin: var(--esp-3) auto 0;
+  font-size: 1.05rem;
+  font-style: italic;
+  text-align: center;
   color: var(--c-suave);
-}
-
-/* Enlace con flecha: sin subrayado en reposo; al pasar por encima la flecha avanza. */
-.enlace-flecha {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4em;
-  text-decoration-color: transparent;
-}
-
-.enlace-flecha svg {
-  flex: none;
-  align-self: center;
 }
 
 .solo-claro {
@@ -331,7 +288,8 @@ main {
   display: var(--solo-oscuro);
 }
 
-.visualmente-oculto {
+.visualmente-oculto,
+.saltar:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -343,189 +301,85 @@ main {
   border: 0;
 }
 
-/* Cursor: una barra del color de acento tras la primera frase de la portada. */
-.cursor {
-  display: inline-block;
-  width: 0.09em;
-  height: 0.86em;
-  margin-left: 0.12em;
-  vertical-align: -0.06em;
-  border-radius: 1px;
-  background: var(--c-acento);
-}
+@media (max-width: 41.99rem) {
+  :root {
+    --t-xxl: clamp(1.875rem, 8.65vw, 3rem);
+  }
 
-/* Marca de verificación dibujada: el signo de la cabecera y las marcas de «Mi papel». */
-.tic {
-  flex: none;
-  overflow: visible;
-}
+  .titular {
+    margin-block: 0.7rem 1rem;
+  }
 
-.tic path {
-  fill: none;
-  stroke: var(--c-acento);
-  stroke-width: 2;
-  stroke-linecap: square;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-/*
- * Movimiento. Todo lo que sigue se apaga con `prefers-reduced-motion: reduce`.
- * La clase `mov` la pone el script de <head> (BaseLayout) solo si hay JavaScript, IntersectionObserver
- * y el usuario no ha pedido menos movimiento: sin ella no se oculta nada.
- */
-@keyframes aparece {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
+  .cabecera-pagina .entrada {
+    margin-top: 1rem;
+    padding-top: 1.5rem;
   }
 }
 
-@keyframes traza {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes dibuja {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes parpadea {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* Transición entre páginas (View Transitions): la saliente se apaga y la entrante sube un poco. */
-@keyframes pagina-sale {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes pagina-entra {
-  from {
-    opacity: 0;
-    transform: translateY(0.625rem);
+@media (max-width: 24rem) {
+  :root {
+    --margen: 1rem;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  a,
-  button,
-  summary {
-    transition:
-      color var(--dur-1) ease,
-      background-color var(--dur-1) ease,
-      text-decoration-color var(--dur-2) ease;
-  }
-
-  .enlace-flecha svg {
+  .enlace-flecha svg,
+  .boton svg {
     transition: transform var(--dur-2) var(--curva);
   }
 
-  .enlace-flecha:hover svg {
+  .enlace-flecha:is(:hover, :focus-visible) svg {
     transform: translateX(3px);
   }
 
-  .enlace-flecha[rel~='noopener']:hover svg {
+  .enlace-flecha[rel~='noopener']:is(:hover, :focus-visible) svg {
     transform: translate(2px, -2px);
   }
 
-  .cursor {
-    animation: parpadea 1.1s step-end 4;
-  }
-
-  /* Lo que aparece al entrar en pantalla: sube 12 px y gana opacidad. Los retardos los pone el script. */
-  .mov [data-aparece]:not(.visto, .bloque) {
-    opacity: 0;
-  }
-
-  .mov [data-aparece].visto:not(.inmediato, .bloque) {
-    animation: aparece var(--dur-4) var(--curva-entrada) var(--retardo, 0ms) both;
-  }
-
-  /* En un bloque se mueve el contenido y el filete se dibuja; el bloque en sí no se desplaza. */
-  .mov .bloque[data-aparece]:not(.visto) > * {
-    opacity: 0;
-  }
-
-  .mov .bloque[data-aparece]:not(.visto)::before {
-    transform: scaleX(0);
-  }
-
-  .mov .bloque[data-aparece].visto:not(.inmediato) > * {
-    animation: aparece var(--dur-4) var(--curva-entrada) calc(var(--retardo, 0ms) + 80ms) both;
-  }
-
-  .mov .bloque[data-aparece].visto:not(.inmediato)::before {
-    animation: traza 900ms var(--curva-entrada) var(--retardo, 0ms) both;
-  }
-
-  /* Las marcas de verificación se trazan cuando llega su fila. */
-  .mov [data-aparece]:not(.visto) .tic path {
-    stroke-dashoffset: 1;
-  }
-
-  .mov [data-aparece].visto:not(.inmediato) .tic path {
-    animation: dibuja 420ms ease-out calc(var(--retardo, 0ms) + 260ms) both;
-  }
-
-  /* Las barras de la evidencia crecen desde la izquierda cuando llega su dato. */
-  .mov [data-aparece].visto:not(.inmediato) .barra {
-    animation: traza 900ms var(--curva-entrada) calc(var(--retardo, 0ms) + 160ms) both;
-  }
-
-  /* Despliegue del resumen de un caso (<details>), donde el navegador sabe animar la altura. */
-  @supports (interpolate-size: allow-keywords) {
-    .despliegue {
-      interpolate-size: allow-keywords;
-    }
-
-    .despliegue::details-content {
-      block-size: 0;
-      opacity: 0;
-      overflow: clip;
-      transition:
-        block-size var(--dur-3) var(--curva),
-        opacity var(--dur-3) var(--curva),
-        content-visibility var(--dur-3) allow-discrete;
-    }
-
-    .despliegue[open]::details-content {
-      block-size: auto;
-      opacity: 1;
-    }
+  .boton:is(:hover, :focus-visible) svg {
+    transform: translateX(-3px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
   }
 }
 
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .boton {
+    border-color: ButtonText;
+  }
+}
+
 @media print {
   .cabecera-acciones,
   .nav,
-  .saltar {
+  .saltar,
+  .volver {
     display: none;
   }
 
-  .mov [data-aparece],
-  .mov .bloque[data-aparece] > * {
-    opacity: 1 !important;
-    animation: none !important;
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
   }
 
-  .mov .bloque[data-aparece]::before {
-    transform: none !important;
+  .foto,
+  figure {
+    break-inside: avoid;
   }
 }

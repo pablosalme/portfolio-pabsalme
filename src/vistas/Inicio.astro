@@ -3,7 +3,6 @@
 // Es un índice de pantalla y media: rol, nombre y una línea de hechos, dos datos en pares, los casos con una
 // línea cada uno y los enlaces al resto del sitio.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Contacto from '../components/Contacto.astro';
 import Flecha from '../components/Flecha.astro';
 import Foto from '../components/Foto.astro';
 import LineaCaso from '../components/LineaCaso.astro';
@@ -81,13 +80,6 @@ const datosEstructurados = {
             ))
           }
         </ul>
-      </div>
-    </section>
-
-    <section class="bloque bloque-denso" data-aparece id="contacto" aria-labelledby="t-contacto">
-      <h2 class="rotulo" id="t-contacto">{p.contacto}</h2>
-      <div class="bloque-cuerpo">
-        <Contacto />
       </div>
     </section>
   </div>
