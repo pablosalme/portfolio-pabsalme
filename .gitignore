@@ -2,6 +2,10 @@
 dist/
 .astro/
 
+# Maquetas locales, entornos de Blender y fotogramas de trabajo
+/mockups/
+__pycache__/
+
 # dependencias
 node_modules/
 

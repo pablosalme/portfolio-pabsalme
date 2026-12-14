@@ -15,6 +15,7 @@ function componer(pixeles: Uint8ClampedArray) {
 }
 
 function montar(escena: HTMLElement) {
+  const cartel = escena.querySelector('img')!;
   const boton = escena.querySelector('button')!;
   const lienzo = escena.querySelector('canvas')!;
   const video = document.createElement('video');
@@ -41,14 +42,20 @@ function montar(escena: HTMLElement) {
   const reposo = () => {
     jugando = false;
     video.cancelVideoFrameCallback(fotograma);
-    escena.removeAttribute('data-en-juego');
+    // Si el cartel no llegó, conservar la última pose dibujada en lugar de una imagen rota.
+    if (cartel.naturalWidth) escena.removeAttribute('data-lienzo');
   };
+
+  cartel.addEventListener('load', () => {
+    if (!jugando) escena.removeAttribute('data-lienzo');
+  }, { signal });
 
   const desmontar = () => {
     if (signal.aborted) return;
     eventos.abort();
     observador.disconnect();
     reposo();
+    escena.removeAttribute('data-lienzo');
     boton.hidden = true;
     video.pause();
     video.removeAttribute('src');
@@ -62,8 +69,8 @@ function montar(escena: HTMLElement) {
       const imagen = lectura.getImageData(0, 0, width, height * 2);
       componer(imagen.data);
       salida.putImageData(imagen, 0, 0, 0, 0, width, height);
-      if (!escena.hasAttribute('data-en-juego')) {
-        escena.setAttribute('data-en-juego', '');
+      if (!escena.hasAttribute('data-lienzo')) {
+        escena.setAttribute('data-lienzo', '');
         boton.hidden = false;
       }
       fotograma = video.requestVideoFrameCallback(pintar);

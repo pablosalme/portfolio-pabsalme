@@ -4,6 +4,7 @@ import Flecha from '../components/Flecha.astro';
 import Firma from '../components/Firma.astro';
 import Foto from '../components/Foto.astro';
 import LineaCaso from '../components/LineaCaso.astro';
+import Teclas from '../components/Teclas.astro';
 import { CONTACTO, SITIO } from '../consts';
 import { localeActual } from '../i18n/locale';
 import { alternativasInicio, rutaInicio, rutaPagina } from '../i18n/rutas';
@@ -32,6 +33,7 @@ const datosEstructurados = {
         <Firma />
         <div class="apoyo">
           <p class="frase">{p.frase}</p>
+          <Teclas locale={locale} />
         </div>
       </div>
       <div class="retrato">
@@ -81,18 +83,20 @@ const datosEstructurados = {
   }
 
   .apoyo {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(7.5rem, 16vw, 14.3rem);
+    gap: min(2vw, 2rem);
     align-items: end;
-    justify-content: space-between;
-    margin-top: clamp(1.3rem, 2.3vw, 2rem);
+    min-height: clamp(7.4rem, 12.5vw, 10.5rem);
+    margin-right: -3%;
   }
 
   .frase {
-    max-width: 35ch;
-    padding-bottom: clamp(2rem, 4vw, 3.8rem);
+    align-self: center;
+    max-width: 29ch;
     font: 500 clamp(1.4rem, 2.4vw, 2.125rem)/1.16 var(--fuente-base);
     letter-spacing: -0.036em;
-    text-wrap: balance;
+    text-wrap: pretty;
   }
 
   .retrato {
@@ -159,7 +163,7 @@ const datosEstructurados = {
   @container pagina (max-width: 44rem) {
     .presentacion {
       grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-      gap: 1.1rem 0.75rem;
+      gap: 1.1rem clamp(1rem, 4vw, 1.5rem);
       padding-top: 2.2rem;
     }
 
@@ -173,17 +177,25 @@ const datosEstructurados = {
     }
 
     .apoyo {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+      min-height: auto;
       margin: 0;
     }
 
     .frase {
       font-size: clamp(1.1rem, 4.9vw, 1.55rem);
-      padding-bottom: 1rem;
-      line-height: 1.18;
+      line-height: 1.19;
+      text-wrap: balance;
+    }
+
+    .apoyo :global(teclas-vivas) {
+      max-width: min(36vw, 11rem);
+      justify-self: start;
     }
 
     .retrato {
-      max-width: 12rem;
+      max-width: 14rem;
     }
   }
 

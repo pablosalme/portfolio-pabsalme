@@ -9,7 +9,7 @@ const accion = locale === 'es' ? 'Haz que las teclas choquen los cinco' : 'Make 
 
 <teclas-vivas>
   <img src="/media/teclas/reposo.webp" alt="" width="480" height="240" draggable="false" />
-  <button type="button" aria-label={accion} hidden>
+  <button type="button" aria-label={accion} title={accion} hidden>
     <canvas width="480" height="240" aria-hidden="true"></canvas>
   </button>
 </teclas-vivas>
@@ -64,8 +64,18 @@ const accion = locale === 'es' ? 'Haz que las teclas choquen los cinco' : 'Make 
     display: none;
   }
 
-  teclas-vivas:not([data-en-juego]) canvas,
-  teclas-vivas[data-en-juego] img {
+  teclas-vivas:not([data-lienzo]) canvas,
+  teclas-vivas[data-lienzo] img {
     visibility: hidden;
+  }
+
+  @media print {
+    button {
+      display: none;
+    }
+
+    teclas-vivas[data-lienzo] img {
+      visibility: visible;
+    }
   }
 </style>
