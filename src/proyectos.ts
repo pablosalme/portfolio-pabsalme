@@ -14,6 +14,3 @@ export const proyectosDe = async (locale: Locale): Promise<Proyecto[]> => {
     .sort((a, b) => a.data.orden - b.data.orden)
     .map((entrada) => ({ clave: entrada.id.slice(locale.length + 1), entrada }));
 };
-
-/** Número de orden con dos cifras: 01, 02… */
-export const dosCifras = (n: number): string => String(n).padStart(2, '0');

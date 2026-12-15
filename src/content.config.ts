@@ -34,9 +34,9 @@ const proyectos = defineCollection({
     titulo: z.string().min(1),
     /** Qué es, en pocas palabras. */
     subtitulo: z.string().min(1),
-    /** Lo que se descubrió al hacerlo, para el índice, el caso siguiente y la tarjeta OG. */
+    /** Lo que se descubrió al hacerlo, para el enlace al caso siguiente y la tarjeta OG. */
     hallazgo: z.string().min(1).max(110),
-    /** Resumen de una línea: entradilla, meta description e imagen OG. */
+    /** Descripción de la página y entradilla por defecto. */
     resumen: z.string().min(1).max(160),
     /** El titular admite un solo trazo. La apertura usa «problema» y el cierre, el cuerpo Markdown. */
     cronica: z.object({
