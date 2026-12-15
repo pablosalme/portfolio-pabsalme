@@ -1,0 +1,160 @@
+---
+import type { Locale } from '../i18n/rutas';
+
+interface Props {
+  empresas: (keyof typeof fichas)[];
+  locale: Locale;
+}
+
+const { empresas, locale } = Astro.props;
+const fichas = {
+  caredesk: { nombre: 'CareDesk Soluciones', archivo: 'caredesk.png', ancho: 201, alto: 143, fechas: '2020–2021' },
+  phonecloud: { nombre: 'PhoneCloud', archivo: 'phonecloud.jpg', ancho: 352, alto: 243, fechas: '2021' },
+  siemens: { nombre: 'Siemens', archivo: 'siemens.png', ancho: 490, alto: 65, fechas: '2023–2024' },
+  sumakey: { nombre: 'SumaKey', archivo: 'sumakey.webp', ancho: 200, alto: 200, fechas: '2025–2026' },
+  soltec: { nombre: 'Soltec', archivo: 'soltec.svg', ancho: 179, alto: 38, fechas: locale === 'es' ? '2026–hoy' : '2026–today' },
+};
+---
+
+<div class="empresas">
+  <ul role="list">
+    {
+      empresas.map((id) => {
+        const { nombre, archivo, ancho, alto, fechas } = fichas[id];
+        return (
+          <li data-empresa={id}>
+            <span class="marca">
+              <img
+                src={`/media/empresas/${archivo}`}
+                alt={id === 'sumakey' ? '' : nombre}
+                width={ancho}
+                height={alto}
+                loading="lazy"
+                decoding="async"
+              />
+              {id === 'sumakey' && <b>{nombre}</b>}
+            </span>
+            <span>{fechas}</span>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .empresas {
+    container: empresas / inline-size;
+    margin-block: 0.75rem;
+  }
+
+  /* El mismo papel que en el retrato mantiene legibles las marcas en ambos temas. */
+  ul {
+    isolation: isolate;
+    max-width: 40rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--radio);
+    list-style: none;
+    color: var(--noche);
+    background: var(--crema);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
+    gap: 0.35rem 0.7rem;
+    align-items: center;
+    padding-block: 0.45rem;
+    text-align: center;
+    font: 500 0.84rem/1.35 var(--fuente-mono);
+    letter-spacing: -0.035em;
+  }
+
+  li + li {
+    border-top: 1px dashed rgb(25 42 175 / 28%);
+  }
+
+  .marca {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 3.25rem;
+  }
+
+  img {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  /* El original registrado de PhoneCloud tiene fondo blanco. */
+  [data-empresa='phonecloud'] img {
+    mix-blend-mode: multiply;
+  }
+
+  /* El PNG de prensa reserva 76 de sus 490 píxeles a la derecha del texto. */
+  [data-empresa='siemens'] img {
+    max-width: 86%;
+    translate: 7.75% 0;
+  }
+
+  li:only-child {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+
+  li:only-child .marca {
+    width: min(8.25rem, 100%);
+    height: 2.25rem;
+  }
+
+  [data-empresa='sumakey'] img {
+    width: 1.8rem;
+  }
+
+  b {
+    font: 700 1.1rem/1.1 var(--fuente-base);
+    letter-spacing: -0.045em;
+    overflow-wrap: normal;
+  }
+
+  /* Según el espacio de la nota al margen, las fechas van al lado o debajo. */
+  @container empresas (width < 11.5rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container empresas (min-width: 17.5rem) {
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-inline: 0;
+    }
+
+    ul:has(> li:only-child) {
+      max-width: 22rem;
+    }
+
+    li:only-child {
+      grid-column: 1 / -1;
+    }
+
+    li:not(:only-child) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li:not(:only-child) .marca {
+      padding-inline: 0.45rem;
+    }
+
+    li + li {
+      border-top: 0;
+      border-left: 1px dashed rgb(25 42 175 / 28%);
+    }
+  }
+</style>
