@@ -267,10 +267,13 @@ const carrera = clave === 'suscripciones-ia';
   }
 
   .fotogramas img {
-    width: 116%;
+    /* Firefox debe reservar la proporción 4:5 de la foto sin contar el marco. */
+    --marco: 0.375rem;
+    box-sizing: content-box;
+    width: calc(116% - 2 * var(--marco));
     max-width: none;
     height: auto;
-    border: 0.38rem solid var(--crema);
+    border: var(--marco) solid var(--crema);
     outline: 1px solid #1115471a;
     background: var(--crema);
     box-shadow: 0 0.2rem 0.35rem #090c322e, 0 0.6rem 1rem -0.3rem #14154329;
@@ -438,7 +441,7 @@ const carrera = clave === 'suscripciones-ia';
     }
 
     .fotogramas img {
-      border-width: 3px;
+      --marco: 3px;
     }
   }
 
