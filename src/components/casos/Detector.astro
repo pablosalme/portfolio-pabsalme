@@ -110,7 +110,8 @@ const series = [
     inset: 0;
     width: 100%;
     height: 100%;
-    scroll-margin-block: 2rem;
+    /* En Firefox también debe caber la opción que ocupa dos líneas al ampliar el texto. */
+    scroll-margin-block: 4rem;
     opacity: 0;
     margin: 0;
     z-index: 1;
