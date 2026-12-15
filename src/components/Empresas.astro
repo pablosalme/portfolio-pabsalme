@@ -88,6 +88,14 @@ const fichas = {
     height: auto;
     max-height: 100%;
     object-fit: contain;
+    font: 500 0.8rem/1.2 var(--fuente-base);
+    overflow-wrap: normal;
+  }
+
+  /* El nombre alternativo puede aprovechar toda la celda si falla la imagen. */
+  li:not(:only-child) img {
+    width: 100%;
+    height: 100%;
   }
 
   /* El original registrado de PhoneCloud tiene fondo blanco. */
