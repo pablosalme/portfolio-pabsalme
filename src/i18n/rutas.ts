@@ -29,6 +29,9 @@ export const SLUGS: Record<string, Record<Locale, string>> = {
   orquestadores: { es: 'orquestadores', en: 'orchestrators' },
   'panel-agentes': { es: 'panel-agentes', en: 'panel-agentes' },
   'editor-video': { es: 'editor-video', en: 'video-editor' },
+  kindle: { es: 'kindle', en: 'kindle' },
+  sumakey: { es: 'sumakey', en: 'sumakey' },
+  'suscripciones-ia': { es: 'suscripciones-ia', en: 'ai-subscriptions' },
 };
 
 const BASE_PROYECTOS: Record<Locale, string> = { es: '/proyectos/', en: '/en/projects/' };

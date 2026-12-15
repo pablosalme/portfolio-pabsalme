@@ -3,8 +3,18 @@ titulo: "Orchestrator system and Supervisor"
 subtitulo: "One coordinating agent per project and a daily audit"
 hallazgo: "A rule banned an expensive reasoning mode and switched it on just by naming it."
 resumen: "I had one AI orchestrator per project, a single rules file and a Supervisor that ran daily audits. Only decisions I had to make reached me."
-orden: 3
+orden: 6
 fecha: 2026-11-16
+cronica:
+  antes: "I banned it."
+  trazo: "It turned on."
+  entrada: "I set a rule to keep agents from using an expensive reasoning mode. Just reading its name switched it on. And I’d put the name in the rule."
+  apertura:
+    margen: "The rules"
+    titulo: "The instruction was the bug."
+  cierre:
+    margen: "Retirement"
+    titulo: "Back to delegating directly."
 stack:
   - "T3 Code with MCP tools: delegate_task, t3_thread_send, t3_thread_list and t3_pending_request"
   - "Opus 5.5 by default"
@@ -16,7 +26,8 @@ stack:
   - "Supervisor with a dashboard and a scheduled daily audit"
 problema:
   - "I kept playing messenger between agents. With so many conversations open, I had to start each new session by explaining what we’d decided in the last one."
-  - "I tried giving each project a coordinator and having a Supervisor check on them daily. I retired that setup on 12 December 2026. I still delegate tasks, now directly."
+  - "I designed a system with a coordinator for each project and a Supervisor to review them daily. I decided on the rules, which model did each job and which projects were in or out."
+  - "The Supervisor spotted the word that activated the expensive mode. The rule was rewritten and twelve files were cleaned up that same day. The next search returned zero matches."
 papel:
   - "I designed the system and its rules."
   - "I made the decisions that changed the outcome, from which model did each job to which projects entered or left the system."
@@ -84,4 +95,12 @@ limites:
 enlaces:
   - etiqueta: "Why I retired the orchestrators (in Spanish)"
     url: "https://x.com/pabsalme/status/2131864169008034074"
+  - etiqueta: "What I learned from delegating directly"
+    url: "https://x.com/pabsalme/status/2132176621146657244"
 ---
+
+On 6 December I had thirteen orchestrators and a Supervisor. A one-line request took 220.6 seconds and 24 calls, 11 from the coordinator and 13 from the agent doing the work.
+
+I retired the system on 12 December. When I asked directly that day, it took 164.0 seconds and 12 calls. I had one run per setup, different conversation histories and a slow search in one of the runs. That leaves me with too little to pin the difference on the coordinator or estimate a daily saving.
+
+I still delegate. I now go straight to the agent doing the work.

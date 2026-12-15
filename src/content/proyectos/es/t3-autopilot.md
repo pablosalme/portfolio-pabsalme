@@ -5,8 +5,18 @@ hallazgo: "Me fundí la cuota de un plan en tres minutos."
 resumen: "Quería que los agentes eligieran el modelo adecuado para cada tarea. Tuve que distinguir entre agotar la cuota y un fallo del proveedor."
 repo: "https://github.com/pablosalme/t3-autopilot"
 repoPublico: true
-orden: 2
+orden: 7
 fecha: 2026-11-19
+cronica:
+  antes: "Me duró"
+  trazo: "tres minutos."
+  entrada: "Eso tardé en fundirme la cuota de un plan pequeño. Quería que el agente eligiera bien el modelo. Para eso hacía falta que supiera qué plan tenía."
+  apertura:
+    margen: "La elección"
+    titulo: "¿Se ha caído o me he quedado sin cuota?"
+  cierre:
+    margen: "La entrega"
+    titulo: "¿Y acertaba con el modelo?"
 stack:
   - "TypeScript"
   - "Servidor MCP por stdio (@modelcontextprotocol/sdk)"
@@ -16,8 +26,8 @@ stack:
   - "GitHub Actions en Linux, macOS y Windows"
   - "npm"
 problema:
-  - "Cada vez que delegaba una tarea tenía que decidir qué modelo usar y cuánto dejarle razonar. Una vez agoté en tres minutos un plan con muy poca cuota."
-  - "Me hice un servidor MCP que recomendaba un modelo y un nivel de esfuerzo según la tarea y mis suscripciones. Lo desconecté el 23 de noviembre de 2026. El código sigue en GitHub y el paquete en npm."
+  - "Cada vez que delegaba una tarea tenía que decidir qué modelo usar y cuánto dejarle razonar. Me hice un servidor MCP que me recomendaba las dos cosas."
+  - "Si el proveedor fallaba, tenía un problema. Si ya me había gastado la cuota del plan, tenía otro. A raíz de aquellos tres minutos, el recomendador empezó a tener en cuenta mis perfiles de suscripción y a distinguir «no disponible» de «fallo»."
 papel:
   - "Identifiqué el problema: elegir a ojo el modelo y el esfuerzo de cada subtarea."
   - "Definí el producto y lo que queda fuera."
@@ -75,3 +85,9 @@ enlaces:
   - etiqueta: "Release v0.2.0"
     url: "https://github.com/pablosalme/t3-autopilot/releases/tag/v0.2.0"
 ---
+
+Definí el producto, dirigí a los agentes que escribieron, revisaron y probaron el código, y validé cada entrega. Lo publiqué en npm y lo amplié a T3 Code, herdr y Orca. La prueba con un modelo real en Orca quedó sin terminar.
+
+El servidor registró 96 delegaciones reales entre el 19 y el 23 de noviembre. Sé cuántas veces lo usé. Para saber si eligió bien en cada una habría que comprobar el resultado de esas recomendaciones.
+
+Lo desconecté el 23 de noviembre de 2026. El código sigue en GitHub y el paquete en npm.

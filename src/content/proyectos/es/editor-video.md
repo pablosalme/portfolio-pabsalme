@@ -5,6 +5,16 @@ hallazgo: "El error absoluto medio bajó de 43,2 a 19,1\u00A0ms. En 7 de las 21 
 resumen: "Me hice un editor para pasar de OBS a un MP4 con subtítulos. Probé una herramienta para transcribir y otra para decidir cuándo sale cada palabra."
 orden: 4
 fecha: 2026-11-23
+cronica:
+  antes: "¿Y la palabra"
+  trazo: "catorce?"
+  entrada: "En la séptima palabra, el error de sincronía bajó de 147 a 3 ms. Si te enseño solo esa, el alineador sale estupendo. Quedan otras veinte."
+  apertura:
+    margen: "Los subtítulos"
+    titulo: "Una herramienta para cada cosa."
+  cierre:
+    margen: "El montaje"
+    titulo: "El último pase me toca a mí."
 stack:
   - "Python"
   - "ffmpeg con libass y VideoToolbox"
@@ -13,8 +23,9 @@ stack:
   - "Apple Vision"
   - "HyperFrames sobre Node, con 16 efectos"
 problema:
-  - "De cada grabación en bruto de OBS quiero un único MP4 final, en reel (1080×1920) o en formato YouTube (1920×1080), sin borradores intermedios."
-  - "Un kit de edición ajeno era lento, desfasaba los subtítulos y no tenía mi estilo."
+  - "Probé un kit de edición que iba lento, me desfasaba los subtítulos y no tenía mi estilo. Al hacerme mi propio editor separé dos preguntas. ¿Qué palabra he dicho? ¿En qué momento he empezado a decirla?"
+  - "Dejé la transcripción en manos de ElevenLabs Scribe. Luego pasé el texto y el audio a Montreal Forced Aligner para que situara cada palabra. Comparé los tiempos de ambos con una referencia acústica automática."
+  - "En la palabra catorce, el error pasó de 5 a 35 ms. En el conjunto de la toma, la media bajó de 43,2 a 19,1 ms. Bajó en doce palabras, se quedó igual en dos y subió en siete."
 papel:
   - "Definí los requisitos, la marca (2026-11-23) y cuatro estilos propios."
   - "Dirigí la investigación previa: 7 informes y una síntesis."
@@ -102,3 +113,7 @@ limites:
   - "El repositorio es privado y el historial no cubre el desarrollo inicial."
   - "Todavía no hay vídeos de muestra publicados."
 ---
+
+Monté la grabación en OBS con una cámara 4K, la pantalla y el micro. Quería que el editor me devolviera un único MP4, en vertical para un reel (1080×1920) o en horizontal para YouTube (1920×1080), sin borradores intermedios.
+
+Definí cuatro estilos y dirigí a los agentes de Claude Code que escribieron el editor. El motor revisa la sincronía, los chasquidos y hasta dónde puede llegar el texto. Luego veo el resultado. Cada corrección que hago pasa a ser una regla para el siguiente montaje.
