@@ -262,9 +262,12 @@ const es = {
     ],
   },
   noEncontrada: {
-    titulo: 'Página no encontrada',
-    texto: 'La dirección no existe o se ha movido.',
+    tituloPagina: 'Página no encontrada',
+    ilustracion: 'Dos cuatros intentan orientar a un cero despistado.',
+    titulo: '¿Tú también?',
+    texto: 'Son tres y tampoco han encontrado la página.',
     volver: 'Volver al inicio',
+    proyectos: 'Ver proyectos',
   },
   pie: { volver: 'Volver arriba' },
 };
@@ -494,9 +497,12 @@ const en: Textos = {
     ],
   },
   noEncontrada: {
-    titulo: 'Page not found',
-    texto: 'This address does not exist or has moved.',
-    volver: 'Back to the home page',
+    tituloPagina: 'Page not found',
+    ilustracion: 'Two fours try to give a lost zero directions.',
+    titulo: 'You too?',
+    texto: 'There are three of them and they couldn’t find the page either.',
+    volver: 'Back home',
+    proyectos: 'View projects',
   },
   pie: { volver: 'Back to top' },
 };
