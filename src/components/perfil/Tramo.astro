@@ -20,6 +20,7 @@ const { id, titulo, fecha, nota, abierta = false } = Astro.props;
     <div class="cuerpo"><slot /></div>
   </div>
   <div class="margen">
+    <slot name="empresas" />
     {
       nota ? (
         <details open={abierta}>
