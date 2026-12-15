@@ -567,6 +567,13 @@ const carrera = clave === 'suscripciones-ia';
     }
   }
 
+  /* Mantener juntos el número y la palabra subrayada aun con el texto ampliado. */
+  @container pagina (max-width: 12rem) {
+    #editor-video h3 {
+      font-size: min(1.45rem, 12cqi);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .linea:has(.caso:hover, .caso:focus-visible) .leer :global(svg) {
       transform: translateX(3px);

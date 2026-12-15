@@ -139,13 +139,14 @@ const series = [
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .grupo-lentes input:focus-visible + span {
+  /* WebKit deja de aplicar :focus-visible al cambiar de opción con las flechas. */
+  .grupo-lentes input:focus + span {
     outline: 3px solid var(--c-foco);
     outline-offset: 3px;
     z-index: 2;
     position: relative;
   }
-  .grupo-lentes label:has(:focus-visible) {
+  .grupo-lentes label:focus-within {
     z-index: 2;
   }
   .descripcion-prueba {
