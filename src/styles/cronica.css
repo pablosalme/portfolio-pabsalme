@@ -47,7 +47,7 @@
 
 .cronica :where(h1, h2, h3) {
   word-break: normal;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   hyphens: manual;
 }
 :where(.cronica) .al-indice,
@@ -280,17 +280,7 @@
 
 /* También caben los titulares cuando se amplía solo el texto en un móvil estrecho. */
 @container pagina (width < 20rem) {
-  .cronica .cab-cronica.contenedor h1 {
-    font-size: min(2.7rem, 17.1vw);
-    overflow-wrap: anywhere;
-  }
-
   .cronica :is(.pliego, .margen-cronica) h2 {
     font-size: min(1.93rem, 12.5vw);
-    overflow-wrap: anywhere;
-  }
-
-  .cronica .notas h3 {
-    overflow-wrap: anywhere;
   }
 }

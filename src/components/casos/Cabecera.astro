@@ -378,6 +378,14 @@ const destino = destinos[clave];
     }
   }
 
+  /* Si se amplía solo el texto, el titular aún tiene que caber en la pantalla. */
+  @container pagina (width < 14rem) {
+    .cab-cronica.contenedor h1 {
+      font-size: 17.1vw;
+      hyphens: auto;
+    }
+  }
+
   @media print {
     .cab-cronica {
       break-inside: avoid;

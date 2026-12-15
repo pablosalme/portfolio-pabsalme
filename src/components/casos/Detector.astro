@@ -173,13 +173,16 @@ const series = [
     transform: rotate(0.9deg);
   }
   .papel-falso {
+    /* Al aumentar el interlineado se encoge la esquina, sin tapar la extensión. */
+    --doblez-x: clamp(10%, 100% - 3.3lh, 21%);
+    --doblez-y: clamp(8%, 100% - 3.8lh, 23%);
     position: absolute;
     inset: 0;
     display: grid;
     place-content: center;
     text-align: center;
     padding-top: 0.35em;
-    clip-path: polygon(0 0, 79% 0, 100% 23%, 100% 100%, 0 100%);
+    clip-path: polygon(0 0, calc(100% - var(--doblez-x)) 0, 100% var(--doblez-y), 100% 100%, 0 100%);
     background: var(--c-acento);
     color: var(--c-fondo);
     font: 650 clamp(0.67rem, 3.37cqi, 1.25rem)/1.045 var(--fuente-base);
@@ -191,8 +194,8 @@ const series = [
     position: absolute;
     top: 0;
     right: 0;
-    width: 21%;
-    height: 23%;
+    width: var(--doblez-x);
+    height: var(--doblez-y);
     background: var(--c-fondo);
     opacity: 0.72;
     clip-path: polygon(0 0, 0 100%, 100% 100%);

@@ -101,6 +101,7 @@ const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor
   }
 
   .dato-cifra {
+    container-type: inline-size;
     display: grid;
     align-content: start;
     gap: 0.25rem;
@@ -108,7 +109,7 @@ const datos = lista.map((dato) => ({ ...dato, par: barras(dato.antes, dato.valor
 
   .dato-valor {
     color: var(--c-acento);
-    font-size: clamp(1.6rem, 3vw, 2rem);
+    font-size: min(clamp(1.6rem, 3vw, 2rem), 16cqi);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
