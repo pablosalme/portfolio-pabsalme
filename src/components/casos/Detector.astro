@@ -81,6 +81,7 @@ const series = [
 <style>
   /* El reverso de cada fichero. Tres secuencias ficticias, sin datos de una sesión. */
   .ensayo-bucle {
+    container: ensayo / inline-size;
     display: grid;
     gap: 1.55rem;
     margin-block: 1.8rem;
@@ -154,7 +155,8 @@ const series = [
   .papeles {
     container: papel / inline-size;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    /* Hasta cinco ficheros por fila, dejando espacio para leer cada cambio. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17%, 3.2rem)), 1fr));
     gap: clamp(0.65rem, 1.3vw, 1.25rem) min(2.4%, 1rem);
     padding: 1.9rem 2px 2.2rem;
   }
@@ -279,19 +281,12 @@ const series = [
       font-size: 0.94rem;
       padding: 0.46rem 0.38rem;
     }
-    .papel-giro {
-      aspect-ratio: 0.86;
-    }
     .papeles {
       padding-block: 1.2rem 1.5rem;
       gap: 0.65rem 0.36rem;
     }
     .papel-falso.cara-b {
       border-width: 1.5px;
-    }
-    .papel-falso code {
-      white-space: normal;
-      text-wrap: balance;
     }
     .lectura p {
       min-height: 4.2em;
@@ -334,6 +329,26 @@ const series = [
     }
     .papel-falso code {
       font-size: 1em;
+    }
+  }
+  @container ensayo (width < 18rem) {
+    .grupo-lentes {
+      flex-direction: column;
+    }
+    .grupo-lentes label {
+      flex: auto;
+    }
+    .grupo-lentes label + label {
+      margin: -1px 0 0;
+    }
+  }
+  @container papel (width < 30rem) {
+    .papel-giro {
+      aspect-ratio: 0.86;
+    }
+    .papel-falso code {
+      white-space: normal;
+      text-wrap: balance;
     }
   }
   @media (forced-colors: active) {

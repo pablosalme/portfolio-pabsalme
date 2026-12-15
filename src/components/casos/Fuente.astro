@@ -15,7 +15,11 @@ const corte = etiqueta.lastIndexOf(' ') + 1;
 
 <style>
   span {
-    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
+    text-decoration: inherit;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 
   a :global(svg) {

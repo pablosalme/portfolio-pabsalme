@@ -270,17 +270,19 @@
   }
 }
 
+/* Si el espaciado de lectura alarga el subrayado, dejarlo partir entre palabras. */
+.cronica h1 .marca-tinta {
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 /* También caben los titulares cuando se amplía solo el texto en un móvil estrecho. */
 @container pagina (width < 20rem) {
   .cronica .cab-cronica.contenedor h1 {
     font-size: min(2.7rem, 17.1vw);
     overflow-wrap: anywhere;
-  }
-
-  .cronica h1 .marca-tinta {
-    max-width: 100%;
-    white-space: normal;
-    text-wrap: balance;
   }
 
   .cronica :is(.pliego, .margen-cronica) h2 {

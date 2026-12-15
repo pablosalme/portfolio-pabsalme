@@ -77,7 +77,7 @@ evidencia:
       etiqueta: "lessons recorded"
       nota: "121 of them confirmed."
       mide: "Errors that were caught and written down so they would not be repeated."
-      noMide: "That they would not happen again. The third failure above was a repeat."
+      noMide: "That they would not happen again. One orchestrator repeatedly skipped reading its state at the start of a turn."
     - valor: "13"
       etiqueta: "days audited"
       nota: "From 2026-11-20 to 2026-12-05, out of 21 days running (since 2026-11-16)."

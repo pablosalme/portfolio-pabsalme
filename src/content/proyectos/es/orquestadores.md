@@ -77,7 +77,7 @@ evidencia:
       etiqueta: "lecciones registradas"
       nota: "121 de ellas confirmadas."
       mide: "Errores detectados y escritos para no repetirlos."
-      noMide: "Que no se repitieran. El tercer fallo de arriba fue una reincidencia."
+      noMide: "Que no se repitieran. Un orquestador volvió a saltarse la lectura de su estado al empezar el turno."
     - valor: "13"
       etiqueta: "días auditados"
       nota: "Del 2026-11-20 al 2026-12-05, de 21 días en marcha (desde el 2026-11-16)."
