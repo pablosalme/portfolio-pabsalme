@@ -1,4 +1,5 @@
 ---
+import TarjetaSellos from '../TarjetaSellos.astro';
 import { cronicas } from '../../i18n/casos';
 import type { Locale } from '../../i18n/rutas';
 
@@ -12,7 +13,7 @@ const iniciales = 3;
 ---
 
 <figure class="ticket">
-  <tarjeta-sellos data-iniciales={iniciales}>
+  <TarjetaSellos inicial={iniciales}>
     <div class="papel" aria-hidden="true">
       <div class="sombra"></div>
       <div class="bono">
@@ -33,7 +34,7 @@ const iniciales = 3;
         <div class="puntos">
           {
             [1, 2, 3, 4, 5].map((n) => (
-              <div class:list={['circulo', { marcado: n <= iniciales }]}>
+              <div class:list={['sello', { tinta: n <= iniciales }]}>
                 {n}
                 <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
                   <circle cx="50" cy="50" r="44" stroke-width="4.3" stroke-dasharray="79 1 11 .8 186" />
@@ -41,7 +42,7 @@ const iniciales = 3;
                   <path d="M25 42h40v12c0 12-7 19-20 19S25 64 25 54zM65 45C83 40 86 61 64 62" stroke-linejoin="round" stroke-width="4.8" />
                   <path d="M21 71q25 12 52 0 M39 33q-5-3 0-7t0-6m12 13q-4-3 1-7t0-6" stroke-width="4" stroke-linecap="round" />
                 </svg>
-                {n > iniciales && <span class="mango"><b></b></span>}
+                {n > iniciales && <span class="tampon"><b></b></span>}
               </div>
             ))
           }
@@ -49,42 +50,14 @@ const iniciales = 3;
       </div>
     </div>
     <div class="panel">
-      <output aria-live="polite" aria-atomic="true"><span>{iniciales}</span> {t.cuenta}</output>
-      <button type="button" data-estampar={t.estampar} data-reiniciar={t.reiniciar} hidden>
-        {t.estampar}
+      <output aria-live="polite" aria-atomic="true"><span data-cuenta>{iniciales}</span> {t.cuenta}</output>
+      <button type="button" hidden>
+        <span class="normal">{t.estampar}</span><span class="premio">{t.reiniciar}</span>
       </button>
     </div>
-  </tarjeta-sellos>
+  </TarjetaSellos>
   <figcaption>{t.pie}</figcaption>
 </figure>
-
-<script>
-  class TarjetaSellos extends HTMLElement {
-    connectedCallback() {
-      const boton = this.querySelector('button')!;
-      const papel = this.querySelector<HTMLElement>('.papel')!;
-      const puntos = this.querySelectorAll('.circulo');
-      const cuenta = this.querySelector('output span')!;
-      boton.onclick = () => {
-        const reiniciar = Number(cuenta.textContent) === puntos.length;
-        const total = reiniciar ? Number(this.dataset.iniciales) : Number(cuenta.textContent) + 1;
-        puntos.forEach((punto, i) => {
-          punto.classList.toggle('marcado', i < total);
-          punto.toggleAttribute('data-sella', !reiniciar && i === total - 1);
-        });
-        papel.classList.toggle('presion', !reiniciar);
-        cuenta.textContent = String(total);
-        boton.textContent = (total === puntos.length ? boton.dataset.reiniciar : boton.dataset.estampar)!;
-      };
-      papel.onanimationend = (evento) => {
-        if (evento.target === papel) papel.classList.remove('presion');
-      };
-      boton.hidden = false;
-    }
-  }
-
-  if (!customElements.get('tarjeta-sellos')) customElements.define('tarjeta-sellos', TarjetaSellos);
-</script>
 
 <style>
   .ticket {
@@ -92,10 +65,6 @@ const iniciales = 3;
     container: ticket / inline-size;
     padding-top: 0.9rem;
     isolation: isolate;
-  }
-
-  tarjeta-sellos {
-    display: block;
   }
 
   .papel {
@@ -182,7 +151,7 @@ const iniciales = 3;
     padding: 4.3cqi 5cqi;
     border-radius: 0 0 2.85cqi 2.85cqi;
   }
-  .circulo {
+  .sello {
     position: relative;
     display: grid;
     place-items: center;
@@ -195,14 +164,14 @@ const iniciales = 3;
     isolation: isolate;
     color: #505371;
   }
-  .circulo::before {
+  .sello::before {
     content: '';
     position: absolute;
     inset: 0.65cqi;
     border: 0.28cqi dashed #646a8c;
     border-radius: 50%;
   }
-  .circulo svg {
+  .sello svg {
     position: absolute;
     inset: 0;
     color: var(--azul);
@@ -212,37 +181,37 @@ const iniciales = 3;
     transform: rotate(var(--angulo));
     overflow: visible;
   }
-  .marcado {
+  .tinta {
     font-size: 0;
   }
-  .marcado::before {
+  .tinta::before {
     opacity: 0;
   }
-  .marcado svg {
+  .tinta svg {
     opacity: 1;
   }
-  .circulo:nth-child(1) {
+  .sello:nth-child(1) {
     --angulo: -12deg;
   }
-  .circulo:nth-child(2) {
+  .sello:nth-child(2) {
     --angulo: 12deg;
   }
-  .circulo:nth-child(3) {
+  .sello:nth-child(3) {
     --angulo: -21deg;
   }
-  .circulo:nth-child(4) {
+  .sello:nth-child(4) {
     --angulo: 4deg;
   }
-  .circulo:nth-child(5) {
+  .sello:nth-child(5) {
     --angulo: 17deg;
   }
-  .circulo:nth-child(1) svg {
+  .sello:nth-child(1) svg {
     inset: 0.3cqi 0 0 -0.22cqi;
   }
-  .circulo:nth-child(3) svg {
+  .sello:nth-child(3) svg {
     inset: -0.37cqi 0 0 0.07cqi;
   }
-  .mango {
+  .tampon {
     position: absolute;
     z-index: 4;
     width: 108%;
@@ -254,8 +223,8 @@ const iniciales = 3;
     visibility: hidden;
     filter: drop-shadow(0.08cqi 0.75cqi 0.3cqi #0005);
   }
-  .mango::before,
-  .mango::after {
+  .tampon::before,
+  .tampon::after {
     content: '';
     position: absolute;
     left: 25%;
@@ -270,7 +239,7 @@ const iniciales = 3;
       inset 0 -0.45cqi 0.75cqi #8e200888,
       inset 0.3cqi 0.25cqi 0.35cqi #fff5;
   }
-  .mango::after {
+  .tampon::after {
     top: 32%;
     left: 36%;
     width: 28%;
@@ -280,7 +249,7 @@ const iniciales = 3;
     box-shadow: none;
     background: linear-gradient(90deg, #ae270e, #ff8056 27%, #ee491d 62%, #8d240b);
   }
-  .mango b {
+  .tampon b {
     position: absolute;
     left: 2%;
     bottom: 0;
@@ -293,7 +262,7 @@ const iniciales = 3;
       0 0.47cqi 0 #de4b25,
       0 0.85cqi 0 #131b5e;
   }
-  .mango b:after {
+  .tampon b:after {
     position: absolute;
     content: '';
     left: 0;
@@ -304,20 +273,20 @@ const iniciales = 3;
     z-index: -2;
     background: radial-gradient(ellipse at center, #101a74 30%, #4a68e9 59%, #94a8ff 75%);
   }
-  .papel [data-sella] {
+  .papel .nuevo {
     z-index: 3;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .papel [data-sella] .mango {
+    .papel .nuevo .tampon {
       animation: tampon 580ms both;
     }
-    .papel [data-sella] svg {
+    .papel .nuevo svg {
       animation: huella 580ms both;
     }
-    .papel [data-sella]:before {
+    .papel .nuevo:before {
       animation: circulo 580ms both;
     }
-    .papel.presion {
+    .papel:has(.nuevo) {
       animation: ceder 580ms both;
     }
     @keyframes tampon {

@@ -1,0 +1,69 @@
+---
+interface Props {
+  inicial: number;
+  descripcion?: string;
+}
+
+const { inicial, descripcion, ...atributos } = Astro.props;
+---
+
+<tarjeta-sellos
+  {...atributos}
+  data-inicial={inicial}
+  role={descripcion ? 'group' : undefined}
+  aria-label={descripcion}
+>
+  <slot />
+</tarjeta-sellos>
+
+<script>
+  // Inicio y la crónica de SumaKey dibujan tarjetas distintas. Cada instancia
+  // guarda su cuenta en el DOM y conserva el estado si el router la vuelve a conectar.
+  class TarjetaSellos extends HTMLElement {
+    private readonly reducido = matchMedia('(prefers-reduced-motion: reduce)');
+    private readonly parar = () => this.querySelector('.nuevo')?.classList.remove('nuevo');
+
+    connectedCallback() {
+      const boton = this.querySelector('button')!;
+      const cuenta = this.querySelector('[data-cuenta]')!;
+      const sellos = this.querySelectorAll('.sello');
+      const inicial = Number(this.dataset.inicial);
+      boton.onclick = () => {
+        const actual = Number(cuenta.textContent);
+        const total = actual === sellos.length ? inicial : actual + 1;
+        this.classList.toggle('llena', total === sellos.length);
+        cuenta.textContent = String(total);
+        sellos.forEach((sello, i) => {
+          sello.classList.toggle('tinta', i < total);
+          sello.classList.toggle('nuevo', i === actual && !this.reducido.matches);
+        });
+      };
+      this.onanimationend = (evento) => {
+        if (evento.target instanceof Element && evento.target.matches('.tampon')) {
+          evento.target.parentElement?.classList.remove('nuevo');
+        }
+      };
+      // Si cambia la preferencia antes del primer fotograma, no se emite animationend.
+      this.reducido.addEventListener('change', this.parar);
+      boton.hidden = false;
+    }
+
+    disconnectedCallback() {
+      this.reducido.removeEventListener('change', this.parar);
+      this.parar();
+    }
+  }
+
+  if (!customElements.get('tarjeta-sellos')) customElements.define('tarjeta-sellos', TarjetaSellos);
+</script>
+
+<style>
+  tarjeta-sellos {
+    display: block;
+  }
+
+  tarjeta-sellos:not(.llena) :global(.premio),
+  .llena :global(.normal) {
+    display: none;
+  }
+</style>

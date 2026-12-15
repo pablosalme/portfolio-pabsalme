@@ -1,4 +1,5 @@
 ---
+import TarjetaSellos from './TarjetaSellos.astro';
 import { SELLOS } from '../i18n/indice';
 import type { Locale } from '../i18n/rutas';
 
@@ -11,7 +12,7 @@ const inicial = 3;
 const giros = [-12, 6, -18, 8, -9];
 ---
 
-<sellos-inicio role="group" aria-label={t.descripcion} data-inicial={inicial}>
+<TarjetaSellos inicial={inicial} descripcion={t.descripcion}>
   <div class="papel" aria-hidden="true">
     <div class="tarjeta">
       <div class="cafeteria">
@@ -59,60 +60,14 @@ const giros = [-12, 6, -18, 8, -9];
       <span data-cuenta>{inicial}</span> {t.de} {giros.length}<span class="visualmente-oculto premio">. {t.invito} {t.premio}</span>
     </output>
   </div>
-</sellos-inicio>
-
-<script>
-  // El router puede insertar otra tarjeta. Cada botón actúa solo sobre su propia instancia.
-  class SellosInicio extends HTMLElement {
-    private readonly reducido = matchMedia('(prefers-reduced-motion: reduce)');
-    private readonly parar = () => this.querySelector('.nuevo')?.classList.remove('nuevo');
-
-    connectedCallback() {
-      const boton = this.querySelector('button')!;
-      const cuenta = this.querySelector('[data-cuenta]')!;
-      const sellos = this.querySelectorAll<HTMLElement>('.sello');
-      const inicial = Number(this.dataset.inicial);
-      boton.onclick = () => {
-        const actual = Number(cuenta.textContent);
-        const total = actual === sellos.length ? inicial : actual + 1;
-        this.classList.toggle('llena', total === sellos.length);
-        cuenta.textContent = String(total);
-        sellos.forEach((sello, i) => {
-          sello.classList.toggle('tinta', i < total);
-          sello.classList.toggle('nuevo', i === actual && !this.reducido.matches);
-        });
-      };
-      this.onanimationend = (evento) => {
-        if (evento.target instanceof Element && evento.target.matches('.tampon')) {
-          evento.target.parentElement?.classList.remove('nuevo');
-        }
-      };
-      // Si cambia la preferencia antes del primer fotograma, no se emite animationend.
-      this.reducido.addEventListener('change', this.parar);
-      boton.hidden = false;
-    }
-
-    disconnectedCallback() {
-      this.reducido.removeEventListener('change', this.parar);
-      this.parar();
-    }
-  }
-
-  if (!customElements.get('sellos-inicio')) customElements.define('sellos-inicio', SellosInicio);
-</script>
+</TarjetaSellos>
 
 <style>
-  sellos-inicio {
-    display: block;
+  tarjeta-sellos {
     position: relative;
     container: tarjeta / inline-size;
     isolation: isolate;
     color: var(--c-acento);
-  }
-
-  sellos-inicio:not(.llena) .premio,
-  .llena .normal {
-    display: none;
   }
 
   .papel {
@@ -323,7 +278,7 @@ const giros = [-12, 6, -18, 8, -9];
       transition: transform 150ms ease-out;
     }
 
-    sellos-inicio:not(.llena):has(button:hover, button:focus-visible) .tarjeta {
+    tarjeta-sellos:not(.llena):has(button:hover, button:focus-visible) .tarjeta {
       transform: rotate(2deg) translateY(-1.5cqi);
     }
 
