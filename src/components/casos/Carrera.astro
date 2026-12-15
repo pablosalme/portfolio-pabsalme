@@ -1,0 +1,125 @@
+---
+import { cronicas } from '../../i18n/casos';
+import type { Locale } from '../../i18n/rutas';
+import type { Proyecto } from '../../proyectos';
+import Fuente from './Fuente.astro';
+
+interface Props {
+  locale: Locale;
+  datos: Proyecto['entrada']['data'];
+}
+
+const { locale, datos } = Astro.props;
+const t = cronicas[locale].carrera;
+---
+
+<section id="video" class="pliego contenedor" aria-labelledby="titulo-carrera">
+  <figure>
+    <video
+      class="peli"
+      controls
+      muted
+      playsinline
+      preload="none"
+      width="720"
+      height="900"
+      poster="/media/proyectos/plano-820.jpg"
+      aria-label={t.titulo}
+      aria-describedby="pie-carrera relato-carrera"
+    >
+      <source src="/media/proyectos/carrera.mp4" type="video/mp4" />
+    </video>
+    <figcaption class="pie-de-plano" id="pie-carrera">{t.pie}</figcaption>
+  </figure>
+  <div>
+    <div id="relato-carrera" class="parrafos">
+      <h2 id="titulo-carrera">{datos.cronica.cierre.titulo}</h2>
+      <slot />
+    </div>
+    <div class="prensa">
+      <p><Fuente {...datos.enlaces[0]!} /></p>
+      <p class="nota">{t.credito}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .peli {
+    height: auto;
+    width: 100%;
+    aspect-ratio: 4/5;
+    background: var(--noche);
+    object-fit: contain;
+    border: 0;
+  }
+  .peli:focus-visible {
+    outline-offset: 4px;
+  }
+  .pie-de-plano {
+    font: 500 var(--micro)/1.46 var(--fuente-mono);
+    margin-top: 0.85rem;
+    text-align: left;
+  }
+  .prensa {
+    display: grid;
+    gap: 0.6rem;
+    border-top: 1px solid var(--c-linea);
+    padding-top: 1.35rem;
+    margin-top: 1.8rem;
+    font: 400 1rem/1.48 var(--fuente-base);
+  }
+
+  .pliego {
+    display: grid;
+    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.1fr);
+    align-items: center;
+    column-gap: min(8vw, 7.5rem);
+    padding-inline: clamp(0rem, 2vw, 2rem);
+  }
+  .pliego figure {
+    max-width: 27.5rem;
+    justify-self: center;
+  }
+  .pliego .parrafos {
+    max-width: 29em;
+  }
+  .pliego .peli {
+    border-radius: 0.32rem;
+  }
+  @media (min-width: 70rem) {
+    .pliego {
+      padding-inline: 3.75%;
+    }
+  }
+  @media (max-width: 62rem) {
+    .pliego {
+      padding-inline: 0;
+      align-items: start;
+      column-gap: 5vw;
+    }
+  }
+  @media (max-width: 48rem) {
+    .pliego {
+      grid-template-columns: 1fr;
+      row-gap: 1.65rem;
+    }
+    .pliego figure {
+      width: min(23rem, 100%);
+    }
+  }
+
+  .prensa :global(a) {
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+  @media (max-width: 46rem) {
+    .prensa {
+      font-size: 0.96rem;
+    }
+  }
+  @media print {
+    .peli {
+      max-width: 14rem;
+    }
+  }
+</style>

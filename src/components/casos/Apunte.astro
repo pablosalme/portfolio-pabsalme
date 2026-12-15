@@ -1,0 +1,84 @@
+---
+interface Props {
+  id: string;
+  titulo: string;
+}
+
+const { id, titulo } = Astro.props;
+---
+
+<details class="amplia">
+  <summary id={id}>{titulo}<span aria-hidden="true"></span></summary>
+  <div><slot /></div>
+</details>
+
+<style>
+  .amplia {
+    border-block: 1px solid var(--c-linea);
+    font: 400 1.04rem/1.52 var(--fuente-base);
+  }
+
+  .amplia + .amplia {
+    border-top: 0;
+  }
+
+  summary {
+    display: flex;
+    min-height: 3.5rem;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+    color: var(--c-acento);
+    font: 600 1.08rem/1.32 var(--fuente-base);
+    letter-spacing: -0.02em;
+    gap: 1em;
+    padding-block: 0.8rem;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: 4px;
+  }
+
+  summary span::before,
+  summary span::after {
+    content: '';
+    grid-area: 1/1;
+    height: 2px;
+    width: 100%;
+    background: currentColor;
+  }
+
+  .amplia:not([open]) summary span::after {
+    transform: rotate(90deg);
+  }
+
+  summary:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+
+  .amplia > div {
+    padding-bottom: 1.4rem;
+  }
+
+  @media (max-width: 22rem) {
+    summary {
+      font-size: 1rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    summary span::before,
+    summary span::after {
+      background: ButtonText;
+    }
+  }
+</style>

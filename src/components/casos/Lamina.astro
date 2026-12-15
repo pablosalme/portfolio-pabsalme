@@ -1,0 +1,283 @@
+---
+import type { cronicas } from '../../i18n/casos';
+
+interface Props {
+  tipo: 'ordenador' | 'carpeta' | 'claqueta' | 'cuaderno';
+  textos: (typeof cronicas)['es']['ordenador'];
+}
+
+const { tipo, textos } = Astro.props;
+---
+
+<figure class:list={['lamina', tipo]}>
+  <lamina-caso class="mesa">
+    <div class="objeto" aria-hidden="true">
+      <svg class="brillos" viewBox="0 0 89 78" fill="none">
+        <path d="M59 60 17 51M65 39 36 13M80 29 73 4" stroke="var(--naranja)" stroke-width="8" stroke-linecap="round"></path>
+      </svg>
+      <div class="fase fase-1"><slot /></div>
+      <div class="fase fase-2"><slot name="reverso" /></div>
+    </div>
+    <button class="cambiar-lectura" type="button" hidden>
+      <span class="anotacion">
+        <svg aria-hidden="true" width="66" height="51" viewBox="0 0 66 51" fill="none">
+          <path
+            d="M3 47C35 49 61 36 59 5M48 18Q55 11 59 4L64 17"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+        <span data-accion={textos.accion} data-volver={textos.volver}>{textos.accion}</span>
+      </span>
+    </button>
+    <span
+      class="visualmente-oculto"
+      role="status"
+      data-inicial={textos.inicial}
+      data-alternativa={textos.alternativa}>{textos.inicial}</span>
+  </lamina-caso>
+</figure>
+
+<script>
+  class LaminaCaso extends HTMLElement {
+    connectedCallback() {
+      const boton = this.querySelector('button')!;
+      const nota = this.querySelector<HTMLElement>('[data-accion]')!;
+      const descripcion = this.querySelector<HTMLElement>('[data-inicial]')!;
+
+      // El estado pertenece al nodo. Una reconexión del router no acumula escuchas.
+      boton.onclick = () => {
+        const vuelta = this.toggleAttribute('data-vuelta');
+        nota.textContent = (vuelta ? nota.dataset.volver : nota.dataset.accion)!;
+        descripcion.textContent = (vuelta ? descripcion.dataset.alternativa : descripcion.dataset.inicial)!;
+      };
+      boton.hidden = false;
+    }
+  }
+
+  if (!customElements.get('lamina-caso')) customElements.define('lamina-caso', LaminaCaso);
+</script>
+
+<style>
+  /* Portada de la crónica. El botón abarca el objeto y la nota. */
+  .lamina {
+    position: relative;
+    isolation: isolate;
+  }
+  .mesa {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1.17;
+    align-items: center;
+  }
+  .objeto {
+    position: relative;
+    width: 107%;
+    margin-left: -3%;
+    aspect-ratio: 5/4;
+    isolation: isolate;
+  }
+  .fase {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+  }
+  .fase-2 {
+    opacity: 0;
+  }
+  [data-vuelta] .fase-2 {
+    opacity: 1;
+  }
+  [data-vuelta] .fase-1 {
+    opacity: 0;
+  }
+  .fase :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .ordenador .objeto::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 13%;
+    bottom: 10%;
+    width: 68%;
+    height: 12%;
+    border-radius: 50%;
+    background: rgba(35, 21, 5, 0.24);
+    transform: rotate(9deg);
+    filter: blur(16px);
+  }
+  .ordenador .objeto {
+    transform: rotate(-5.3deg);
+    transform-origin: 50% 75%;
+  }
+  .objeto .brillos {
+    position: absolute;
+    left: 12.5%;
+    top: 1%;
+    width: 13%;
+    transform: rotate(7deg);
+    z-index: 2;
+  }
+  .cambiar-lectura {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border-radius: 2px;
+    color: var(--c-acento);
+    touch-action: manipulation;
+    scroll-margin-bottom: 4rem;
+  }
+
+  /* La nota manuscrita asoma por abajo. El foco debe abarcarla también. */
+  .cambiar-lectura:focus-visible {
+    outline: none;
+  }
+
+  .cambiar-lectura:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(-7% - 1rem);
+    border-radius: 0.25rem;
+    outline: 3px solid var(--c-foco);
+    outline-offset: 3px;
+    pointer-events: none;
+  }
+
+  .anotacion {
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+    gap: 0.3em;
+    position: absolute;
+    right: 22%;
+    bottom: -3%;
+    font: italic 400 clamp(1.05rem, 1.75vw, 1.55rem)/1.1 var(--fuente-lectura);
+    letter-spacing: -0.04em;
+    transform: rotate(-6deg);
+  }
+  .anotacion span {
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-thickness: 0.055em;
+    text-underline-offset: 0.18em;
+  }
+  .anotacion svg {
+    margin-top: -1.6em;
+    width: 2.5em;
+    height: auto;
+  }
+  .cambiar-lectura:is(:hover, :focus-visible) .anotacion span {
+    text-decoration-thickness: 0.11em;
+  }
+  [data-vuelta] .anotacion {
+    bottom: -4%;
+    right: 22%;
+  }
+  @media (max-width: 62rem) {
+    .anotacion {
+      bottom: -6%;
+    }
+    [data-vuelta] .anotacion {
+      bottom: -7%;
+    }
+  }
+  @media (max-width: 48rem) {
+    .lamina {
+      width: min(97%, 26.5rem);
+      margin-inline: auto;
+      margin-bottom: 1.8rem;
+    }
+    .objeto {
+      width: 108%;
+      margin-left: -4.3%;
+    }
+    .anotacion {
+      font-size: 1.2rem;
+      bottom: -6%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .objeto {
+      transition: translate 0.18s ease-out;
+    }
+    .objeto .brillos {
+      transition: scale 0.18s ease-out;
+    }
+    .mesa:has(:focus-visible) .objeto {
+      translate: 0 -1%;
+    }
+    @media (hover: hover) {
+      .mesa:has(button:hover) .objeto {
+        translate: 0 -1%;
+      }
+      .mesa:has(button:hover) .brillos {
+        scale: 1.12;
+      }
+    }
+    .mesa:has(button:active) .objeto {
+      translate: 0 0.7%;
+    }
+  }
+  .carpeta .objeto:before {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 10%;
+    height: 8%;
+    background: #15132732;
+    z-index: -1;
+    transform: rotate(-5.4deg);
+    border-radius: 50%;
+    filter: blur(14px);
+  }
+  .carpeta .objeto .brillos {
+    left: 4%;
+    top: 4%;
+  }
+  .carpeta .anotacion {
+    right: 23%;
+    bottom: 5%;
+  }
+  .carpeta [data-vuelta] .anotacion {
+    bottom: -2%;
+  }
+  @media (max-width: 48rem) {
+    .carpeta .objeto .brillos {
+      left: 4%;
+      top: 3%;
+    }
+  }
+
+  .cuaderno .objeto .brillos {
+    left: 15%;
+    top: 6%;
+  }
+  .claqueta .objeto .brillos {
+    left: 9%;
+    top: 4%;
+  }
+  .cuaderno .anotacion,
+  .claqueta .anotacion {
+    right: 15%;
+  }
+  @container pagina (width < 20rem) {
+    .mesa .anotacion {
+      right: 7%;
+      font-size: min(1.2rem, 6.5vw);
+    }
+  }
+
+  @media print {
+    .cambiar-lectura {
+      display: none;
+    }
+    .objeto {
+      max-width: 20rem;
+    }
+  }
+</style>
