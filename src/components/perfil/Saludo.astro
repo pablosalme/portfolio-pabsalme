@@ -1,0 +1,307 @@
+---
+import Avion from '../../assets/perfil/avion.svg';
+import Dialogo from '../../assets/perfil/dialogo.svg';
+import { ANCHOS_RETRATO } from '../../consts';
+import { rutaPagina, type Locale } from '../../i18n/rutas';
+import { textos } from '../../i18n/ui';
+import Flecha from '../Flecha.astro';
+import Foto from '../Foto.astro';
+
+interface Props {
+  locale: Locale;
+  pagina: 'trayectoria' | 'metodo' | 'contacto';
+}
+
+const { locale, pagina } = Astro.props;
+const t = textos(locale);
+const { tituloPagina, titulo, entrada } = t[pagina];
+const destino = pagina === 'contacto' ? 'trayectoria' : 'contacto';
+const retrato = pagina === 'trayectoria';
+const Dibujo = pagina === 'metodo' ? Dialogo : Avion;
+// El mismo retrato de portada ocupa hasta el 42 % de la columna en móvil y el 30 % en escritorio.
+const versiones = ANCHOS_RETRATO.map((ancho) => `/media/foto/pablo-${ancho}.webp ${ancho}w`);
+---
+
+<header class:list={['saludo', { retrato }]}>
+  <div class="guia">
+    <p>{tituloPagina}</p>
+    <a class="enlace-flecha" href={rutaPagina(destino, locale)}>
+      {t[destino].tituloPagina}
+      <Flecha tam={17} />
+    </a>
+  </div>
+  <div class="presentacion">
+    <h1>
+      {titulo}
+      {
+        retrato && (
+          <svg
+            class="trazo"
+            viewBox="0 0 256 112"
+            fill="none"
+            stroke="var(--naranja)"
+            stroke-linecap="round"
+            stroke-width="7"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 45C84 0 171 2 154 39C140 68 103 58 114 34C128 3 210 17 241 88M213 79Q236 86 244 94L249 61" />
+          </svg>
+        )
+      }
+    </h1>
+    <p>{entrada}</p>
+    <div class="ilustracion">
+      {
+        retrato ? (
+          <picture>
+            <source
+              sizes="(max-width: 24rem) 38.5vw, (max-width: 44rem) min(38.22vw, 14rem), min(27.3vw, 22.5rem)"
+              srcset={[...versiones, '/media/foto/pablo.webp 960w'].join(', ')}
+            />
+            <Foto alt={t.portada.fotoAlt} />
+          </picture>
+        ) : (
+          <Dibujo />
+        )
+      }
+    </div>
+  </div>
+</header>
+
+<style>
+  .saludo {
+    margin-top: clamp(1rem, 2.1vw, 2rem);
+    border-bottom: 3px solid var(--c-acento);
+  }
+
+  /* Como en la portada, el papel que rodea la foto se mantiene claro en ambos temas. */
+  .retrato {
+    --c-fondo: var(--crema);
+    --c-acento: var(--azul);
+    --c-foco: var(--azul);
+    margin-inline: calc(-1 * var(--reserva));
+    padding-inline: var(--reserva);
+    padding-top: clamp(0.5rem, 1.1vw, 1rem);
+    background: var(--crema);
+    color: var(--noche);
+  }
+
+  .guia {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    color: var(--c-acento);
+    font: 500 var(--t-xs)/1.3 var(--fuente-mono);
+    letter-spacing: -0.018em;
+  }
+
+  .guia::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .guia a {
+    order: 1;
+    gap: 0.32em;
+    font: italic 400 1.12rem/1.4 var(--fuente-lectura);
+    letter-spacing: -0.02em;
+  }
+
+  .presentacion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(30%, 22.5rem);
+    align-items: end;
+    column-gap: 4%;
+    padding-top: clamp(1.25rem, 3.8vw, 3.6rem);
+  }
+
+  h1 {
+    position: relative;
+    max-width: 16ch;
+    font-size: clamp(3rem, 5.9vw, 5.8rem);
+    letter-spacing: -0.063em;
+    line-height: 0.98;
+  }
+
+  .retrato h1 {
+    width: fit-content;
+    max-width: 100%;
+    font-size: clamp(2.8rem, 6.65vw, 6.55rem);
+    text-wrap: pretty;
+  }
+
+  .trazo {
+    position: absolute;
+    top: 32%;
+    left: 103%;
+    width: 27%;
+    overflow: visible;
+    transform: rotate(8deg);
+    pointer-events: none;
+  }
+
+  .presentacion p {
+    align-self: start;
+    max-width: 39ch;
+    margin-block: clamp(1.15rem, 2vw, 1.8rem) clamp(1.8rem, 4vw, 3.8rem);
+    font-size: clamp(1.4rem, 2.25vw, 1.98rem);
+    line-height: 1.31;
+    letter-spacing: -0.03em;
+  }
+
+  .retrato .presentacion p {
+    max-width: 31ch;
+    font-size: clamp(1.45rem, 2.48vw, 2.22rem);
+  }
+
+  .ilustracion {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    width: 100%;
+    color: var(--c-acento);
+  }
+
+  .saludo:not(.retrato) .ilustracion {
+    place-self: center;
+    max-width: 19rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .ilustracion :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  @container pagina (width > 44rem) {
+    .retrato .presentacion {
+      container-type: inline-size;
+    }
+
+    /* La foto empieza al 70 % de la fila. El trazo se adapta al espacio que deja el saludo. */
+    .trazo {
+      max-width: max(3rem, 70cqi - 103%);
+    }
+  }
+
+  @container pagina (44rem < width < 64rem) {
+    .trazo {
+      width: 24%;
+      left: 101%;
+    }
+
+    .presentacion p {
+      margin-block: 1.2rem 2rem;
+    }
+  }
+
+  @container pagina (max-width: 44rem) {
+    .saludo {
+      margin-top: 0.78rem;
+    }
+
+    .guia {
+      column-gap: 0.8rem;
+      font-size: 0.8125rem;
+    }
+
+    .guia a {
+      font-size: 1.05rem;
+    }
+
+    .presentacion {
+      grid-template-columns: minmax(0, 1fr) min(29%, 11rem);
+      gap: 1.25rem 0.4rem;
+      padding-top: 1.35rem;
+    }
+
+    .retrato .presentacion {
+      grid-template-columns: minmax(0, 1fr) min(42%, 14rem);
+      gap: 1.5rem 0.85rem;
+    }
+
+    h1 {
+      grid-column: 1 / -1;
+      font-size: clamp(2.55rem, 10vw, 3.85rem);
+    }
+
+    .retrato h1 {
+      font-size: clamp(2.4rem, 11.8vw, 4.6rem);
+    }
+
+    .trazo {
+      width: 18%;
+      top: 103%;
+      left: 68%;
+      transform: rotate(12deg);
+    }
+
+    .presentacion p {
+      align-self: center;
+      margin: 0 0 1.75rem;
+      font-size: clamp(1.2rem, 4.8vw, 1.62rem);
+      line-height: 1.32;
+      letter-spacing: -0.022em;
+    }
+
+    .retrato .presentacion p {
+      margin-bottom: 1.35rem;
+      font-size: clamp(1.15rem, 5vw, 1.75rem);
+    }
+
+    .ilustracion {
+      grid-row: 2;
+    }
+
+    .saludo:not(.retrato) .ilustracion {
+      margin-bottom: 1.75rem;
+    }
+  }
+
+  @container pagina (max-width: 26rem) {
+    .trazo {
+      left: 65%;
+      width: 21%;
+      transform: rotate(17deg);
+    }
+  }
+
+  @container pagina (max-width: 24rem) {
+    .guia {
+      column-gap: 0.46rem;
+    }
+
+    .guia a {
+      font-size: 1rem;
+    }
+  }
+
+  @container pagina (max-width: 22rem) {
+    .retrato .presentacion {
+      column-gap: 0.5rem;
+    }
+
+    .trazo {
+      top: 110%;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .retrato .ilustracion {
+      forced-color-adjust: none;
+    }
+
+    .trazo {
+      stroke: CanvasText;
+    }
+  }
+
+  @media print {
+    .guia a {
+      display: none;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 // Imágenes Open Graph generadas en build con astro-og-canvas (CanvasKit, sin servicios externos).
-// Salida, por idioma: /og/<idioma>/portada.png, metodo.png, trayectoria.png y <clave>.png (1200×630).
+// Una tarjeta local de 1200×630 por página indexable e idioma.
 import { OGImageRoute } from 'astro-og-canvas';
 import { LOCALES } from '../../i18n/rutas';
 import { textos } from '../../i18n/ui';
@@ -17,11 +17,9 @@ for (const locale of LOCALES) {
     titulo: t.portada.frase,
     descripcion: 'pabsalme.com',
   };
-  paginas[`${locale}/metodo`] = { titulo: t.metodo.titulo, descripcion: t.metodo.tituloPagina };
-  paginas[`${locale}/trayectoria`] = {
-    titulo: t.trayectoria.titulo,
-    descripcion: t.trayectoria.tituloPagina,
-  };
+  for (const pagina of ['metodo', 'trayectoria', 'contacto'] as const) {
+    paginas[`${locale}/${pagina}`] = { titulo: t[pagina].titulo, descripcion: t[pagina].tituloPagina };
+  }
   // En los casos, el nombre del proyecto y lo que se descubrió.
   for (const { clave, entrada } of await proyectosDe(locale)) {
     paginas[`${locale}/${clave}`] = {

@@ -16,6 +16,7 @@ export const PAGINAS = {
   inicio: { es: '/', en: '/en/' },
   metodo: { es: '/como-trabajo/', en: '/en/how-i-work/' },
   trayectoria: { es: '/trayectoria/', en: '/en/background/' },
+  contacto: { es: '/contacto/', en: '/en/contact/' },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type Pagina = keyof typeof PAGINAS;

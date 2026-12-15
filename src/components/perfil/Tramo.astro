@@ -1,0 +1,250 @@
+---
+interface Props {
+  id: string;
+  titulo: string;
+  fecha: string;
+  nota?: string;
+  abierta?: boolean;
+}
+
+const { id, titulo, fecha, nota, abierta = false } = Astro.props;
+---
+
+<section class="tramo" id={id} aria-labelledby={`t-${id}`}>
+  <div class="apunte">
+    <div class="dibujo"><slot name="dibujo" /></div>
+    <p class="mono">{fecha}</p>
+  </div>
+  <div class="relato">
+    <h2 id={`t-${id}`}>{titulo}</h2>
+    <div class="cuerpo"><slot /></div>
+  </div>
+  <div class="margen">
+    {
+      nota ? (
+        <details open={abierta}>
+          <summary>
+            <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" fill="none" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" />
+              <path d="M10 16H22" />
+              <path class="vertical" d="M16 10V22" />
+            </svg>
+            {nota}
+          </summary>
+          <slot name="margen" />
+        </details>
+      ) : (
+        <div class="aparte"><slot name="margen" /></div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .tramo {
+    display: grid;
+    grid-template-columns: minmax(0, 0.66fr) minmax(0, 2.4fr) minmax(0, 0.96fr);
+    gap: var(--calle);
+    align-items: start;
+    padding-block: var(--separacion);
+  }
+
+  .tramo + .tramo {
+    border-top: 1px solid var(--c-linea);
+  }
+
+  .apunte {
+    display: grid;
+    gap: 1.15rem;
+    justify-items: center;
+    align-content: start;
+    color: var(--c-acento);
+    text-align: center;
+  }
+
+  .dibujo {
+    width: 100%;
+    max-width: 9.55rem;
+  }
+
+  .dibujo :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .mono {
+    letter-spacing: -0.035em;
+    line-height: 1.48;
+  }
+
+  h2 {
+    margin-bottom: 0.55em;
+    font-size: clamp(1.9rem, 3.15vw, 2.8rem);
+    line-height: 1.04;
+  }
+
+  .cuerpo {
+    font-size: clamp(1.18rem, 1.52vw, 1.39rem);
+    line-height: 1.5;
+    letter-spacing: -0.013em;
+  }
+
+  .cuerpo > :global(* + *) {
+    margin-top: 0.95em;
+  }
+
+  .margen {
+    margin-top: 0.25rem;
+    padding-block: 0.3rem;
+    border-top: 1.5px solid var(--c-acento);
+    border-bottom: 1px solid var(--c-linea);
+    font-size: 1.1rem;
+    line-height: 1.46;
+  }
+
+  .margen :global(p + p) {
+    margin-top: 0.78em;
+  }
+
+  .aparte {
+    padding-top: 0.6rem;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 3rem;
+    padding-block: 0.65rem;
+    list-style: none;
+    color: var(--c-acento);
+    font: 600 1.05rem/1.18 var(--fuente-base);
+    letter-spacing: -0.02em;
+    touch-action: manipulation;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  summary svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+  }
+
+  details[open] {
+    padding-bottom: 0.55rem;
+  }
+
+  details[open] summary {
+    margin-bottom: 0.55rem;
+  }
+
+  details[open] .vertical {
+    transform: scaleY(0);
+  }
+
+  /* Al estrecharse la página, la nota pasa debajo del texto al que acompaña. */
+  @container pagina (44rem < width < 64rem) {
+    .tramo {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3.8fr);
+      gap: 1.6rem 2.2rem;
+    }
+
+    .margen {
+      grid-column: 2;
+      margin: 0;
+    }
+
+    .mono {
+      font-size: 0.8rem;
+    }
+  }
+
+  @container pagina (max-width: 44rem) {
+    .tramo {
+      grid-template-columns: minmax(0, 1fr) min(24%, 7.5rem);
+      gap: 0.9rem 0.75rem;
+      align-items: center;
+      padding-top: 1.65rem;
+    }
+
+    .tramo + .tramo {
+      border-top: 0;
+      padding-top: 0.45rem;
+    }
+
+    .apunte,
+    .relato {
+      display: contents;
+    }
+
+    .dibujo {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+
+    .mono {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: end;
+      font-size: 0.8125rem;
+      text-align: left;
+    }
+
+    h2 {
+      grid-column: 1;
+      grid-row: 2;
+      margin: 0;
+      font-size: clamp(1.85rem, 7.8vw, 2.55rem);
+      text-wrap: pretty;
+    }
+
+    .cuerpo {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      font-size: 1.15rem;
+    }
+
+    .margen {
+      grid-column: 1 / -1;
+      margin-top: var(--esp-2);
+      border-block: 1px solid var(--c-linea);
+      padding-block: 0.1rem;
+    }
+  }
+
+  @container pagina (max-width: 22rem) {
+    h2 {
+      font-size: 1.74rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vertical,
+    .dibujo {
+      transition: transform var(--dur-2) var(--curva);
+      transform-origin: center;
+    }
+
+    .tramo:has(summary:is(:hover, :focus-visible)) .dibujo {
+      transform: rotate(-5deg);
+    }
+  }
+
+  @media print {
+    .tramo {
+      break-inside: avoid;
+    }
+
+    details::details-content {
+      content-visibility: visible;
+    }
+  }
+</style>

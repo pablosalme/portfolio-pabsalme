@@ -182,7 +182,7 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
           {SITIO.nombre}
           <span class="profesion" lang="en">{SITIO.rol}</span>
         </p>
-        <Contacto etiqueta={t.portada.contacto} />
+        <Contacto etiqueta={t.portada.contacto} href={rutaPagina('contacto', locale)} />
         <a class="volver mono" href="#arriba">{t.pie.volver}<Flecha dir="arriba" tam={16} /></a>
       </div>
     </footer>
@@ -330,6 +330,16 @@ const otrosIdiomas = LOCALES.filter((otro) => otro !== locale);
     .nav {
       gap: 1.15rem;
       font-size: 1rem;
+    }
+  }
+
+  @container franja (44rem < width < 56rem) {
+    .pie-interior {
+      gap: 0.75rem;
+    }
+
+    .pie-persona {
+      font-size: 1.55rem;
     }
   }
 
