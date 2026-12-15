@@ -1,122 +1,82 @@
 ---
-// «Cómo trabajo», igual en los dos idiomas: quién hace qué y cómo valido lo que hacen los agentes.
-// Cada regla enlaza al caso que la respalda.
-import BaseLayout from '../layouts/BaseLayout.astro';
 import Flecha from '../components/Flecha.astro';
-import Metodo from '../components/Metodo.astro';
+import DetectorBucles from '../components/perfil/DetectorBucles.astro';
+import PaginaPerfil from '../components/perfil/PaginaPerfil.astro';
 import { localeActual } from '../i18n/locale';
-import { alternativasPagina, rutaProyecto } from '../i18n/rutas';
+import { rutaProyecto } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
-import { dosCifras, proyectosDe } from '../proyectos';
 
 const locale = localeActual(Astro.currentLocale);
 const t = textos(locale).metodo;
-
-const proyectos = await proyectosDe(locale);
-const nombreDe = (clave: string): string => {
-  const proyecto = proyectos.find((candidato) => candidato.clave === clave);
-  if (!proyecto) throw new Error(`La regla enlaza a un caso que no existe: «${clave}».`);
-  return proyecto.entrada.data.titulo;
-};
 ---
 
-<BaseLayout
-  titulo={t.tituloPagina}
-  descripcion={t.descripcion}
-  textoOg={t.titulo}
-  imagenOg={`/og/${locale}/metodo.png`}
-  alternativas={alternativasPagina('metodo')}
-  seccion="metodo"
->
-  <div class="contenedor">
-    <header class="cabecera-pagina">
-      <p class="rotulo">{t.tituloPagina}</p>
-      <h1 class="titular">{t.titulo}</h1>
-      <p class="entrada">{t.entrada}</p>
-    </header>
+<PaginaPerfil locale={locale} pagina="metodo">
+  <section class="relato">
+    <h2>{t.encargo}</h2>
+    <p>{t.reparto}</p>
+    <p>{t.problema}</p>
+  </section>
 
-    <section class="bloque bloque-ancho" aria-labelledby="s-reparto">
-      <h2 id="s-reparto"><span class="cuenta mono" aria-hidden="true">01 / 03</span>{t.reparto}</h2>
-      <div class="bloque-cuerpo">
-        <Metodo locale={locale} />
-      </div>
-    </section>
+  <DetectorBucles locale={locale} />
 
-    <section class="bloque" aria-labelledby="s-reglas">
-      <h2 id="s-reglas"><span class="cuenta mono" aria-hidden="true">02 / 03</span>{t.reglas}</h2>
-      <div class="bloque-cuerpo">
-        <p class="prosa suave">{t.reglasIntro}</p>
-        <ol class="reglas" role="list">
-          {
-            t.lista.map(({ titulo, texto, caso }, i) => (
-              <li>
-                <span class="mono regla-num" aria-hidden="true">
-                  {dosCifras(i + 1)}
-                </span>
-                <div>
-                  <h3>{titulo}</h3>
-                  <p>{texto}</p>
-                  <p class="regla-caso">
-                    <span class="rotulo">{t.verCaso}</span>
-                    <a class="enlace-flecha" href={rutaProyecto(caso, locale)}>
-                      {nombreDe(caso)}
-                      <Flecha tam={13} />
-                    </a>
-                  </p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-    </section>
-
-    <section class="bloque" aria-labelledby="s-alcance">
-      <h2 id="s-alcance"><span class="cuenta mono" aria-hidden="true">03 / 03</span>{t.alcance}</h2>
-      <div class="bloque-cuerpo prosa">
-        <p>{t.alcanceTexto}</p>
-      </div>
-    </section>
-  </div>
-</BaseLayout>
+  <section class="relato">
+    <h2>{t.decision}</h2>
+    <p>{t.aviso}</p>
+    <p>{t.revision}</p>
+    <div class="enlaces">
+      <a class="enlace-flecha" href={rutaProyecto('panel-agentes', locale)}>
+        {t.caso}
+        <Flecha tam={19} />
+      </a>
+      <a class="enlace-flecha codigo" href="https://github.com/pablosalme/panel-agentes" rel="noopener noreferrer">
+        {t.codigo}
+        <Flecha dir="fuera" tam={16} />
+      </a>
+    </div>
+  </section>
+</PaginaPerfil>
 
 <style>
-  .reglas {
-    display: grid;
-    padding: 0;
-    list-style: none;
+  .relato {
+    max-width: 36em;
+    margin: var(--separacion) auto;
+    line-height: 1.55;
   }
 
-  .reglas li {
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    padding-block: var(--esp-4);
-    border-top: 1px solid var(--c-linea);
+  h2 {
+    margin-bottom: 0.55em;
+    line-height: 1.04;
   }
 
-  .regla-num {
-    padding-top: 0.2rem;
-    font-size: var(--t-xs);
-    font-weight: 500;
-    color: var(--c-acento);
+  p + p {
+    margin-top: 0.95em;
   }
 
-  .reglas h3 {
-    font-size: clamp(1.3rem, 2.1vw, 1.55rem);
-    line-height: 1.25;
-    letter-spacing: -0.03em;
-  }
-
-  .reglas p {
-    margin-top: var(--esp-2);
-  }
-
-  .reglas .regla-caso {
+  .enlaces {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.75rem;
-    margin-top: var(--esp-3);
-    font-size: var(--t-s);
+    align-items: center;
+    gap: 0.25rem 1.35rem;
+    margin-top: 0.85rem;
+  }
+
+  .enlace-flecha {
+    gap: 0.32em;
+    font: 700 1.05rem/1.26 var(--fuente-base);
+    letter-spacing: -0.02em;
+  }
+
+  .codigo {
+    font: italic 400 1.1rem/1.25 var(--fuente-lectura);
+  }
+
+  @container pagina (max-width: 44rem) {
+    .enlaces {
+      column-gap: 0.9rem;
+    }
+
+    .codigo {
+      font-size: 1.065rem;
+    }
   }
 </style>

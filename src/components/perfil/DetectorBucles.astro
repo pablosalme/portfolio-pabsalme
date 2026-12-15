@@ -1,0 +1,347 @@
+---
+import type { Locale } from '../../i18n/rutas';
+import { textos } from '../../i18n/ui';
+import Flecha from '../Flecha.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = textos(Astro.props.locale).metodo.detector;
+const prueba =
+  'https://github.com/pablosalme/panel-agentes/blob/f3bd0536896fae4ff2538105738eebd1d08440e9/test/metrics.test.ts#L137-L148';
+const ejemplos = [
+  { ...t.distintos, rotulo: 'Changed files', ficheros: Array.from({ length: 10 }, (_, i) => `f${i}.ts`) },
+  { ...t.iguales, rotulo: t.sinTitulo, ficheros: Array<string>(9).fill('app.ts') },
+];
+---
+
+<section class="detector" aria-labelledby="t-detector">
+  <h2 id="t-detector">{t.titulo}</h2>
+  <p>{t.entrada} <span class="instrucciones">{t.instrucciones}</span></p>
+  <fieldset>
+    <legend>{t.criterio}</legend>
+    <div class="criterios">
+      <label>
+        <input type="radio" name="criterio" value="titulo" checked />
+        <span>{t.porTitulo}</span>
+      </label>
+      <label>
+        <input type="radio" name="criterio" value="cambio" />
+        <span>{t.porCambio}</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <figure>
+    <div class="ejemplos" aria-live="polite" aria-atomic="true">
+      {
+        ejemplos.map(({ titulo, detalle, rotulo, ficheros, antes, despues }) => (
+          <div class="ejemplo">
+            <h3>{titulo}</h3>
+            <p>{detalle}</p>
+            <div class="archivos" aria-hidden="true">
+              {ficheros.map((nombre, i) => (
+                <div class="archivo" style={`--i: ${i}`}>
+                  <svg viewBox="0 0 35 43" width="35" height="43" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2">
+                    <path d="M3 2H23L32 11V41H3Z M23 2V11H32" fill="var(--c-fondo)" />
+                    <path d="M9 19H25M9 25H25M9 31H19" stroke-linecap="round" />
+                  </svg>
+                  <span class="antes">{rotulo}</span>
+                  <span class="despues">{nombre}</span>
+                </div>
+              ))}
+            </div>
+            <strong class="antes"><span>{t.porTitulo} · </span>{antes}</strong>
+            <strong class="despues"><span>{t.porCambio} · </span>{despues}</strong>
+          </div>
+        ))
+      }
+    </div>
+    <figcaption>{t.resultado}</figcaption>
+  </figure>
+
+  <a class="enlace-flecha" href={prueba} rel="noopener noreferrer">
+    {t.prueba}
+    <Flecha dir="fuera" tam={19} />
+  </a>
+</section>
+
+<style>
+  .detector {
+    max-width: 58rem;
+    margin-inline: auto;
+    padding-block: var(--separacion) calc(var(--separacion) * 0.66);
+    border-block: 2px solid var(--c-acento);
+  }
+
+  h2,
+  h3 {
+    line-height: 1.04;
+  }
+
+  h2 + p {
+    margin-block: 1rem 1.5rem;
+    line-height: 1.45;
+    max-width: 40em;
+  }
+
+  .instrucciones,
+  fieldset,
+  .archivos {
+    display: none;
+  }
+
+  fieldset {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    max-width: 32rem;
+  }
+
+  legend {
+    padding: 0 0 0.66rem;
+    color: var(--c-suave);
+    font: 500 0.87rem/1.4 var(--fuente-mono);
+  }
+
+  .criterios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  label {
+    position: relative;
+    display: flex;
+    flex: 1 1 7rem;
+    cursor: pointer;
+  }
+
+  label + label {
+    flex-grow: 1.75;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  label span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.875rem;
+    width: 100%;
+    padding: 0.5rem 0.3rem;
+    color: var(--c-acento);
+    border: 1.5px solid var(--c-acento);
+    font: 700 1rem/1.15 var(--fuente-base);
+    text-wrap: balance;
+    text-align: center;
+    letter-spacing: -0.024em;
+  }
+
+  input:checked + span {
+    color: var(--c-fondo);
+    background: var(--c-acento);
+  }
+
+  label:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* WebKit puede retirar :focus-visible al elegir otra opción con las flechas. */
+  input:focus + span {
+    outline: 2px solid var(--c-foco);
+    outline-offset: 2px;
+  }
+
+  .ejemplos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem var(--separacion);
+    padding-block: 2rem 1.45rem;
+    border-bottom: 1px solid var(--c-linea);
+  }
+
+  .ejemplo {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    align-items: start;
+    row-gap: 0.7rem;
+  }
+
+  h3 {
+    font-size: clamp(1.45rem, 2vw, 1.75rem);
+  }
+
+  .ejemplo p {
+    font-size: 1.08rem;
+    line-height: 1.45;
+  }
+
+  strong {
+    color: var(--c-acento);
+    font: 700 1.2rem/1.26 var(--fuente-base);
+    letter-spacing: -0.028em;
+  }
+
+  .archivos {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.1rem 0.5rem;
+    margin-block: 0.6rem 0.9rem;
+  }
+
+  .archivo {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.45rem;
+    min-height: calc(53px + 2.3em);
+    color: var(--c-acento);
+    font: 500 clamp(0.74rem, 1.4vw, 0.9rem)/1.15 var(--fuente-mono);
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+
+  .archivo svg {
+    width: 2.1rem;
+  }
+
+  .archivo .antes {
+    max-width: 7ch;
+    text-wrap: balance;
+  }
+
+  /* En papel o sin :has() se leen los dos resultados junto a su criterio. */
+  strong.despues {
+    display: block;
+  }
+
+  @media screen {
+    @supports selector(:has(input:checked)) {
+      .instrucciones {
+        display: inline;
+      }
+
+      fieldset {
+        display: block;
+      }
+
+      .archivos {
+        display: grid;
+      }
+
+      strong span,
+      .detector .despues,
+      .detector:has([value="cambio"]:checked) .antes {
+        display: none;
+      }
+
+      .detector:has([value="cambio"]:checked) .despues {
+        display: inline;
+      }
+
+      .detector:has([value="cambio"]:checked) .ejemplo + .ejemplo path:first-child {
+        fill: var(--c-acento);
+      }
+
+      .detector:has([value="cambio"]:checked) .ejemplo + .ejemplo path:last-child {
+        stroke: var(--c-fondo);
+      }
+    }
+  }
+
+  figcaption {
+    margin: 1rem 0 0.45rem;
+    font: italic 1.17rem/1.45 var(--fuente-lectura);
+    max-width: 41em;
+  }
+
+  .enlace-flecha {
+    gap: 0.32em;
+    font: 700 1.05rem/1.26 var(--fuente-base);
+    letter-spacing: -0.02em;
+  }
+
+  @container pagina (max-width: 44rem) {
+    .ejemplos {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1.45rem;
+    }
+
+    .ejemplo {
+      display: block;
+      grid-row: auto;
+    }
+
+    .ejemplo + .ejemplo {
+      border-top: 1px solid var(--c-linea);
+      padding-top: 1.35rem;
+    }
+
+    .ejemplo p {
+      margin-top: 0.5rem;
+    }
+
+    .archivos {
+      margin-block: 1.15rem;
+    }
+
+    .archivo {
+      font-size: clamp(0.72rem, 3vw, 0.86rem);
+    }
+
+    label span {
+      font-size: 0.925rem;
+    }
+  }
+
+  @container pagina (max-width: 22rem) {
+    label {
+      flex-basis: 5rem;
+    }
+
+    .archivos {
+      column-gap: 0.28rem;
+    }
+
+    .archivo {
+      font-size: 0.67rem;
+    }
+
+    .archivo svg {
+      width: 1.8rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .archivo svg {
+      transition: transform 300ms var(--curva) calc(19ms * var(--i));
+    }
+
+    .detector:has([value="cambio"]:checked) .archivo svg {
+      transform: rotateY(180deg);
+    }
+  }
+
+  @media (forced-colors: active) {
+    input:checked + span {
+      outline: 2px solid Highlight;
+      outline-offset: -5px;
+    }
+
+    input:focus + span {
+      outline-color: Highlight;
+      border-style: dashed;
+    }
+  }
+</style>

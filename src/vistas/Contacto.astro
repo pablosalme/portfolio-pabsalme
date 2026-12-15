@@ -1,0 +1,122 @@
+---
+import Flecha from '../components/Flecha.astro';
+import PaginaPerfil from '../components/perfil/PaginaPerfil.astro';
+import { CONTACTO } from '../consts';
+import { localeActual } from '../i18n/locale';
+import { rutaPagina } from '../i18n/rutas';
+import { textos } from '../i18n/ui';
+
+const locale = localeActual(Astro.currentLocale);
+const t = textos(locale).contacto;
+const canales = Object.fromEntries(CONTACTO.map(({ etiqueta, url }) => [etiqueta, url]));
+---
+
+<PaginaPerfil locale={locale} pagina="contacto">
+  <div class="mensajes">
+    <section>
+      <h2>
+        <a class="enlace-flecha" href={canales.LinkedIn} rel="me noopener noreferrer">
+          {t.linkedin}
+          <Flecha dir="fuera" tam={29} />
+        </a>
+      </h2>
+      <p>{t.colaboracion}</p>
+    </section>
+    <section>
+      <h2>
+        <a class="enlace-flecha" href={canales.GitHub} rel="me noopener noreferrer">
+          {t.github}
+          <Flecha dir="fuera" tam={29} />
+        </a>
+      </h2>
+      <p>{t.codigo}</p>
+    </section>
+  </div>
+  <div class="posdata">
+    <em>{t.posdata}</em>
+    <p>{t.kindle} <a href={`${rutaPagina('trayectoria', locale)}#kindle`}>{t.desenlace}</a>.</p>
+  </div>
+</PaginaPerfil>
+
+<style>
+  .mensajes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--calle);
+    margin-block: clamp(2rem, 4.5vw, 4.1rem);
+  }
+
+  .mensajes section {
+    padding-right: min(3vw, 2rem);
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 2.6vw, 2.55rem);
+    line-height: 1.04;
+  }
+
+  .enlace-flecha {
+    gap: 0.3em;
+    text-decoration-thickness: 0.055em;
+    text-underline-offset: 0.14em;
+  }
+
+  .enlace-flecha:hover {
+    text-decoration-thickness: 0.1em;
+  }
+
+  .mensajes p {
+    margin-top: var(--esp-3);
+    max-width: 40ch;
+    line-height: 1.48;
+  }
+
+  .posdata {
+    display: flex;
+    gap: 1.2rem;
+    align-items: baseline;
+    padding-block: var(--esp-4) var(--separacion);
+    border-top: 1px solid var(--c-linea);
+    line-height: 1.46;
+  }
+
+  .posdata em {
+    white-space: nowrap;
+    letter-spacing: -0.05em;
+    font-size: 1.6rem;
+    color: var(--c-acento);
+  }
+
+  @container pagina (44rem < width < 54rem) {
+    .mensajes section {
+      padding-right: 0;
+    }
+
+    h2 {
+      font-size: 3.3vw;
+    }
+  }
+
+  @container pagina (max-width: 44rem) {
+    .mensajes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mensajes section + section {
+      border-top: 1px solid var(--c-linea);
+      padding-top: 1.35rem;
+    }
+
+    .mensajes p {
+      margin-top: 0.55rem;
+    }
+
+    .posdata {
+      gap: 0.8rem;
+    }
+
+    .posdata em {
+      font-size: 1.35rem;
+    }
+  }
+</style>

@@ -1,5 +1,4 @@
 ---
-// Página 404, igual en los dos idiomas. No se indexa.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Flecha from '../components/Flecha.astro';
 import { localeActual } from '../i18n/locale';
@@ -8,34 +7,103 @@ import { textos } from '../i18n/ui';
 
 const locale = localeActual(Astro.currentLocale);
 const t = textos(locale).noEncontrada;
+const inicio = rutaInicio(locale);
 ---
 
-<BaseLayout titulo={t.titulo} descripcion={t.texto} noIndexar>
-  <section class="contenedor no-encontrada">
-    <p class="rotulo">404</p>
+<BaseLayout titulo={t.tituloPagina} descripcion={t.texto} noIndexar>
+  <div class="contenedor no-encontrada">
+    <p class="rotulo">404 · {t.tituloPagina}</p>
+    <img src="/media/teclas/perdidas.webp" width="1536" height="672" alt={t.ilustracion} />
     <h1>{t.titulo}</h1>
-    <p class="entrada suave">{t.texto}</p>
-    <p>
-      <a class="boton" href={rutaInicio(locale)}>
-        <Flecha dir="izquierda" />
+    <p class="mensaje">{t.texto}</p>
+    <div class="salidas">
+      <a class="boton" href={inicio}>
+        <Flecha dir="izquierda" tam={20} />
         {t.volver}
       </a>
-    </p>
-  </section>
+      <a class="enlace-flecha" href={`${inicio}#casos`}>
+        {t.proyectos}
+        <Flecha tam={20} />
+      </a>
+    </div>
+  </div>
 </BaseLayout>
 
 <style>
   .no-encontrada {
     display: grid;
-    gap: var(--esp-3);
-    justify-items: start;
-    padding-block: clamp(3rem, 12vw, 8rem);
+    place-content: center;
+    justify-items: center;
+    min-height: 100%;
+    padding-block: clamp(2.4rem, 5.5vh, 5rem);
+    text-align: center;
+  }
+
+  img {
+    width: min(43rem, 90%);
+    height: auto;
+    margin-block: 0.5rem 1.2rem;
   }
 
   h1 {
-    font-size: var(--t-xxl);
-    font-weight: 700;
+    font-size: clamp(3.1rem, 5.9vw, 5.7rem);
+    letter-spacing: -0.06em;
     line-height: 1.04;
-    letter-spacing: -0.035em;
+  }
+
+  .mensaje {
+    max-width: 36ch;
+    margin-top: 0.65em;
+    font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  .salidas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem 1.6rem;
+    margin-top: 1.65rem;
+  }
+
+  .boton {
+    gap: 0.6em;
+  }
+
+  .enlace-flecha {
+    font: 700 1.05rem/1.26 var(--fuente-base);
+    letter-spacing: -0.02em;
+  }
+
+  @container pagina (max-width: 44rem) {
+    img {
+      width: 100%;
+      margin-block: 1.6rem;
+    }
+
+    .rotulo {
+      font-size: 0.8125rem;
+    }
+
+    .salidas {
+      margin-top: 1.75rem;
+    }
+  }
+
+  @container pagina (max-width: 24rem) {
+    .salidas {
+      gap: 0.25rem 1rem;
+    }
+
+    .boton {
+      padding-inline: 0.8em;
+    }
+
+    .boton,
+    .enlace-flecha {
+      font-size: 0.95rem;
+    }
   }
 </style>

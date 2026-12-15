@@ -4,12 +4,17 @@ import { CONTACTO } from '../consts';
 
 interface Props {
   etiqueta: string;
+  href: string;
 }
 
-const { etiqueta } = Astro.props;
+const { etiqueta, href } = Astro.props;
 ---
 
 <nav class="contacto" aria-label={etiqueta}>
+  <a class="enlace-flecha" href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+    {etiqueta}
+    <Flecha tam={17} />
+  </a>
   {
     CONTACTO.map(({ etiqueta, url }) => (
       <a class="enlace-flecha" href={url} rel="me noopener noreferrer">
@@ -31,6 +36,13 @@ const { etiqueta } = Astro.props;
 
   .contacto a {
     gap: 0.33em;
+  }
+
+  @container franja (44rem < width < 56rem) {
+    .contacto {
+      column-gap: 1rem;
+      font-size: 1rem;
+    }
   }
 
   @media (max-width: 44rem) {
