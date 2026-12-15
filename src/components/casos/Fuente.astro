@@ -14,9 +14,17 @@ const corte = etiqueta.lastIndexOf(' ') + 1;
 <a href={url} rel="noopener noreferrer">{etiqueta.slice(0, corte)}<span>{etiqueta.slice(corte)}<Flecha dir="fuera" tam={16} /></span></a>
 
 <style>
+  a {
+    padding-block: 0.3em;
+  }
+
+  /* Reservar el hueco fuera del texto evita que la flecha forme una línea por sí sola. */
   span {
+    --flecha: 0.96em;
+    --separacion: 0.09em;
     display: inline-block;
     max-width: 100%;
+    padding-inline-end: calc(var(--flecha) + var(--separacion));
     text-decoration: inherit;
     hyphens: auto;
     overflow-wrap: anywhere;
@@ -24,9 +32,11 @@ const corte = etiqueta.lastIndexOf(' ') + 1;
 
   a :global(svg) {
     display: inline-block;
-    width: 0.96em;
-    height: 0.96em;
-    margin-left: 0.09em;
+    width: var(--flecha);
+    height: var(--flecha);
+    margin-inline-end: calc(-1 * var(--flecha));
+    position: relative;
+    inset-inline-start: var(--separacion);
     vertical-align: -0.08em;
   }
 
