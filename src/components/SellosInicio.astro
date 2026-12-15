@@ -1,0 +1,450 @@
+---
+import { SELLOS } from '../i18n/indice';
+import type { Locale } from '../i18n/rutas';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = SELLOS[Astro.props.locale];
+const inicial = 3;
+const giros = [-12, 6, -18, 8, -9];
+---
+
+<sellos-inicio role="group" aria-label={t.descripcion} data-inicial={inicial}>
+  <div class="papel" aria-hidden="true">
+    <div class="tarjeta">
+      <div class="cafeteria">
+        <div class="normal"><b>{t.cafe}</b><em>{t.ejemplo}</em></div>
+        <div class="premio"><b>{t.invito}</b><em>{t.premio}</em></div>
+        <svg viewBox="0 0 110 86" stroke-width="4">
+          <g transform="rotate(6,54,49)">
+            <path d="M12 37C14 63 26 72 46 72S77 60 81 34M81 38C107 30 102 63 74 59 M4 68Q47 92 91 68" />
+            <ellipse cx="46.4" cy="35.2" rx="34.5" ry="7.5" transform="rotate(-2 45 35)" />
+            <path d="M24 39Q39 32 68 37" stroke-width="3" />
+            <path d="M31 49v4" stroke-width="5" />
+            <path class="normal" d="M47 48v4" stroke-width="5" />
+            <path class="premio" d="M43 51Q47 47 51 50" stroke-width="3.6" />
+            <path d="M33 59Q40 65 47 58" stroke-width="3" />
+            <path d="M35 21Q30 17 35 12T36 3M50 20C45 14 57 13 54 7" stroke="var(--naranja)" stroke-width="4.3" />
+          </g>
+          <path d="M83 11l-2-8M90 14l9-10M96 21l11-3" stroke="var(--naranja)" stroke-width="4.5" />
+        </svg>
+      </div>
+      <div class="sellos">
+        {
+          giros.map((giro, i) => (
+            <span class:list={['sello', { tinta: i < inicial }]} style={`--giro: ${giro}deg`}>
+              <svg viewBox="0 0 60 60" stroke-width="3.1">
+                <circle cx="30" cy="30" r="26.5" stroke-dasharray="43 3 91 2 38" />
+                <path d="M15 25h23v5q0 11-11 11T15 30ZM38 26q14-3 9 6q-2 3-10 3M14 41Q27 48 41 41M23 20q-2-2 0-5M31 20q-2-2 0-5" />
+              </svg>
+              {i >= inicial && <span class="tampon"><i /></span>}
+            </span>
+          ))
+        }
+      </div>
+    </div>
+    <svg class="premio rayas" viewBox="0 0 50 42" stroke-width="5">
+      <path d="M4 23L6 3M14 28L35 8M23 38L46 32" />
+    </svg>
+  </div>
+  <div class="acciones">
+    <button type="button" hidden>
+      <span class="normal">{t.sellar}</span><span class="premio">{t.reiniciar}</span>
+      <span class="visualmente-oculto"> {t.tarjeta}</span>
+    </button>
+    <output aria-live="polite" aria-atomic="true">
+      <span class="visualmente-oculto">{t.cuenta}, </span>
+      <span data-cuenta>{inicial}</span> {t.de} {giros.length}<span class="visualmente-oculto premio">. {t.invito} {t.premio}</span>
+    </output>
+  </div>
+</sellos-inicio>
+
+<script>
+  // El router puede insertar otra tarjeta. Cada botón actúa solo sobre su propia instancia.
+  class SellosInicio extends HTMLElement {
+    private readonly reducido = matchMedia('(prefers-reduced-motion: reduce)');
+    private readonly parar = () => this.querySelector('.nuevo')?.classList.remove('nuevo');
+
+    connectedCallback() {
+      const boton = this.querySelector('button')!;
+      const cuenta = this.querySelector('[data-cuenta]')!;
+      const sellos = this.querySelectorAll<HTMLElement>('.sello');
+      const inicial = Number(this.dataset.inicial);
+      boton.onclick = () => {
+        const actual = Number(cuenta.textContent);
+        const total = actual === sellos.length ? inicial : actual + 1;
+        this.classList.toggle('llena', total === sellos.length);
+        cuenta.textContent = String(total);
+        sellos.forEach((sello, i) => {
+          sello.classList.toggle('tinta', i < total);
+          sello.classList.toggle('nuevo', i === actual && !this.reducido.matches);
+        });
+      };
+      this.onanimationend = (evento) => {
+        if (evento.target instanceof Element && evento.target.matches('.tampon')) {
+          evento.target.parentElement?.classList.remove('nuevo');
+        }
+      };
+      // Si cambia la preferencia antes del primer fotograma, no se emite animationend.
+      this.reducido.addEventListener('change', this.parar);
+      boton.hidden = false;
+    }
+
+    disconnectedCallback() {
+      this.reducido.removeEventListener('change', this.parar);
+      this.parar();
+    }
+  }
+
+  if (!customElements.get('sellos-inicio')) customElements.define('sellos-inicio', SellosInicio);
+</script>
+
+<style>
+  sellos-inicio {
+    display: block;
+    position: relative;
+    container: tarjeta / inline-size;
+    isolation: isolate;
+    color: var(--c-acento);
+  }
+
+  sellos-inicio:not(.llena) .premio,
+  .llena .normal {
+    display: none;
+  }
+
+  .papel {
+    position: relative;
+    padding: 6cqi 4cqi;
+    user-select: none;
+    color: var(--azul);
+  }
+
+  .tarjeta {
+    border-radius: 6cqi;
+    background: var(--azul);
+    padding: 1cqi;
+    box-shadow:
+      inset 0 1px 1.2cqi #ffffff46,
+      0 0.82cqi 0 #111c7d,
+      0 2cqi 1.2cqi -0.5cqi #0e155234,
+      0 3cqi 4.5cqi -2cqi #0d145150;
+    transform: rotate(5.5deg);
+    transform-origin: 50% 70%;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cafeteria {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 3.5cqi;
+    padding: 5.2cqi 5.9cqi 4.6cqi;
+    color: var(--crema);
+  }
+
+  b,
+  em {
+    display: block;
+    white-space: nowrap;
+  }
+
+  b {
+    font: 700 11.6cqi/0.91 var(--fuente-base);
+    letter-spacing: -0.06em;
+  }
+
+  em {
+    font: italic 10.1cqi/1.03 var(--fuente-lectura);
+    letter-spacing: -0.065em;
+  }
+
+  .cafeteria svg {
+    width: 29cqi;
+    min-width: 0;
+    transform: rotate(-8deg);
+  }
+
+  .sellos {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.15cqi;
+    padding: 4.2cqi 5cqi;
+    border-radius: 0 0 5.1cqi 5.1cqi;
+    background: var(--crema);
+  }
+
+  .sello {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+  }
+
+  .sello::before {
+    content: '';
+    position: absolute;
+    inset: 5%;
+    border: max(1px, 0.4cqi) dashed #64699d;
+    border-radius: 50%;
+  }
+
+  .sello svg {
+    width: 100%;
+    opacity: 0;
+    transform: rotate(var(--giro));
+  }
+
+  .tinta::before {
+    opacity: 0;
+  }
+
+  .tinta svg {
+    opacity: 1;
+  }
+
+  .rayas {
+    position: absolute;
+    width: 18cqi;
+    top: -8%;
+    right: -2%;
+    stroke: var(--naranja);
+  }
+
+  .llena .tarjeta {
+    background: var(--crema);
+    transform: rotate(-4deg);
+    box-shadow:
+      inset 0 0 0 0.87cqi var(--azul),
+      0 0.84cqi 0 #111c7d,
+      0 1.8cqi 1.6cqi -0.5cqi #0e155234,
+      0 3cqi 4.5cqi -2cqi #0d145150;
+  }
+
+  .llena .cafeteria {
+    color: var(--azul);
+  }
+
+  .llena b {
+    font-size: 10.55cqi;
+    letter-spacing: -0.064em;
+  }
+
+  .llena em {
+    font-size: 9.75cqi;
+    line-height: 1.16;
+  }
+
+  .llena .cafeteria svg {
+    transform: scale(1.13) rotate(-6deg);
+  }
+
+  .llena .sellos {
+    background: var(--azul);
+    color: var(--crema);
+  }
+
+  .acciones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-height: 2.75rem;
+    column-gap: clamp(0.45rem, 6cqi, 1rem);
+    margin-top: 0.18rem;
+    font: italic 1.03rem/1.2 var(--fuente-lectura);
+  }
+
+  output {
+    font: 500 0.84rem/1.35 var(--fuente-mono);
+    white-space: nowrap;
+    color: var(--c-suave);
+  }
+
+  button {
+    min-height: 44px;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    touch-action: manipulation;
+    pointer-events: auto;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  button:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  button:focus-visible {
+    outline: none;
+  }
+
+  button:focus-visible::after {
+    outline: 3px solid var(--c-foco);
+    outline-offset: 3px;
+  }
+
+  @container tarjeta (max-width: 153px) {
+    .acciones {
+      font-size: 0.94rem;
+      column-gap: 0.45rem;
+    }
+
+    output {
+      font-size: 0.75rem;
+    }
+  }
+
+  .tampon {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tarjeta {
+      transition: transform 150ms ease-out;
+    }
+
+    sellos-inicio:not(.llena):has(button:is(:hover, :focus-visible)) .tarjeta {
+      transform: rotate(2deg) translateY(-1.5cqi);
+    }
+
+    .nuevo .tampon {
+      display: block;
+      position: absolute;
+      width: 120%;
+      height: 160%;
+      bottom: 20%;
+      transform-origin: 50% 100%;
+      z-index: 2;
+      filter: drop-shadow(0.6cqi 0.9cqi 0.4cqi #02083a45);
+      animation: estampar 560ms both;
+    }
+
+    .tampon::before,
+    .tampon::after {
+      content: '';
+      position: absolute;
+    }
+
+    .tampon::before {
+      width: 52%;
+      height: 46%;
+      top: 0;
+      left: 24%;
+      border-radius: 55% 55% 40% 40%;
+      background:
+        radial-gradient(ellipse at 33% 19%, #fff8, transparent 23%),
+        linear-gradient(100deg, #a4321d, #ff835b 34%, #ff572c 57%, #a42c17);
+      box-shadow: inset 0 -0.4cqi 1.4cqi #790c1266, inset 0.32cqi 0.26cqi 0.45cqi #ffc4;
+    }
+
+    .tampon::after {
+      top: 34%;
+      left: 36%;
+      width: 28%;
+      height: 46%;
+      z-index: -1;
+      background: linear-gradient(90deg, #ad230e, #ff8057 34%, #ee491d 60%, #90240a);
+    }
+
+    .tampon i {
+      position: absolute;
+      width: 100%;
+      height: 35%;
+      bottom: 0;
+      left: 0;
+      border-radius: 50% / 34%;
+      background: linear-gradient(90deg, #0e145c, #354ed6 18%, #697cff 32%, #192aaf 65%, #0f1665);
+      box-shadow: 0 0.72cqi 0 #0f145a, 0 1.48cqi 0.22cqi #a7371a;
+    }
+
+    .nuevo::before {
+      animation: borrar-hueco 560ms both;
+    }
+
+    .nuevo svg,
+    .llena:has(.nuevo) .rayas {
+      animation: imprimir 560ms both;
+    }
+
+    .papel:has(.nuevo) {
+      animation: tocar-papel 560ms both;
+    }
+
+    .llena:has(.nuevo) .tarjeta {
+      animation: voltear 560ms var(--curva) both;
+    }
+
+    @keyframes estampar {
+      0% { opacity: 0; transform: translate(31%, -109%) rotate(9deg); }
+      23% { opacity: 1; }
+      42% { transform: translateY(-3%); }
+      46%, 53% { opacity: 1; transform: scaleY(0.9); }
+      82% { opacity: 0.85; }
+      100% { opacity: 0; transform: translate(4%, -91%) rotate(5deg); }
+    }
+
+    @keyframes borrar-hueco {
+      0%, 45% { opacity: 1; }
+      46%, 100% { opacity: 0; }
+    }
+
+    @keyframes imprimir {
+      0%, 45% { opacity: 0; }
+      46% { opacity: 1; scale: 0.9; }
+      54% { scale: 1.04; }
+      68%, 100% { scale: 1; }
+    }
+
+    @keyframes tocar-papel {
+      0%, 40%, 76%, 100% { translate: 0; }
+      48% { translate: 0 0.89cqi; }
+    }
+
+    @keyframes voltear {
+      0%, 30% { transform: rotate(2deg); }
+      44% { transform: rotate(-6deg); }
+      65% { transform: rotate(-3.2deg); }
+      100% { transform: rotate(-4deg); }
+    }
+  }
+
+  @media (forced-colors: active) {
+    button:focus-visible::after {
+      outline-color: Highlight;
+    }
+
+    .tarjeta {
+      border: 2px solid ButtonText;
+    }
+
+    .sello::before {
+      border-color: CanvasText;
+    }
+  }
+
+  @media print {
+    button {
+      display: none;
+    }
+  }
+</style>

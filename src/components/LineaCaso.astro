@@ -1,81 +1,132 @@
 ---
 import Flecha from './Flecha.astro';
+import SellosInicio from './SellosInicio.astro';
+import { INDICE, type ClaveInicio } from '../i18n/indice';
 import { rutaProyecto, type Locale } from '../i18n/rutas';
 import { textos } from '../i18n/ui';
-import type { Proyecto } from '../proyectos';
 
 interface Props {
   locale: Locale;
-  proyecto: Proyecto;
+  clave: ClaveInicio;
+  repo?: string;
 }
 
-const { locale, proyecto } = Astro.props;
+const { locale, clave, repo } = Astro.props;
 const t = textos(locale).portada;
-const { titulo, hallazgo, repo, repoPublico } = proyecto.entrada.data;
+const { nombre, titular, resumen, accion = t.leer } = INDICE[locale][clave];
+const ilustrado = clave === 'kindle' || clave === 'sumakey';
+const carrera = clave === 'suscripciones-ia';
 ---
 
-<li class="linea">
-  <h3>
-    <a class="caso" href={rutaProyecto(proyecto.clave, locale)}>
-      <span class="visualmente-oculto">{t.leer} · {titulo}. </span>
-      {hallazgo}
-    </a>
-  </h3>
+<article id={clave} class:list={['linea', { ilustrado, carrera }]} aria-label={nombre}>
   <div class="datos">
-    <span class="mono" aria-hidden="true">{titulo}</span>
-    <span class="leer" aria-hidden="true">{t.leer}</span>
+    <span class="mono" aria-hidden="true">{nombre}</span>
     {
-      repo && repoPublico && (
-        <a class="repo enlace-flecha" href={repo} rel="noopener noreferrer" aria-label={t.repoDe(titulo)}>
+      repo && (
+        <a class="repo enlace-flecha" href={repo} rel="noopener noreferrer" aria-label={t.repoDe(nombre)}>
           GitHub
-          <Flecha dir="fuera" tam={15} />
+          <Flecha dir="fuera" tam={16} />
         </a>
       )
     }
+    <span class="leer enlace-flecha" aria-hidden="true">{accion}<Flecha tam={19} /></span>
   </div>
-  <span class="flecha" aria-hidden="true"><Flecha tam={22} /></span>
-</li>
+
+  <div class="cuerpo">
+    <div class="texto">
+      <h3>
+        <a class="caso" href={rutaProyecto(clave, locale)}>
+          <span class="visualmente-oculto">{accion} · {nombre}. </span>
+          {
+            typeof titular === 'string' ? titular : (
+              <>
+                {titular[0]}
+                <span class="subrayado">
+                  {titular[1]}
+                  <svg aria-hidden="true" viewBox="0 0 146 16" preserveAspectRatio="none">
+                    <path d="M3 11Q43 1 141 6Q148 7 125 7Q63 7 34 14L106 10" />
+                  </svg>
+                </span>
+                {titular[2]}
+              </>
+            )
+          }
+        </a>
+      </h3>
+      <p>{resumen}</p>
+    </div>
+    {
+      clave === 'kindle' && (
+        <img
+          class="lector"
+          src="/media/proyectos/lector.webp"
+          width="1200"
+          height="960"
+          alt=""
+          decoding="async"
+          draggable="false"
+        />
+      )
+    }
+    {
+      clave === 'sumakey' && (
+        <div class="tarjeta">
+          <SellosInicio locale={locale} />
+        </div>
+      )
+    }
+    {
+      carrera && (
+        <div class="fotogramas" aria-hidden="true">
+          {[146, 820, 928].map((plano) => (
+            <img src={`/media/proyectos/plano-${plano}.jpg`} width="720" height="900" alt="" loading="lazy" />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</article>
 
 <style>
   .linea {
+    --columna: clamp(1.3rem, 2.52vw, 2.25rem);
     position: relative;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: start;
-    align-items: center;
-    gap: 1.15rem 0.65rem;
+    grid-template-rows: auto 1fr;
+    gap: clamp(0.68rem, 1.1vw, 1rem);
   }
 
   .datos {
-    grid-row: 1;
-    grid-column: 1;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+    gap: 0.32rem 1.2rem;
     min-height: 1.75rem;
-    gap: 0.25rem 1.25rem;
+    font: italic 1rem/1.26 var(--fuente-lectura);
+    letter-spacing: -0.02em;
+  }
+
+  .mono {
     color: var(--c-suave);
-    font: italic 400 0.98rem/1.3 var(--fuente-lectura);
+    letter-spacing: -0.03em;
   }
 
-  .datos:not(:has(.repo)) {
-    flex-wrap: nowrap;
-  }
-
-  .datos .mono {
-    min-width: 0;
+  .enlace-flecha {
+    min-height: 1.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
   }
 
   .leer {
-    flex: none;
+    margin-left: auto;
     color: var(--c-acento);
-    text-decoration: underline;
-    text-underline-offset: 0.23em;
+    gap: 0.45em;
   }
 
-  /* La superficie del caso incluye su rótulo. El repositorio es un enlace independiente. */
+  /* Toda la superficie lleva al caso salvo GitHub y el botón de sellar. */
   .caso {
-    display: block;
     text-decoration: none;
   }
 
@@ -83,120 +134,456 @@ const { titulo, hallazgo, repo, repoPublico } = proyecto.entrada.data;
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 1;
+  }
+
+  .caso:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.065em;
+    text-underline-offset: 0.12em;
+  }
+
+  /* Un solo contorno, incluso si el enlace ocupa varias líneas. */
+  h3:has(.caso:focus-visible) {
+    outline: 3px solid var(--c-foco);
+    outline-offset: 3px;
+  }
+
+  h3:has(.caso:focus-visible) .caso {
+    outline: none;
   }
 
   .repo {
     position: relative;
-    z-index: 1;
-    gap: 0.2em;
-    min-height: 1.75rem;
+    z-index: 2;
+    gap: 0.22em;
   }
 
-  .caso:is(:hover, :focus-visible) {
-    text-decoration: underline;
-    text-decoration-thickness: 0.075em;
-    text-underline-offset: 0.12em;
+  .repo:hover {
+    text-decoration-thickness: 2px;
   }
 
   h3 {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    font-size: clamp(1.7rem, 2.4vw, 2.08rem);
-    line-height: 1.08;
+    font-size: clamp(1.74rem, 2.38vw, 2.16rem);
+    line-height: 1.06;
+    letter-spacing: -0.043em;
   }
 
-  .flecha {
-    grid-column: 2;
-    grid-row: 1;
-    color: var(--c-acento);
+  p {
+    margin-top: 0.82rem;
+    font-size: clamp(1.055rem, 1.32vw, 1.21rem);
+    line-height: 1.41;
+    letter-spacing: -0.012em;
   }
 
-  @container pagina (min-width: 42rem) {
-    /* Cada pareja comparte la altura de sus rótulos, incluso si un nombre ocupa dos líneas. */
-    @supports (grid-template-rows: subgrid) {
-      .linea {
-        grid-row: span 2;
-        grid-template-rows: subgrid;
-      }
-
-      h3 {
-        align-self: start;
-      }
-    }
-
-    .linea:nth-child(even) {
-      padding-left: var(--hueco);
-      border-left: 1px solid var(--c-linea);
-    }
-
-    .linea:nth-child(n + 3) {
-      padding-top: 1.85rem;
-      border-top: 1px solid var(--c-linea);
-    }
-
-    .linea:has(+ .linea + .linea) {
-      padding-bottom: 1.85rem;
-    }
+  .subrayado {
+    display: inline-block;
+    position: relative;
+    isolation: isolate;
+    white-space: nowrap;
   }
 
-  @container pagina (max-width: 56rem) {
-    .datos {
-      column-gap: 0.75rem;
-    }
-
-    .datos .mono {
-      font-size: 0.8125rem;
-    }
+  .subrayado svg {
+    position: absolute;
+    top: 92%;
+    left: -2%;
+    z-index: -1;
+    width: 104%;
+    max-width: none;
+    height: 0.32em;
+    overflow: visible;
+    fill: none;
+    stroke: var(--naranja);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-width: 3.75;
   }
 
-  @container pagina (max-width: 41.99rem) {
-    .linea {
-      gap: 0.55rem 0.8rem;
-      padding-block: 1.15rem 1.3rem;
+  .ilustrado {
+    gap: 1.1rem;
+  }
+
+  .ilustrado h3 {
+    font-size: clamp(1.86rem, 2.74vw, 2.56rem);
+    letter-spacing: -0.048em;
+    line-height: 1.03;
+  }
+
+  .ilustrado .cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38%;
+    align-items: center;
+    gap: 3%;
+  }
+
+  .ilustrado .texto {
+    align-self: start;
+  }
+
+  .lector {
+    width: 128%;
+    margin-inline: -15% -13%;
+    max-width: none;
+    height: auto;
+    transform: rotate(-5deg);
+  }
+
+  .tarjeta {
+    position: relative;
+    width: 100%;
+    justify-self: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .carrera .datos {
+    width: 54%;
+  }
+
+  .carrera .cuerpo {
+    display: grid;
+    grid-template-columns: 54% 40%;
+    gap: 6%;
+  }
+
+  .carrera h3 {
+    text-wrap: pretty;
+    font-size: clamp(2rem, 3.3vw, 3.08rem);
+    line-height: 1.01;
+    letter-spacing: -0.049em;
+  }
+
+  .carrera p {
+    max-width: 48ch;
+  }
+
+  .fotogramas {
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-self: center;
+    place-items: center;
+    margin: -2.1rem 2.45rem 0 0.65rem;
+  }
+
+  .fotogramas img {
+    width: 116%;
+    max-width: none;
+    height: auto;
+    border: 0.38rem solid var(--crema);
+    outline: 1px solid #1115471a;
+    background: var(--crema);
+    box-shadow: 0 0.2rem 0.35rem #090c322e, 0 0.6rem 1rem -0.3rem #14154329;
+  }
+
+  .fotogramas img:first-child {
+    transform: rotate(-7.3deg) translateX(6%);
+  }
+
+  .fotogramas img:nth-child(2) {
+    transform: rotate(0.8deg) translateY(-4%);
+    z-index: 1;
+  }
+
+  .fotogramas img:last-child {
+    transform: rotate(8deg) translate(-4%, 1%);
+  }
+
+  @container pagina (width > 50rem) {
+    .linea:first-child:not(:only-child) {
+      padding-right: var(--columna);
     }
 
     .linea + .linea {
-      border-top: 1px solid var(--c-linea);
+      padding-left: var(--columna);
+      border-left: 1px solid var(--c-linea);
     }
+  }
 
+  @container pagina (width > 68rem) {
+    #kindle .cuerpo {
+      grid-template-columns: minmax(0, 1fr) 37%;
+    }
+  }
+
+  @container pagina (max-width: 76rem) {
     .datos {
-      grid-column: 1 / -1;
-      column-gap: clamp(0.7rem, 4vw, 1.2rem);
-      font-size: 0.915rem;
+      column-gap: 0.7rem;
+      font-size: 0.96rem;
     }
 
     h3 {
-      grid-column: 1;
-      font-size: clamp(1.5rem, 6.3vw, 1.95rem);
+      font-size: clamp(1.65rem, 2.75vw, 2.12rem);
     }
 
-    .flecha {
-      grid-row: 2;
+    .ilustrado h3 {
+      font-size: clamp(1.7rem, 3.04vw, 2.28rem);
+    }
+
+    .carrera h3 {
+      font-size: clamp(2rem, 3.45vw, 3rem);
+    }
+
+    p {
+      font-size: 1.078rem;
+    }
+
+    .fotogramas {
+      margin-right: 1rem;
+    }
+  }
+
+  /* Cuando el rótulo ocupa dos líneas, los titulares de la pareja siguen alineados. */
+  @container pagina (50rem < width <= 68rem) {
+    .linea {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      row-gap: inherit;
+    }
+
+    .datos {
+      align-content: start;
+    }
+
+    .mono {
+      font-size: 0.81rem;
+    }
+
+    .ilustrado .cuerpo {
+      gap: 1.05rem 0.8rem;
+      align-content: start;
+    }
+
+    .ilustrado .texto {
+      display: contents;
+    }
+
+    .ilustrado h3 {
+      grid-column: 1 / -1;
+    }
+
+    .ilustrado p {
+      margin: 0;
+    }
+
+    .lector {
+      width: 114%;
+      margin-inline: -7%;
+    }
+
+    p {
+      font-size: 1.055rem;
+    }
+  }
+
+  @container pagina (max-width: 50rem) {
+    .linea + .linea {
+      border-top: 1px solid var(--c-linea);
+      margin-top: var(--separacion);
+      padding-top: var(--separacion);
+    }
+
+    .datos {
+      column-gap: 1rem;
+    }
+
+    .mono {
+      font-size: 0.85rem;
+    }
+
+    .linea h3 {
+      font-size: clamp(1.55rem, 4.7vw, 2.22rem);
+      letter-spacing: -0.04em;
+    }
+
+    .ilustrado h3 {
+      font-size: clamp(1.65rem, 4.8vw, 2.33rem);
+    }
+
+    .ilustrado {
+      gap: 0.74rem;
+    }
+
+    .ilustrado .cuerpo {
+      grid-template-columns: minmax(0, 1fr) 33%;
+      gap: 0.95rem;
+    }
+
+    .tarjeta {
+      max-width: 12rem;
+    }
+
+    .lector {
+      width: 112%;
+      margin-inline: -5% -7%;
+    }
+
+    p {
+      font-size: 1.07rem;
+      line-height: 1.38;
+      margin-top: 0.7rem;
+    }
+
+    .carrera .cuerpo {
+      grid-template-columns: 58% 39%;
+      gap: 3%;
+    }
+
+    .carrera .datos {
+      width: auto;
+    }
+
+    .fotogramas {
+      margin: 0 1.14rem 0 0.42rem;
+    }
+
+    .fotogramas img {
+      border-width: 3px;
+    }
+  }
+
+  @container pagina (max-width: 35rem) {
+    .datos {
+      gap: 0.2rem 0.85rem;
+      font-size: 0.93rem;
+    }
+
+    .mono {
+      font-size: 0.8125rem;
+    }
+
+    .leer {
+      gap: 0.32em;
+    }
+
+    .leer :global(svg) {
+      width: 17px;
+    }
+
+    .linea h3 {
+      font-size: clamp(1.45rem, 6.23vw, 1.88rem);
+      text-wrap: balance;
+    }
+
+    .ilustrado h3 {
+      font-size: clamp(1.5rem, 6.91vw, 2.18rem);
+    }
+
+    p {
+      font-size: 1.04rem;
+      line-height: 1.37;
+    }
+
+    .ilustrado .cuerpo {
+      gap: 0.75rem 0.4rem;
+      grid-template-columns: minmax(0, 1fr) 37%;
+    }
+
+    #sumakey .cuerpo {
+      grid-template-columns: minmax(0, 1fr) 42%;
+    }
+
+    .lector {
+      width: 120%;
+      margin-inline: -12% -8%;
+    }
+
+    #sumakey .texto {
+      display: contents;
+    }
+
+    #sumakey p {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .tarjeta {
+      grid-area: 1 / 2;
+    }
+
+    .carrera .cuerpo {
+      display: block;
+    }
+
+    .fotogramas {
+      width: 82%;
+      max-width: 22rem;
+      margin: 1.8rem auto 1rem;
+    }
+  }
+
+  @container pagina (max-width: 23.8rem) {
+    .datos {
+      column-gap: 0.65rem;
+      font-size: 0.91rem;
+    }
+
+    .mono {
+      font-size: 0.786rem;
+    }
+
+    #kindle .texto {
+      display: contents;
+    }
+
+    #kindle p {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .lector {
+      grid-area: 1 / 2;
+    }
+
+    .ilustrado h3 {
+      font-size: clamp(1.36rem, 6.5vw, 1.6rem);
+    }
+
+    p {
+      font-size: 1rem;
     }
   }
 
   @container pagina (max-width: 19rem) {
-    .datos:not(:has(.repo)) {
-      flex-wrap: wrap;
+    .ilustrado .cuerpo {
+      display: block;
     }
 
-    h3 {
-      grid-column: 1 / -1;
-      font-size: 1.25rem;
+    .ilustrado p {
+      margin-top: 0.7rem;
     }
 
-    .flecha {
-      display: none;
+    .lector {
+      width: 75%;
+      margin: 0.58rem auto 0;
+    }
+
+    .tarjeta {
+      max-width: 8rem;
+      margin: 0.85rem auto 0;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .flecha {
-      transition: transform var(--dur-2) var(--curva);
+    .linea:has(.caso:is(:hover, :focus-visible)) .leer :global(svg) {
+      transform: translateX(3px);
     }
 
-    .linea:has(.caso:is(:hover, :focus-visible)) .flecha {
-      transform: translateX(4px);
+    .fotogramas img,
+    .lector {
+      transition: transform 220ms var(--curva);
+    }
+
+    .linea:has(.caso:is(:hover, :focus-visible)) .fotogramas img:first-child {
+      transform: rotate(-9deg) translateX(-6%);
+    }
+
+    .linea:has(.caso:is(:hover, :focus-visible)) .fotogramas img:last-child {
+      transform: rotate(10deg) translateX(5%);
+    }
+
+    .linea:has(.caso:is(:hover, :focus-visible)) .lector {
+      transform: rotate(-1deg);
     }
   }
 </style>
