@@ -5,6 +5,16 @@ hallazgo: "Mean absolute timing error fell from 43.2 to 19.1\u00A0ms. It got wor
 resumen: "I built an editor to turn OBS recordings into subtitled MP4s. To improve sync, I tried using one tool for the transcript and another for the timing."
 orden: 4
 fecha: 2026-11-23
+cronica:
+  antes: "What about"
+  trazo: "word 14?"
+  entrada: "On the seventh word, the timing error fell from 147 to 3 ms. Pick that one example and the aligner looks great. There were twenty other words."
+  apertura:
+    margen: "Subtitles"
+    titulo: "One tool for each job."
+  cierre:
+    margen: "The edit"
+    titulo: "I get the last pass."
 stack:
   - "Python"
   - "ffmpeg with libass and VideoToolbox"
@@ -13,8 +23,9 @@ stack:
   - "Apple Vision"
   - "HyperFrames on Node, with 16 effects"
 problema:
-  - "From each raw OBS recording I want a single final MP4, as a reel (1080×1920) or in YouTube format (1920×1080), with no intermediate drafts."
-  - "A third-party editing kit was slow, drifted the subtitles out of sync and did not have my style."
+  - "The editing kit I tried was slow, put my subtitles out of sync and didn’t feel like me. When I set out to build my own editor, I split the problem in two. What word did I say? When did I start saying it?"
+  - "I left transcription to ElevenLabs Scribe. Then I fed the transcript and audio to Montreal Forced Aligner to time each word. I compared both sets of timings against an automatic acoustic reference."
+  - "On word fourteen, the error went from 5 to 35 ms. Across the take, the mean fell from 43.2 to 19.1 ms. The error dropped on twelve words, stayed the same on two and rose on seven."
 papel:
   - "I defined the requirements, the brand (2026-11-23) and four styles of my own."
   - "I directed the preliminary research: 7 reports and a synthesis."
@@ -102,3 +113,7 @@ limites:
   - "The repository is private and its history doesn't cover the initial development."
   - "No sample videos have been published yet."
 ---
+
+I set up OBS to record a 4K camera, my screen and my mic. I wanted one finished MP4, either a vertical reel (1080×1920) or a horizontal YouTube video (1920×1080), with no intermediate drafts.
+
+I defined four styles and directed the Claude Code agents who wrote the editor. The engine checks sync, audio clicks and even how close the text gets to the edge of the frame. Then I watch the result. Each correction I make becomes a rule for the next edit.

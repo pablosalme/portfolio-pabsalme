@@ -1,0 +1,47 @@
+---
+import { cronicas } from '../../i18n/casos';
+import type { Locale } from '../../i18n/rutas';
+import { textos } from '../../i18n/ui';
+import type { Proyecto } from '../../proyectos';
+import Fuente from './Fuente.astro';
+
+interface Props {
+  proyecto: Proyecto;
+  locale: Locale;
+}
+
+const { proyecto, locale } = Astro.props;
+const { clave, entrada: { data: d } } = proyecto;
+const t = cronicas[locale];
+const repo = d.repo && d.repoPublico ? { etiqueta: textos(locale).caso.repo, url: d.repo } : null;
+const fuentes = repo ? [...d.enlaces, repo] : d.enlaces;
+---
+
+{clave === 'suscripciones-ia' ? (
+  <>
+    <p class="mono">{t.sobreLaCifra}</p>
+    <p>{d.evidencia.intro}</p>
+    <p>{t.carrera.widget} <Fuente {...d.enlaces[1]!} />.</p>
+  </>
+) : clave === 'sumakey' ? (
+  <>
+    <p class="mono">{t.dosFechas}</p>
+    <dl class="lista-dias">
+      {d.evidencia.lista.map(({ valor, etiqueta }) => <><dt>{valor}</dt><dd>{etiqueta}</dd></>)}
+    </dl>
+  </>
+) : clave === 'editor-video' ? (
+  <>
+    <p class="mono">{t.laToma}</p>
+    <p>{t.editor.toma}</p>
+    <p>{t.editor.limite}</p>
+  </>
+) : (
+  <>
+    <p class="mono">{t.fuentes}</p>
+    <div class="fuentes">
+      {fuentes.map((enlace) => <p><Fuente {...enlace} /></p>)}
+    </div>
+    {clave === 't3-autopilot' && <p>{t.autopilot.nota}</p>}
+  </>
+)}

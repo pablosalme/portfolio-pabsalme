@@ -1,0 +1,167 @@
+---
+import { cronicas } from '../../i18n/casos';
+import type { Locale } from '../../i18n/rutas';
+import { textos } from '../../i18n/ui';
+import type { Proyecto } from '../../proyectos';
+import Evidencia from '../Evidencia.astro';
+import Flujo from '../Flujo.astro';
+import Apunte from './Apunte.astro';
+
+interface Props {
+  locale: Locale;
+  datos: Proyecto['entrada']['data'];
+}
+
+const { locale, datos: d } = Astro.props;
+const t = textos(locale).caso;
+const c = cronicas[locale];
+---
+
+<section class="notas" aria-label={c.informe}>
+  {d.flujo && (
+    <Apunte id="s-funciona" titulo={t.comoFunciona}>
+      <Flujo pasos={d.flujo.pasos} pie={d.flujo.pie} />
+    </Apunte>
+  )}
+  <Apunte id="s-evidencia" titulo={c.pruebas}>
+    <div class="lectura">
+      {d.evidencia.fecha && (
+        <p class="rotulo">{t.medidoEl} <time datetime={d.evidencia.fecha}>{d.evidencia.fecha}</time></p>
+      )}
+      {d.evidencia.intro && <p>{d.evidencia.intro}</p>}
+      <Evidencia lista={d.evidencia.lista} locale={locale} />
+      <h3 id="s-limites">{t.limites}</h3>
+      <ul>{d.limites.map((limite) => <li>{limite}</li>)}</ul>
+    </div>
+  </Apunte>
+  <Apunte id="s-decisiones" titulo={t.decisiones}>
+    <ol class="razones">
+      {d.decisiones.map(({ titulo, texto }) => (
+        <li>
+          <h3>{titulo}</h3>
+          <p>{texto}</p>
+        </li>
+      ))}
+    </ol>
+  </Apunte>
+  {
+    d.fallos && (
+      <Apunte id="s-fallos" titulo={t.fallos}>
+        {d.fallos.intro && <p class="nota">{d.fallos.intro}</p>}
+        <ol class="razones">
+          {d.fallos.lista.map(({ titulo, texto, deteccion, cambio }) => (
+            <li>
+              <h3>{titulo}</h3>
+              <p>{texto}</p>
+              {(deteccion || cambio) && (
+                <dl>
+                  {deteccion && <div><dt class="mono">{t.deteccion}</dt><dd>{deteccion}</dd></div>}
+                  {cambio && <div><dt class="mono">{t.cambio}</dt><dd>{cambio}</dd></div>}
+                </dl>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Apunte>
+    )
+  }
+  <Apunte id="s-ficha" titulo={t.ficha + ' · ' + t.papel}>
+    <div class="lectura">
+      <p>{d.subtitulo}</p>
+      <h3 id="s-papel">{t.papel}</h3>
+      <ul>{d.papel.map((accion) => <li>{accion}</li>)}</ul>
+      <p class="autoria">{d.autoria}</p>
+      <h3>{t.stack}</h3>
+      <ul>{d.stack.map((pieza) => <li>{pieza}</li>)}</ul>
+      {!d.enlaces.length && !d.repoPublico && <p class="nota">{t.sinEnlaces}</p>}
+    </div>
+  </Apunte>
+</section>
+
+<style>
+  .notas {
+    grid-column: 2 / -1;
+    margin-top: 1.65rem;
+    max-width: 55rem;
+  }
+
+  .lectura > :global(*) + :global(*) {
+    margin-top: 1rem;
+  }
+
+  .lectura > p,
+  .lectura > ul,
+  .razones p {
+    max-width: 68ch;
+  }
+
+  .autoria {
+    padding-left: 1rem;
+    border-left: 2px solid var(--c-acento);
+    font: italic 1.09rem/1.48 var(--fuente-lectura);
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 2.2vw, 1.52rem);
+    letter-spacing: -0.025em;
+  }
+
+  .razones {
+    list-style: decimal-leading-zero;
+    padding-left: 2.4rem;
+  }
+
+  .razones li::marker {
+    font: 500 0.93rem/1 var(--fuente-mono);
+  }
+
+  .razones li + li {
+    margin-top: 1.45rem;
+    border-top: 1px solid var(--c-linea);
+    padding-top: 1.4rem;
+  }
+
+  .nota + .razones,
+  .razones p {
+    margin-top: 0.65rem;
+  }
+
+  .lectura > ul {
+    padding-left: 1.15rem;
+    list-style-type: disc;
+  }
+
+  .lectura li + li {
+    margin-top: 0.55rem;
+  }
+
+  li::marker,
+  dt {
+    color: var(--c-acento);
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  dl > div {
+    flex: 1 1 15rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--c-acento);
+  }
+
+  dt {
+    margin-bottom: 0.35rem;
+  }
+
+  @media (max-width: 36rem) {
+    .razones {
+      padding-left: 1.8rem;
+    }
+  }
+</style>

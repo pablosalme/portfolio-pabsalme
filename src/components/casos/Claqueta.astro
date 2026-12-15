@@ -1,0 +1,167 @@
+---
+import { cronicas } from '../../i18n/casos';
+import type { Locale } from '../../i18n/rutas';
+import { tiempos } from './tiempos';
+
+interface Props {
+  locale: Locale;
+  palabra: 7 | 14;
+}
+
+const { locale, palabra } = Astro.props;
+const t = cronicas[locale].editor;
+const [scribe, alineador] = tiempos[palabra - 1]!;
+---
+
+<div class="ilustracion">
+  <div class:list={['claqueta', { cerrada: palabra === 14 }]}>
+    <div class="pizarra">
+      <div class="rotulo-claqueta">
+        <b>{t.palabra} {palabra}</b>
+        <span>ms</span>
+      </div>
+      <div class="marcas">
+        <span><small>{t.antes}</small>{scribe}</span>
+        <span><small>{t.despues}</small>{alineador}</span>
+      </div>
+    </div>
+    <div class="liston"></div>
+    <div class="liston tapa"></div>
+    <div class="bisagra"><i></i><i></i><i></i></div>
+  </div>
+</div>
+
+<style>
+  .ilustracion {
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+    position: relative;
+  }
+
+  .claqueta {
+    --canto: #101867;
+    --frentes: #fdf2d9 0 7cqi, #2636c7 7.1cqi 14cqi;
+    position: absolute;
+    top: 29%;
+    left: 13%;
+    width: 73%;
+    height: 58%;
+    transform: perspective(165cqi) rotateY(12deg) rotateX(7deg) rotateZ(-5deg);
+    filter: drop-shadow(1.7cqi 3.2cqi 1.65cqi #080b3524);
+    font: 700 4.65cqi/1 var(--fuente-base);
+    letter-spacing: -0.035em;
+    color: #fff3da;
+  }
+
+  .pizarra {
+    position: absolute;
+    inset: 5% 0 0;
+    border-radius: 2.5cqi;
+    padding: 8.4cqi 4.1cqi 2cqi;
+    background: linear-gradient(147deg, #4854ee, #1d2db1 47%, #141970);
+    box-shadow:
+      inset 0.3cqi 0.5cqi 0.4cqi #a5b6fe,
+      inset -0.3cqi -0.55cqi 0.35cqi #0e125f,
+      0.35cqi 0.5cqi 0 #111c90,
+      0.65cqi 1.15cqi 0 var(--canto);
+    text-shadow: 0.12cqi 0.21cqi 0 #0f186d;
+  }
+
+  .rotulo-claqueta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 1cqi 2.1cqi;
+    border-bottom: 0.35cqi solid #fffae5;
+  }
+
+  .rotulo-claqueta b {
+    font-size: 6.1cqi;
+  }
+
+  .rotulo-claqueta span,
+  small {
+    font: 500 2.8cqi/1 var(--fuente-mono);
+    letter-spacing: -0.02em;
+  }
+
+  .marcas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    text-align: center;
+    font-size: 13.6cqi;
+    letter-spacing: -0.05em;
+  }
+
+  .marcas span + span {
+    border-left: 0.35cqi solid #fffae5;
+  }
+
+  small {
+    display: block;
+    margin: 2.55cqi 0 1cqi;
+  }
+
+  .liston {
+    position: absolute;
+    inset: 0 -0.6cqi auto -0.6cqi;
+    height: 7.8cqi;
+    border-radius: 1.2cqi;
+    background:
+      linear-gradient(#ffffff45, transparent 26%, #0c135118 78%, #050c281f),
+      repeating-linear-gradient(-55deg, var(--frentes));
+    box-shadow:
+      inset 0 0.45cqi 0.35cqi #ffffff9e,
+      inset 0 -0.35cqi 0.35cqi #00073555,
+      0.4cqi 0.75cqi 0 var(--canto),
+      0.8cqi 1.25cqi 0.5cqi #0d155b73;
+  }
+
+  .tapa {
+    top: -8.15cqi;
+    transform-origin: 4cqi 75%;
+    transform: rotate(-10deg);
+    background:
+      linear-gradient(#ffffff45, transparent 26%, #0c135118 78%, #050c281f),
+      repeating-linear-gradient(55deg, var(--frentes));
+  }
+
+  .cerrada .tapa {
+    transform: rotate(0);
+  }
+
+  .bisagra {
+    position: absolute;
+    left: -0.9cqi;
+    top: -7.9cqi;
+    width: 12.5cqi;
+    height: 16cqi;
+    border-radius: 3cqi 6cqi 1.5cqi 1.5cqi;
+    background: linear-gradient(113deg, #ff9262, var(--naranja) 44%, #df3714);
+    box-shadow:
+      inset 0.15cqi 0.4cqi 0.25cqi #ffcea8,
+      inset -0.3cqi -0.4cqi 0.3cqi #b33016,
+      0.33cqi 0.5cqi 0 #84270c;
+  }
+
+  .bisagra i {
+    width: 2.8cqi;
+    height: 2.8cqi;
+    position: absolute;
+    top: 19%;
+    left: 25%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 20%, #fff, #f8e9d8 38%, #978e95);
+    box-shadow: 0.16cqi 0.24cqi 0.24cqi #841f0e;
+  }
+
+  .bisagra i + i {
+    top: 65%;
+    left: 15%;
+  }
+
+  .bisagra i:last-child {
+    left: 60%;
+  }
+</style>

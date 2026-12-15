@@ -5,8 +5,18 @@ hallazgo: "Una revisión independiente encontró 21 problemas. 20 eran reales."
 resumen: "Me hice un panel para saber qué agente esperaba una respuesta mía. Por el camino descubrí que diez cambios distintos parecían un bucle."
 repo: "https://github.com/pablosalme/panel-agentes"
 repoPublico: true
-orden: 1
+orden: 3
 fecha: 2026-11-24
+cronica:
+  antes: "¿Y si lo que se repite es"
+  trazo: "el título?"
+  entrada: "Mi panel vio un bucle en diez cambios distintos. Luego le pasaron por delante nueve idénticos y ni se inmutó."
+  apertura:
+    margen: "El aviso"
+    titulo: "¿Alguien me espera?"
+  cierre:
+    margen: "El panel"
+    titulo: "Un aviso no para al agente."
 stack:
   - "Node 24 y TypeScript sin compilar"
   - "node:sqlite, sin dependencias en runtime"
@@ -15,8 +25,8 @@ stack:
   - "LaunchAgent de macOS"
   - "tsc, Biome y node --test"
 problema:
-  - "Tenía varias conversaciones abiertas en T3 Code. Para saber si algún agente me había hecho una pregunta, iba abriéndolas una a una."
-  - "Quería verlo de un vistazo. También quería que el panel me avisara si un agente llevaba un rato repitiendo el mismo cambio."
+  - "Iba abriendo mis conversaciones de T3 Code una a una para saber si algún agente me había hecho una pregunta. Monté un panel para verlo de un vistazo. Ya que estaba, quería saber también si un agente se había quedado en bucle."
+  - "En la primera prueba, las diez ediciones se llamaban «Changed files». El detector miraba el título y se daba por satisfecho. Dentro de la carpeta había diez ficheros distintos."
 papel:
   - "Definí el producto y sus límites: solo monitoriza y solo en local."
   - "Dirigí y prioricé cada iteración."
@@ -95,8 +105,12 @@ limites:
   - "Solo está probado en Chrome sin interfaz, no en otros navegadores."
   - "Sin probar con lector de pantalla."
   - "Sin probar tras un reinicio del Mac."
-  - "No hay demo ni vídeo."
+  - "No hay demo ni vídeo del panel real. Las secuencias de esta página son ficticias."
 enlaces:
   - etiqueta: "Ver los tres ejemplos de la prueba en GitHub"
     url: "https://github.com/pablosalme/panel-agentes/blob/f3bd0536896fae4ff2538105738eebd1d08440e9/test/metrics.test.ts#L137-L148"
 ---
+
+Decidí qué tenía que mostrar el panel y qué revisar primero. Puse dos límites. Solo podía observar y todo se quedaba en mi Mac.
+
+Claude Opus y Claude Fable escribieron el código con los orquestadores que usaba entonces. Pedí a otros modelos que lo revisaran por separado.

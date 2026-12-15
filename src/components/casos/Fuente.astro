@@ -1,0 +1,42 @@
+---
+import Flecha from '../Flecha.astro';
+
+interface Props {
+  url: string;
+  etiqueta: string;
+}
+
+const { url, etiqueta } = Astro.props;
+// La flecha no debe quedar huérfana al partir la última línea de una fuente.
+const corte = etiqueta.lastIndexOf(' ') + 1;
+---
+
+<a href={url} rel="noopener noreferrer">{etiqueta.slice(0, corte)}<span>{etiqueta.slice(corte)}<Flecha dir="fuera" tam={16} /></span></a>
+
+<style>
+  span {
+    display: inline-block;
+    max-width: 100%;
+    text-decoration: inherit;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  a :global(svg) {
+    display: inline-block;
+    width: 0.96em;
+    height: 0.96em;
+    margin-left: 0.09em;
+    vertical-align: -0.08em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a :global(svg) {
+      transition: transform var(--dur-2) var(--curva);
+    }
+
+    a:is(:hover, :focus-visible) :global(svg) {
+      transform: translate(1px, -1px);
+    }
+  }
+</style>

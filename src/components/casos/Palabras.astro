@@ -1,0 +1,172 @@
+---
+import { cronicas } from '../../i18n/casos';
+import type { Locale } from '../../i18n/rutas';
+import Apunte from './Apunte.astro';
+import { tiempos } from './tiempos';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = cronicas[locale].editor;
+const mayor = Math.max(...tiempos.flat());
+---
+
+<section id="palabras" aria-labelledby="palabras-titulo">
+  <h3 id="palabras-titulo">{t.titulo}</h3>
+  <p id="palabras-unidad" class="nota">{t.pie}</p>
+  <Apunte id="datos-palabras" titulo={t.valores}>
+    <table aria-labelledby="palabras-titulo" aria-describedby="palabras-unidad">
+      <thead>
+        <tr>
+          <th scope="col" aria-label={t.palabra}><span>{t.palabra}</span><abbr title={t.palabra}>#</abbr></th>
+          <th scope="col">{t.antes}</th>
+          <th scope="col" aria-label={t.despues}><span>{t.despues}</span><abbr title="Montreal Forced Aligner">MFA</abbr></th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          tiempos.map((par, i) => (
+            <tr class:list={{ destacada: i === 6 || i === 13 }}>
+              <th scope="row">{i + 1}</th>
+              {par.map((error) => (
+                <td>
+                  <span>{error}<span class="unidad"> ms</span></span>
+                  <span class="marca" aria-hidden="true">
+                    <i style={'width:' + (100 * error / mayor) + '%'}></i>
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Apunte>
+</section>
+
+<style>
+  #palabras {
+    container: tiempos / inline-size;
+    margin-top: 1.65rem;
+  }
+
+  abbr {
+    display: none;
+    text-decoration: none;
+  }
+
+  p.nota {
+    margin: 0.6rem 0 1.1rem;
+    max-width: 46ch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    color: var(--c-acento);
+  }
+
+  tr {
+    border-block: 1px solid var(--c-linea);
+  }
+
+  .destacada {
+    background: var(--c-acento-fondo);
+  }
+
+  th,
+  td {
+    padding: 0.58rem 0.4rem;
+  }
+
+  th:first-child {
+    width: 18%;
+  }
+
+  td {
+    width: 41%;
+  }
+
+  tbody {
+    font: 500 0.97rem/1.26 var(--fuente-mono);
+    color: var(--c-texto);
+  }
+
+  td > span:first-child {
+    display: inline-block;
+    min-width: 6ch;
+    text-align: right;
+  }
+
+  .marca {
+    display: inline-block;
+    width: calc(100% - 8ch);
+    margin-left: 1ch;
+    vertical-align: middle;
+  }
+
+  .marca i {
+    display: block;
+    height: 0.48rem;
+    min-width: 1px;
+    background: var(--c-suave);
+  }
+
+  td:last-child .marca i {
+    background: var(--c-acento);
+  }
+
+  @media (max-width: 40rem) {
+    table,
+    tbody {
+      font-size: 0.875rem;
+    }
+
+    td > span:first-child {
+      text-align: left;
+    }
+
+    .marca {
+      display: block;
+      width: 100%;
+      margin: 0.3rem 0 0;
+    }
+
+    th,
+    td {
+      padding-inline: 0.3rem;
+    }
+  }
+
+  /* La unidad figura en el texto que describe la tabla. */
+  @container tiempos (width < 17.5rem) {
+    table {
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding-inline: 0.1rem;
+    }
+
+    thead th {
+      font: 700 0.81rem/1.3 var(--fuente-base);
+    }
+
+    th span,
+    .unidad {
+      display: none;
+    }
+
+    abbr {
+      display: inline;
+    }
+
+    td > span:first-child {
+      min-width: 0;
+    }
+  }
+</style>

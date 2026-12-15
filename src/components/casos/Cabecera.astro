@@ -1,0 +1,386 @@
+---
+import type { Locale } from '../../i18n/rutas';
+import type { Proyecto } from '../../proyectos';
+import { cronicas } from '../../i18n/casos';
+import Claqueta from './Claqueta.astro';
+import Cuaderno from './Cuaderno.astro';
+import Fuente from './Fuente.astro';
+import Lamina from './Lamina.astro';
+import Sellos from './Sellos.astro';
+import Temporizador from './Temporizador.astro';
+import Trazo from './Trazo.astro';
+
+interface Props {
+  proyecto: Proyecto;
+  locale: Locale;
+}
+
+const { proyecto, locale } = Astro.props;
+const { clave, entrada: { data: d } } = proyecto;
+const { antes, trazo, entrada = d.resumen } = d.cronica;
+const t = cronicas[locale];
+const fecha = new Intl.DateTimeFormat(locale === 'es' ? 'es-ES' : 'en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+}).format(d.fecha).replace('.', '');
+const suscripciones = clave === 'suscripciones-ia';
+const [inicio, fin] = entrada.split(t.carrera.desfase);
+const destinos: Record<string, [string, string]> = {
+  'suscripciones-ia': ['#video', t.carrera.accion],
+  'panel-agentes': ['#prueba', t.panel.accion],
+  'editor-video': ['#palabras', t.editor.accion],
+  orquestadores: ['#s-funciona', t.reglas.accion],
+  't3-autopilot': ['#s-funciona', t.autopilot.accion],
+};
+const destino = destinos[clave];
+---
+
+<header class:list={['cab-cronica', 'contenedor', clave]}>
+  <div>
+    <p class="identidad mono">
+      <span>{d.titulo}</span>
+      <span class="separador" aria-hidden="true">·</span>
+      <time datetime={d.fecha.toISOString().slice(0, 10)}>{fecha}</time>
+    </p>
+    <h1>
+      {antes.split(/(\n|\d+ %)/).map((parte) =>
+        parte === '\n' ? <>{' '}<br /></> :
+        parte.endsWith('%') ? <span class="porciento">{parte}</span> : parte
+      )}{' '}{(suscripciones || clave === 'orquestadores') && <br />}<Trazo>{trazo}</Trazo>
+    </h1>
+    <p class="entradilla">
+      {fin !== undefined ? <>{inicio}<em>{t.carrera.desfase}</em>{fin}</> : entrada}
+    </p>
+    {
+      destino && (
+        <a class="ir-a" href={destino[0]}>
+          <svg
+            class:list={['i-arr', { bajar: !suscripciones }]}
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            {suscripciones ? <path d="M7 4 20 12 7 20Z" /> : <path d="M12 3V21M4 13L12 21L20 13" />}
+          </svg>
+          {destino[1]}
+          {suscripciones && <span class="mono">12 s</span>}
+        </a>
+      )
+    }
+    {
+      clave === 'sumakey' && d.enlaces.map((enlace) => (
+        <p class="fuente-suma"><Fuente {...enlace} /></p>
+      ))
+    }
+  </div>
+  {
+    suscripciones && (
+      <Lamina tipo="ordenador" textos={t.ordenador}>
+        <img src="/media/proyectos/cronica-cuota.webp" width="1600" height="1280" alt="" />
+        <img slot="reverso" src="/media/proyectos/cronica-horas.webp" width="1600" height="1280" alt="" fetchpriority="low" />
+      </Lamina>
+    )
+  }
+  {
+    clave === 'panel-agentes' && (
+      <Lamina tipo="carpeta" textos={t.carpeta}>
+        <img src="/media/proyectos/cronica-cerrada.webp" width="1600" height="1280" alt="" />
+        <img slot="reverso" src="/media/proyectos/cronica-abierta.webp" width="1600" height="1280" alt="" fetchpriority="low" />
+      </Lamina>
+    )
+  }
+  {
+    clave === 'kindle' && (
+      <figure class="figura-unica">
+        <img src="/media/proyectos/lector.webp" width="1200" height="960" alt={t.lector} />
+      </figure>
+    )
+  }
+  {clave === 'sumakey' && <Sellos locale={locale} />}
+  {
+    clave === 'editor-video' && (
+      <Lamina tipo="claqueta" textos={t.editor.claqueta}>
+        <Claqueta locale={locale} palabra={7} />
+        <Claqueta slot="reverso" locale={locale} palabra={14} />
+      </Lamina>
+    )
+  }
+  {
+    clave === 'orquestadores' && (
+      <Lamina tipo="cuaderno" textos={t.reglas.cuaderno}>
+        <Cuaderno locale={locale} />
+        <Cuaderno slot="reverso" locale={locale} abierto />
+      </Lamina>
+    )
+  }
+  {
+    clave === 't3-autopilot' && (
+      <figure class="figura-unica" role="img" aria-label={t.autopilot.reloj}>
+        <Temporizador />
+      </figure>
+    )
+  }
+</header>
+
+<script>
+  // Al navegar con ClientRouter se conserva un solo manejador. Cada enlace
+  // de fragmento funciona también sin JavaScript y sin reproducir nada.
+  document.addEventListener('click', (evento) => {
+    if (!(evento.target instanceof Element)) return;
+    const enlace = evento.target.closest<HTMLAnchorElement>('.cab-cronica .ir-a');
+    if (!enlace) return;
+    if (evento.button || evento.altKey || evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+
+    if (enlace.hash === '#palabras') {
+      const datos = document.querySelector<HTMLDetailsElement>('#palabras details');
+      if (datos) datos.open = true;
+      return;
+    }
+
+    if (enlace.hash !== '#video') return;
+    const video = document.querySelector<HTMLVideoElement>('#video video');
+    if (!video) return;
+    if (video.ended) video.currentTime = 0;
+    // Si el navegador no permite iniciar la reproducción, quedan los controles nativos.
+    video.play().catch(() => {});
+    requestAnimationFrame(() => {
+      video.scrollIntoView({ block: 'center', behavior: 'instant' });
+      video.focus({ preventScroll: true });
+    });
+  });
+</script>
+
+<style>
+  .identidad {
+    display: flex;
+    gap: 0.3em 0.85em;
+    align-items: baseline;
+    flex-wrap: wrap;
+    color: var(--c-acento);
+    font-size: var(--micro);
+    letter-spacing: -0.02em;
+  }
+  .identidad time {
+    white-space: nowrap;
+    color: var(--c-suave);
+  }
+  @media (max-width: 22rem) {
+    .identidad {
+      gap: 0.1rem 0.5rem;
+    }
+  }
+  .cab-cronica {
+    display: grid;
+    grid-template-columns: 1.04fr 1fr;
+    gap: 0 2%;
+    align-items: center;
+    padding-block: clamp(2.5rem, 4.65vw, 4.75rem) clamp(2.5rem, 4.7vw, 4.5rem);
+  }
+  .cab-cronica h1 {
+    --bajo-trazo: -0.195em;
+    font-size: clamp(3.35rem, 6.65vw, 6.2rem);
+    letter-spacing: -0.048em;
+    line-height: 0.955;
+    text-wrap: wrap;
+    margin: 0.23em 0 0.4em -0.038em;
+  }
+  .cab-cronica .identidad {
+    font-size: clamp(0.85rem, 1.14vw, 1.02rem);
+  }
+  .cab-cronica .entradilla {
+    max-width: 22em;
+    font-size: var(--bajada);
+    line-height: 1.4;
+    letter-spacing: -0.022em;
+  }
+  .cab-cronica .entradilla em {
+    font-weight: 400;
+    font-style: italic;
+  }
+  .cab-cronica .ir-a {
+    margin-top: 1.2rem;
+    text-decoration: none;
+    font-size: 1.06rem;
+  }
+  .cab-cronica .ir-a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+  .cab-cronica .ir-a .mono {
+    color: var(--c-suave);
+    font-size: 0.86em;
+  }
+  .cab-cronica .ir-a .i-arr {
+    width: 2.55rem;
+    height: 2.55rem;
+    border-radius: 50%;
+    padding: 0.69rem;
+    color: var(--c-fondo);
+    background: var(--c-acento);
+    fill: currentColor;
+  }
+  @media (max-width: 62rem) {
+    .cab-cronica {
+      grid-template-columns: 1.08fr 1fr;
+      padding-block: 2.7rem 3.2rem;
+    }
+    .cab-cronica h1 {
+      font-size: clamp(3rem, 6.9vw, 4.65rem);
+    }
+    .cab-cronica .entradilla {
+      font-size: 1.26rem;
+    }
+    .cab-cronica .ir-a {
+      margin-top: 0.9rem;
+    }
+  }
+  @media (max-width: 48rem) {
+    .cab-cronica {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding-block: clamp(1.85rem, 5vw, 2.5rem) 2.4rem;
+      gap: 1rem;
+    }
+    .cab-cronica h1 {
+      font-size: clamp(3.05rem, 10vw, 4.65rem);
+      line-height: 0.98;
+      margin-block: 0.3em 0.49em;
+      letter-spacing: -0.048em;
+      text-wrap: balance;
+    }
+    .cab-cronica.suscripciones-ia h1 br {
+      display: none;
+    }
+    @media (max-width: 35rem) {
+      :global(html[lang='es']) .cab-cronica.suscripciones-ia h1 br {
+        display: inline;
+      }
+    }
+    .cab-cronica .identidad {
+      font-size: 0.84rem;
+    }
+    .cab-cronica .entradilla {
+      font-size: clamp(1.21rem, 4vw, 1.45rem);
+      max-width: 25em;
+    }
+    .cab-cronica .ir-a {
+      font-size: 0.96rem;
+      margin-top: 0.85rem;
+    }
+    .cab-cronica .ir-a .i-arr {
+      width: 2.23rem;
+      height: 2.23rem;
+      padding: 0.63rem;
+    }
+    .cab-cronica {
+      max-width: 36rem;
+    }
+  }
+  @media (max-width: 25rem) {
+    .cab-cronica h1 {
+      font-size: clamp(2.7rem, 12.25vw, 3.1rem);
+    }
+    .cab-cronica .entradilla {
+      font-size: 1.18rem;
+      line-height: 1.395;
+    }
+    .cab-cronica .identidad {
+      font-size: var(--micro);
+    }
+    .cab-cronica {
+      gap: 0.6rem;
+      padding-top: 1.6rem;
+    }
+  }
+  .cab-cronica .porciento {
+    letter-spacing: -0.03em;
+    word-spacing: -0.09em;
+  }
+  .cab-cronica.sumakey {
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 5%;
+  }
+  .cab-cronica.sumakey h1 {
+    font-size: clamp(2.85rem, 5.63vw, 5.1rem);
+    line-height: 0.97;
+  }
+  .fuente-suma {
+    font: 600 1rem/1.45 var(--fuente-base);
+    margin-top: 1.25rem;
+  }
+  .cab-cronica.sumakey .entradilla {
+    max-width: 21em;
+  }
+  @media (max-width: 48rem) {
+    .cab-cronica.sumakey {
+      gap: 1.55rem;
+      padding-bottom: 1.6rem;
+    }
+    .cab-cronica.sumakey h1 {
+      font-size: clamp(2.4rem, 10vw, 3.8rem);
+    }
+    .fuente-suma {
+      font-size: 0.98rem;
+    }
+  }
+  .cab-cronica.panel-agentes h1 {
+    font-size: clamp(3rem, 5.87vw, 5.35rem);
+    text-wrap: balance;
+  }
+  .cab-cronica .ir-a .bajar {
+    fill: none;
+    stroke-width: 2.5;
+    padding: 0.6rem;
+  }
+  @media (max-width: 48rem) {
+    .cab-cronica.panel-agentes h1 {
+      font-size: clamp(2.47rem, 10vw, 3.85rem);
+    }
+  }
+
+  .i-arr {
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .cab-cronica .figura-unica {
+    width: 100%;
+    margin-inline: auto;
+  }
+  .figura-unica img {
+    width: 100%;
+    height: auto;
+  }
+  .cab-cronica:is(.kindle, .editor-video, .orquestadores, .t3-autopilot) h1 {
+    text-wrap: balance;
+  }
+  .cab-cronica.t3-autopilot h1,
+  .cab-cronica.orquestadores h1 {
+    font-size: clamp(2.4rem, 5.55vw, 5rem);
+  }
+  @media (max-width: 48rem) {
+    .cab-cronica .figura-unica {
+      max-width: 26rem;
+    }
+    .cab-cronica.t3-autopilot h1,
+    .cab-cronica.orquestadores h1 {
+      font-size: clamp(2.4rem, 10vw, 3.8rem);
+    }
+  }
+  @media (max-width: 32rem), (min-width: 48.01rem) and (max-width: 61rem) {
+    .orquestadores .identidad time {
+      width: 100%;
+    }
+    .orquestadores .separador {
+      display: none;
+    }
+  }
+
+  @media print {
+    .cab-cronica {
+      break-inside: avoid;
+    }
+  }
+</style>

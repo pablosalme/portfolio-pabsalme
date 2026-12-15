@@ -1,0 +1,45 @@
+---
+interface Props {
+  corto?: boolean;
+}
+
+const { corto = false } = Astro.props;
+const curva = corto
+  ? 'M3 14Q80 2 194 7Q208 8 179 10Q105 11 63 17'
+  : 'M3 14C46 6 110 4 196 8Q207 9 187 10C144 10 92 15 71 17';
+---
+
+<span class="marca-tinta"><slot /><svg
+    viewBox="0 0 202 20"
+    fill="none"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d={curva}
+      stroke="var(--naranja)"
+      stroke-width="4.25"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+  </svg></span>
+
+<style>
+  .marca-tinta {
+    display: inline-block;
+    position: relative;
+    white-space: nowrap;
+    isolation: isolate;
+  }
+
+  svg {
+    position: absolute;
+    z-index: -1;
+    left: -0.01em;
+    width: 102%;
+    height: 0.205em;
+    bottom: var(--bajo-trazo, -0.145em);
+    overflow: visible;
+    pointer-events: none;
+  }
+</style>

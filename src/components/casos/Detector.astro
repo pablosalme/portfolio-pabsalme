@@ -1,0 +1,370 @@
+---
+import { detector } from '../../i18n/detector';
+import type { Locale } from '../../i18n/rutas';
+import Capitulo from './Capitulo.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = detector[locale];
+const grupos = [
+  { nombre: 'serie', leyenda: t.serie, opciones: t.ejemplos.map((serie) => serie.nombre) },
+  { nombre: 'lente', leyenda: t.lente, opciones: [t.antes, t.ahora] },
+];
+
+// Reproducción de los tres escenarios de la prueba pública, con datos ficticios.
+const series = [
+  Array.from({ length: 10 }, (_, n) => ['f' + n + '.ts', '+linea ' + n]),
+  Array.from({ length: 9 }, () => ['app.ts', '−a +b']),
+  Array.from({ length: 9 }, (_, n) => ['app.ts', '+' + n]),
+];
+---
+
+<Capitulo id="prueba" margen={t.margen} titulo={t.titulo}>
+  <p>{t.entrada}</p>
+  <p class="nota ficticio">{t.nota}</p>
+  <div class="ensayo-bucle">
+    <div class="mandos">
+      {
+        grupos.map(({ nombre, leyenda, opciones }) => (
+          <fieldset>
+            <legend>{leyenda}</legend>
+            <div class="grupo-lentes">
+              {opciones.map((opcion, indice) => (
+                <label>
+                  <input type="radio" name={nombre} value={indice} checked={indice === 0} />
+                  <span>{opcion}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))
+      }
+    </div>
+    <div class="resultado-bucle" aria-live="polite" aria-atomic="true">
+      {
+        t.ejemplos.map((ejemplo, indice) => (
+          <div class:list={['secuencia', 's' + indice]}>
+            <p class="descripcion-prueba">{ejemplo.descripcion}</p>
+            <div class="papeles" aria-hidden="true">
+              {series[indice]!.map(([archivo, cambio], i) => (
+                <div class="papel-giro" style={'--i:' + i}>
+                  <span class="papel-falso cara-a">
+                    {indice === 0 ? <>Changed<br />files</> : <>{t.sinTitulo[0]}<br />{t.sinTitulo[1]}</>}
+                  </span>
+                  <span class="papel-falso cara-b">
+                    <span>{archivo}</span>
+                    <code>{cambio}</code>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div class="lectura cara-a">
+              <strong>{indice === 0 ? t.aviso : t.silencio}</strong>
+              <p>{ejemplo.titulo}</p>
+            </div>
+            <div class="lectura cara-b">
+              <strong>{indice === 1 ? t.aviso : t.silencio}</strong>
+              <p>{ejemplo.edicion}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <p class="fin-prueba">{t.regla}</p>
+  <p>{t.cuidado}</p>
+</Capitulo>
+
+<style>
+  /* El reverso de cada fichero. Tres secuencias ficticias, sin datos de una sesión. */
+  .ensayo-bucle {
+    container: ensayo / inline-size;
+    display: grid;
+    gap: 1.55rem;
+    margin-block: 1.8rem;
+    align-items: start;
+  }
+  .ensayo-bucle fieldset + fieldset {
+    margin-top: 1.5rem;
+  }
+  .ensayo-bucle legend {
+    font: 500 var(--micro)/1.4 var(--fuente-mono);
+    margin-bottom: 0.58rem;
+    color: var(--c-suave);
+  }
+  .grupo-lentes {
+    display: flex;
+    align-items: stretch;
+  }
+  .grupo-lentes label {
+    display: flex;
+    flex: 1;
+    position: relative;
+    min-width: 0;
+  }
+  .grupo-lentes input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    margin: 0;
+    z-index: 1;
+  }
+  .grupo-lentes label span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--c-acento);
+    padding: 0.62rem 0.4rem;
+    text-align: center;
+    font: 600 1.01rem/1.16 var(--fuente-base);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--c-acento);
+  }
+  .grupo-lentes label + label {
+    margin-left: -1px;
+  }
+  .grupo-lentes input:checked + span {
+    background: var(--c-acento);
+    color: var(--c-fondo);
+  }
+  .grupo-lentes label:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .grupo-lentes input:focus-visible + span {
+    outline: 3px solid var(--c-foco);
+    outline-offset: 3px;
+    z-index: 2;
+    position: relative;
+  }
+  .grupo-lentes label:has(:focus-visible) {
+    z-index: 2;
+  }
+  .descripcion-prueba {
+    line-height: 1.45;
+    min-height: 2.9em;
+  }
+  .papeles {
+    container: papel / inline-size;
+    display: grid;
+    /* Hasta cinco ficheros por fila, dejando espacio para leer cada cambio. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17%, 3.2rem)), 1fr));
+    gap: clamp(0.65rem, 1.3vw, 1.25rem) min(2.4%, 1rem);
+    padding: 1.9rem 2px 2.2rem;
+  }
+  .papel-giro {
+    position: relative;
+    aspect-ratio: 1.14;
+    transform: rotate(-2.1deg);
+    transform-origin: 50% 50%;
+  }
+  .papel-giro:nth-child(3n) {
+    transform: rotate(2.1deg);
+  }
+  .papel-giro:nth-child(3n + 2) {
+    transform: rotate(0.9deg);
+  }
+  .papel-falso {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding-top: 0.35em;
+    clip-path: polygon(0 0, 79% 0, 100% 23%, 100% 100%, 0 100%);
+    background: var(--c-acento);
+    color: var(--c-fondo);
+    font: 650 clamp(0.67rem, 3.37cqi, 1.25rem)/1.045 var(--fuente-base);
+    letter-spacing: -0.033em;
+    transform: perspective(520px) rotateY(0);
+  }
+  .papel-falso::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 21%;
+    height: 23%;
+    background: var(--c-fondo);
+    opacity: 0.72;
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+  }
+  .papel-falso.cara-b {
+    font: 500 clamp(0.625rem, 2.95cqi, 1.12rem)/1.22 var(--fuente-mono);
+    color: var(--c-acento);
+    letter-spacing: -0.065em;
+    background: var(--c-superficie);
+    border: 2px solid currentColor;
+    gap: 0.3em;
+  }
+  .papel-falso.cara-b:after {
+    background: var(--c-acento);
+    opacity: 1;
+  }
+  .papel-falso code {
+    color: var(--c-texto);
+    white-space: pre;
+    font: inherit;
+    font-size: 0.96em;
+    letter-spacing: -0.073em;
+  }
+  .lectura {
+    border-top: 1px solid var(--c-acento);
+    padding-top: 1.28rem;
+  }
+  .lectura strong {
+    font: 700 clamp(1.63rem, 2.6vw, 2.1rem)/1.12 var(--fuente-base);
+    letter-spacing: -0.04em;
+    color: var(--c-acento);
+    display: block;
+  }
+  .lectura p {
+    line-height: 1.4;
+    margin-top: 0.5rem;
+    min-height: 2.8em;
+  }
+  @supports selector(:has(*)) {
+    .ensayo-bucle:not(:has([name='serie'][value='0']:checked)) .s0,
+    .ensayo-bucle:not(:has([name='serie'][value='1']:checked)) .s1,
+    .ensayo-bucle:not(:has([name='serie'][value='2']:checked)) .s2,
+    .ensayo-bucle:has([name='lente'][value='0']:checked) .lectura.cara-b,
+    .ensayo-bucle:has([name='lente'][value='1']:checked) .lectura.cara-a {
+      display: none;
+    }
+    .ensayo-bucle:has([name='lente'][value='0']:checked) .papel-falso.cara-b {
+      transform: perspective(520px) rotateY(-90deg);
+      visibility: hidden;
+    }
+    .ensayo-bucle:has([name='lente'][value='1']:checked) .papel-falso.cara-a {
+      transform: perspective(520px) rotateY(90deg);
+      visibility: hidden;
+    }
+  }
+  @supports not selector(:has(*)) {
+    .ensayo-bucle .mandos,
+    .ensayo-bucle .papel-falso.cara-a {
+      display: none;
+    }
+    .resultado-bucle .secuencia + .secuencia {
+      margin-top: 2rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .papel-falso {
+      transition:
+        transform 0.16s ease-in,
+        visibility 0.16s;
+      transition-delay: calc(12ms * var(--i));
+    }
+    .ensayo-bucle:has([name='lente'][value='0']:checked) .papel-falso.cara-a,
+    .ensayo-bucle:has([name='lente'][value='1']:checked) .papel-falso.cara-b {
+      transition-delay: calc(12ms * var(--i) + 0.16s);
+      transition-timing-function: ease-out;
+    }
+  }
+  @media (max-width: 33rem) {
+    .ensayo-bucle {
+      gap: 1.26rem;
+    }
+    .ensayo-bucle fieldset + fieldset {
+      margin-top: 1rem;
+    }
+    .grupo-lentes label span {
+      font-size: 0.94rem;
+      padding: 0.46rem 0.38rem;
+    }
+    .papeles {
+      padding-block: 1.2rem 1.5rem;
+      gap: 0.65rem 0.36rem;
+    }
+    .papel-falso.cara-b {
+      border-width: 1.5px;
+    }
+    .lectura p {
+      min-height: 4.2em;
+    }
+    .descripcion-prueba {
+      min-height: 4.35em;
+    }
+  }
+  @media (max-width: 22rem) {
+    .papeles {
+      gap: 0.55rem 0.27rem;
+    }
+    .papel-falso {
+      font-size: 0.657rem;
+    }
+    .papel-falso.cara-b {
+      font-size: 0.605rem;
+    }
+    .grupo-lentes label span {
+      font-size: 0.885rem;
+    }
+    .lectura p,
+    .descripcion-prueba {
+      min-height: initial;
+    }
+  }
+  @media (max-width: 26rem) {
+    .papeles .papel-giro {
+      transform: none;
+    }
+    .papel-giro:nth-child(3n + 2) {
+      top: 0.14rem;
+    }
+    .papel-falso {
+      font-size: clamp(0.65rem, 3.01vw, 0.8rem);
+      transform: none;
+    }
+    .papel-falso.cara-b {
+      font-size: clamp(0.68rem, 3.1vw, 0.825rem);
+    }
+    .papel-falso code {
+      font-size: 1em;
+    }
+  }
+  @container ensayo (width < 18rem) {
+    .grupo-lentes {
+      flex-direction: column;
+    }
+    .grupo-lentes label {
+      flex: auto;
+    }
+    .grupo-lentes label + label {
+      margin: -1px 0 0;
+    }
+  }
+  @container papel (width < 30rem) {
+    .papel-giro {
+      aspect-ratio: 0.86;
+    }
+    .papel-falso code {
+      white-space: normal;
+      text-wrap: balance;
+    }
+  }
+  @media (forced-colors: active) {
+    .papel-falso {
+      border: 1px solid CanvasText;
+    }
+    .grupo-lentes label input:checked + span {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  .ficticio {
+    margin-top: 0.7rem;
+    max-width: 36em;
+  }
+  .fin-prueba {
+    margin-top: 1.6rem;
+  }
+</style>

@@ -5,8 +5,18 @@ hallazgo: "An independent review found 21 issues. 20 were real."
 resumen: "I built a dashboard to see which agent was waiting for my reply. Along the way I found that ten different edits looked like a loop."
 repo: "https://github.com/pablosalme/panel-agentes"
 repoPublico: true
-orden: 1
+orden: 3
 fecha: 2026-11-24
+cronica:
+  antes: "What if only the"
+  trazo: "title repeats?"
+  entrada: "My dashboard saw a loop in ten different edits. Then nine identical ones went by and it didn’t bat an eye."
+  apertura:
+    margen: "The alert"
+    titulo: "Is anyone waiting for me?"
+  cierre:
+    margen: "The dashboard"
+    titulo: "An alert doesn’t stop the agent."
 stack:
   - "Node 24 and uncompiled TypeScript"
   - "node:sqlite, no runtime dependencies"
@@ -15,8 +25,8 @@ stack:
   - "macOS LaunchAgent"
   - "tsc, Biome and node --test"
 problema:
-  - "I had several conversations open in T3 Code. To find out if an agent had asked me a question, I had to open each one in turn."
-  - "I wanted to see that at a glance. I also wanted the dashboard to flag an agent that kept making the same edit."
+  - "I’d open my T3 Code conversations one at a time to see if any agents had asked me a question. I wanted a dashboard that would tell me at a glance. While I was at it, I wanted to know if any of them had got stuck in a loop."
+  - "In the first test, all ten edits had the same title, “Changed files”. That was enough for the detector. Inside the folder were ten different files."
 papel:
   - "I defined the product and its limits: it only monitors, and only locally."
   - "I directed and prioritised every iteration."
@@ -95,8 +105,12 @@ limites:
   - "Only tested in headless Chrome, not in other browsers."
   - "Not tested with a screen reader."
   - "Not tested after a Mac restart."
-  - "There is no demo or video."
+  - "There is no demo or video of the actual dashboard. The sequences on this page are fictional."
 enlaces:
   - etiqueta: "See the three detector test cases on GitHub"
     url: "https://github.com/pablosalme/panel-agentes/blob/f3bd0536896fae4ff2538105738eebd1d08440e9/test/metrics.test.ts#L137-L148"
 ---
+
+I decided what the dashboard should show and what to review first. I set two ground rules. The dashboard could only observe, and everything stayed on my Mac.
+
+Claude Opus and Claude Fable wrote the code with the orchestrators I used at the time. I asked other models to review it independently.

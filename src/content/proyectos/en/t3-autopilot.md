@@ -5,8 +5,18 @@ hallazgo: "I burned through a plan’s quota in three minutes."
 resumen: "I wanted agents to pick a model for each task. The system had to tell the difference between running out of quota and a provider failure."
 repo: "https://github.com/pablosalme/t3-autopilot"
 repoPublico: true
-orden: 2
+orden: 7
 fecha: 2026-11-19
+cronica:
+  antes: "My quota lasted"
+  trazo: "three minutes."
+  entrada: "That’s how fast I burned through a small plan’s quota. I wanted the agent to choose the right model. First it needed to know which plan I was on."
+  apertura:
+    margen: "The choice"
+    titulo: "Is the provider down or am I out of quota?"
+  cierre:
+    margen: "The release"
+    titulo: "Did it pick the right model?"
 stack:
   - "TypeScript"
   - "MCP server over stdio (@modelcontextprotocol/sdk)"
@@ -16,8 +26,8 @@ stack:
   - "GitHub Actions on Linux, macOS and Windows"
   - "npm"
 problema:
-  - "Every time I delegated a task, I had to decide which model to use and how much reasoning effort to give it. Once I used up a plan’s small quota in three minutes."
-  - "I built an MCP server that recommended a model and a reasoning effort level based on the task and my subscriptions. I disconnected it on 23 November 2026. The code is still on GitHub and the package is on npm."
+  - "Every time I delegated a task, I had to pick a model and decide how much reasoning effort to give it. I built an MCP server to recommend both."
+  - "A provider going down was one problem. Me hitting my plan’s limit was another. Those three minutes prompted a change to the tool. It gained subscription profiles. The recommendation could now distinguish “unavailable” from “failed”."
 papel:
   - "I identified the problem: picking the model and effort level for every subtask by eye."
   - "I defined the product and what stays out of it."
@@ -75,3 +85,9 @@ enlaces:
   - etiqueta: "Release v0.2.0"
     url: "https://github.com/pablosalme/t3-autopilot/releases/tag/v0.2.0"
 ---
+
+I defined the product, directed the agents who wrote, reviewed and tested the code, and validated each release. I published it on npm and extended it to T3 Code, herdr and Orca. The test with a real model on Orca never finished.
+
+The server logged 96 real delegations between 19 and 23 November. I know how often I used it. To know how well it chose, I’d have to check the outcome of each recommendation.
+
+I disconnected it on 23 November 2026. The code is still on GitHub and the package is on npm.

@@ -1,0 +1,131 @@
+<div class="ilustracion" aria-hidden="true">
+  <svg class="brillos" viewBox="0 0 89 78" fill="none">
+    <path d="M59 60 17 51M65 39 36 13M80 29 73 4" stroke="var(--naranja)" stroke-width="8" stroke-linecap="round"></path>
+  </svg>
+  <div class="reloj">
+    <div class="pulsador"></div>
+    <div class="pulsador auxiliar"></div>
+    <div class="caja">
+      <div class="esfera">
+        <svg viewBox="0 0 200 200" stroke-linecap="round" fill="none">
+          {Array.from({ length: 60 }, (_, i) => (
+            <path
+              d={i % 5 === 0 ? 'M100 13v11' : 'M100 13v5'}
+              transform={'rotate(' + i * 6 + ' 100 100)'}
+              stroke={i === 0 ? 'var(--naranja)' : 'var(--azul)'}
+              stroke-width={i % 5 === 0 ? 4.5 : 2}
+            />
+          ))}
+        </svg>
+        <span>3<small>min</small></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ilustracion {
+    width: 100%;
+    aspect-ratio: 1.17;
+    container-type: inline-size;
+    position: relative;
+  }
+
+  .brillos {
+    position: absolute;
+    top: 14%;
+    left: 7%;
+    width: 16%;
+    transform: rotate(-9deg);
+  }
+
+  .reloj {
+    position: absolute;
+    width: 65%;
+    aspect-ratio: 1;
+    top: 16%;
+    left: 19%;
+    transform: perspective(165cqi) rotateY(-16deg) rotateX(7deg) rotateZ(9deg);
+    filter: drop-shadow(-1.6cqi 4cqi 1.9cqi #080b3529);
+  }
+
+  .pulsador {
+    position: absolute;
+    left: 43%;
+    width: 14%;
+    height: 23%;
+    top: -13%;
+    transform-origin: 50% 274%;
+    border-radius: 2cqi;
+    background: linear-gradient(90deg, #151982, #6c7eff 21%, #333db7 50%, #18178c);
+  }
+
+  .pulsador::before {
+    content: '';
+    position: absolute;
+    inset: -1cqi -3cqi 63%;
+    border-radius: 2cqi;
+    background: linear-gradient(100deg, #bd3714 1%, #ff8e5e 27%, var(--naranja) 60%, #be3314);
+    box-shadow: inset 0 0.6cqi 0.45cqi #ffc7ab, inset 0 -0.5cqi 0.45cqi #9a230d;
+  }
+
+  .auxiliar {
+    transform: rotate(44deg) translateY(-4%) scaleX(0.76);
+  }
+
+  .auxiliar::before {
+    background: linear-gradient(100deg, #0d1373 1%, #5b71ff 27%, #263bcb 60%, #101580);
+    box-shadow: inset 0 0.6cqi 0.45cqi #9db1ff, inset 0 -0.5cqi 0.45cqi #161377;
+  }
+
+  .caja,
+  .esfera {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .caja {
+    inset: 0;
+    background: linear-gradient(145deg, #91a1ff, #2d44db 23%, #192aaf 50%, #121575);
+    box-shadow:
+      inset 0.5cqi 0.7cqi 0.6cqi #b3c4ff,
+      inset -0.7cqi -0.8cqi 0.65cqi #14126c,
+      -0.7cqi 0.6cqi 0 #1d2b96,
+      -1.6cqi 1.3cqi 0 #1a2394,
+      -2.9cqi 2.4cqi 0 #151c89,
+      -3.4cqi 2.8cqi 0 #10105e;
+  }
+
+  .esfera {
+    inset: 9%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #eee1cb, #fff5dd 55%, #f5eede);
+    box-shadow:
+      0 -0.44cqi 0.6cqi #0e1367,
+      0 0.35cqi 0.4cqi #93adf9,
+      inset 0.5cqi 0.9cqi 1.4cqi #130f4566,
+      inset 0.24cqi 0.32cqi 0.1cqi #1d2468;
+  }
+
+  .esfera svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+
+  .esfera span {
+    display: grid;
+    justify-items: center;
+    font: 700 25cqi/0.85 var(--fuente-base);
+    letter-spacing: -0.055em;
+    color: var(--azul);
+    text-shadow: -0.15cqi 0.36cqi 0.2cqi #030d5859;
+  }
+
+  .esfera small {
+    margin-top: 1.1cqi;
+    font: 500 5.3cqi/1 var(--fuente-mono);
+    letter-spacing: -0.06em;
+  }
+</style>

@@ -1,15 +1,22 @@
 ---
+import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DiagramaOrquestadores from '../components/DiagramaOrquestadores.astro';
-import Evidencia from '../components/Evidencia.astro';
-import Flecha from '../components/Flecha.astro';
-import Flujo from '../components/Flujo.astro';
 import VideoAutopilot from '../components/VideoAutopilot.astro';
-import Vineta from '../components/Vineta.astro';
+import Cabecera from '../components/casos/Cabecera.astro';
+import Capitulo from '../components/casos/Capitulo.astro';
+import Carrera from '../components/casos/Carrera.astro';
+import Cuenta from '../components/casos/Cuenta.astro';
+import Detector from '../components/casos/Detector.astro';
+import Margen from '../components/casos/Margen.astro';
+import Notas from '../components/casos/Notas.astro';
+import Palabras from '../components/casos/Palabras.astro';
+import Siguiente from '../components/casos/Siguiente.astro';
+import { cronicas } from '../i18n/casos';
 import { localeActual } from '../i18n/locale';
-import { alternativasProyecto, rutaInicio, rutaProyecto } from '../i18n/rutas';
-import { textos } from '../i18n/ui';
-import { dosCifras, proyectosDe } from '../proyectos';
+import { alternativasProyecto } from '../i18n/rutas';
+import { proyectosDe } from '../proyectos';
+import '../styles/cronica.css';
 
 interface Props {
   clave: string;
@@ -17,476 +24,97 @@ interface Props {
 
 const { clave } = Astro.props;
 const locale = localeActual(Astro.currentLocale);
-const t = textos(locale).caso;
-
+const t = cronicas[locale];
 const proyectos = await proyectosDe(locale);
 const indice = proyectos.findIndex((proyecto) => proyecto.clave === clave);
 const actual = proyectos[indice];
-if (!actual) throw new Error(`No existe el proyecto «${clave}» en ${locale}.`);
+if (!actual) throw new Error('No existe el proyecto «' + clave + '» en ' + locale + '.');
 const siguiente = proyectos[(indice + 1) % proyectos.length]!;
-
 const d = actual.entrada.data;
-const hayFigura = Boolean(d.flujo || d.figura);
-// El repositorio, si es público, encabeza los enlaces del caso.
-const repo = d.repo && d.repoPublico ? d.repo : null;
-const enlaces = [...(repo ? [{ etiqueta: t.repo, url: repo }] : []), ...d.enlaces];
-
-const indiceProyectos = `${rutaInicio(locale)}#casos`;
-const fecha = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(d.fecha);
-
-// El contador solo incluye los apartados presentes en este proyecto.
-const total = dosCifras(5 + (hayFigura ? 1 : 0) + (d.fallos ? 1 : 0));
-let n = 0;
-const num = () => dosCifras(++n);
+const { Content } = await render(actual.entrada);
 ---
 
 <BaseLayout
   titulo={d.titulo}
   descripcion={d.resumen}
   textoOg={d.hallazgo}
-  imagenOg={`/og/${locale}/${clave}.png`}
+  imagenOg={'/og/' + locale + '/' + clave + '.png'}
   tipoOg="article"
   alternativas={alternativasProyecto(clave)}
   seccion="casos"
 >
-  <article class="contenedor">
-    <header class="cabecera-pagina">
-      <nav class="migas mono" aria-label={t.ruta}>
-        <a class="enlace-flecha" href={indiceProyectos}>
-          <Flecha dir="izquierda" tam={16} />
-          {t.volver}
-        </a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">
-          <span class="visualmente-oculto">{t.caso} {indice + 1} {t.de} {proyectos.length}. </span>
-          {d.titulo}
-        </span>
-      </nav>
-      <h1 class="titular">{d.hallazgo}</h1>
-      <div class="metadatos mono">
-        <time datetime={d.fecha.toISOString().slice(0, 10)}>{fecha}</time>
-        {
-          repo && (
-            <a class="enlace-flecha" href={repo} rel="noopener noreferrer">
-              {t.codigo}
-              <Flecha dir="fuera" tam={16} />
-            </a>
-          )
-        }
-      </div>
-      <p class="entrada">{d.resumen}</p>
-    </header>
+  <article class="cronica">
+    <Cabecera proyecto={actual} locale={locale} />
 
-    <section class="bloque" aria-labelledby="s-problema">
-      <h2 id="s-problema">
-        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
-        {t.problema}
-      </h2>
-      <div class="bloque-cuerpo prosa">
-        {d.problema.map((parrafo) => <p>{parrafo}</p>)}
-      </div>
-    </section>
+    <Capitulo id="s-problema" {...d.cronica.apertura}>
+      {d.problema.map((parrafo) => (
+        <p>{parrafo.split('**').map((texto, i) => i % 2 ? <strong>{texto}</strong> : texto)}</p>
+      ))}
+      {clave === 'suscripciones-ia' && <Cuenta datos={d} locale={locale} />}
+      {clave === 'editor-video' && <Palabras locale={locale} />}
+      <aside class="margen-dato" slot="nota">
+        <Margen proyecto={actual} locale={locale} />
+      </aside>
 
-    <section class="bloque" aria-labelledby="s-papel">
-      <h2 id="s-papel">
-        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
-        {t.papel}
-      </h2>
-      <div class="bloque-cuerpo">
-        <ul class="papel" role="list">
-          {
-            d.papel.map((accion) => (
-              <li>
-                <svg class="tic" viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
-                  <path d="M2 7.5l3.5 3.5L12 3" pathLength="1" />
-                </svg>
-                {accion}
-              </li>
-            ))
-          }
-        </ul>
-        <p class="autoria">{d.autoria}</p>
-      </div>
-    </section>
-
-    {
-      hayFigura && (
-        <section class="bloque bloque-ancho" aria-labelledby="s-funciona">
-          <h2 id="s-funciona">
-            <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
-            {d.figura ? t.comoFuncionaba : t.comoFunciona}
-          </h2>
-          <div class="bloque-cuerpo">
-            {d.flujo && <Flujo pasos={d.flujo.pasos} pie={d.flujo.pie} />}
+      <Fragment slot="ampliacion">
+        {d.figura && (
+          <div class="ilustracion" id="s-funciona">
             {d.figura === 'orquestadores' && <DiagramaOrquestadores locale={locale} />}
             {d.figura === 'autopilot' && <VideoAutopilot locale={locale} />}
           </div>
-        </section>
-      )
-    }
+        )}
+      </Fragment>
+    </Capitulo>
 
-    <section class="bloque" aria-labelledby="s-decisiones">
-      <h2 id="s-decisiones">
-        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
-        {t.decisiones}
-      </h2>
-      <div class="bloque-cuerpo">
-        <ol class="decisiones" role="list">
-          {
-            d.decisiones.map(({ titulo, texto }, i) => (
-              <li>
-                <span class="mono decision-num" aria-hidden="true">
-                  {dosCifras(i + 1)}
-                </span>
-                <div>
-                  <h3>{titulo}</h3>
-                  <p>{texto}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-    </section>
+    {clave === 'panel-agentes' && <Detector locale={locale} />}
 
     {
-      d.fallos && (
-        <section class="bloque" aria-labelledby="s-fallos">
-          <h2 id="s-fallos">
-            <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
-            {t.fallos}
-          </h2>
-          <div class="bloque-cuerpo">
-            {d.fallos.intro && <p class="prosa suave">{d.fallos.intro}</p>}
-            <ol class="decisiones" role="list">
-              {d.fallos.lista.map(({ titulo, texto, deteccion, cambio }, i) => (
-                <li>
-                  <span class="mono decision-num" aria-hidden="true">
-                    {dosCifras(i + 1)}
-                  </span>
-                  <div>
-                    <h3>{titulo}</h3>
-                    <p>{texto}</p>
-                    {(deteccion || cambio) && (
-                      <dl class="fallo-datos">
-                        {deteccion && (
-                          <div>
-                            <dt class="rotulo">{t.deteccion}</dt>
-                            <dd>{deteccion}</dd>
-                          </div>
-                        )}
-                        {cambio && (
-                          <div>
-                            <dt class="rotulo">{t.cambio}</dt>
-                            <dd>{cambio}</dd>
-                          </div>
-                        )}
-                      </dl>
-                    )}
+      clave === 'suscripciones-ia' ? (
+        <Carrera locale={locale} datos={d}>
+          <Content />
+        </Carrera>
+      ) : (
+        <Capitulo id="cierre" {...d.cronica.cierre}>
+          <Content />
+          <Fragment slot="nota">
+            {clave === 'panel-agentes' && (
+              <aside class="margen-dato">
+                <figure>
+                  <div class="muestrario" aria-hidden="true">
+                    {Array.from({ length: 21 }, () => <i />)}
                   </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+                  <figcaption><strong class="grande">{t.panel.revision}</strong>{t.panel.pie}</figcaption>
+                </figure>
+              </aside>
+            )}
+            {clave === 'orquestadores' && (
+              <aside class="margen-dato">
+                <p class="mono">{t.enDiciembre}</p>
+                <p><strong class="grande">{t.reglas.cifra}</strong>{t.reglas.nota}</p>
+              </aside>
+            )}
+            {clave === 't3-autopilot' && (
+              <aside class="margen-dato">
+                <p class="mono">{t.autopilot.cifra}</p>
+                <p>{t.autopilot.pie}</p>
+              </aside>
+            )}
+          </Fragment>
+          <Fragment slot="ampliacion">
+            {(d.flujo || d.figura) && <Notas locale={locale} datos={d} />}
+          </Fragment>
+        </Capitulo>
       )
     }
 
-    <section class="bloque bloque-ancho" aria-labelledby="s-evidencia">
-      <h2 id="s-evidencia">
-        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
-        {t.evidencia}
-      </h2>
-      <div class="bloque-cuerpo">
-        {
-          d.evidencia.fecha && (
-            <p class="rotulo fecha-medicion">
-              {t.medidoEl} <time datetime={d.evidencia.fecha}>{d.evidencia.fecha}</time>
-            </p>
-          )
-        }
-        {d.evidencia.intro && <p class="prosa suave">{d.evidencia.intro}</p>}
-        <Evidencia locale={locale} lista={d.evidencia.lista} />
-      </div>
-    </section>
-
-    <section class="bloque" aria-labelledby="s-limites">
-      <h2 id="s-limites">
-        <span class="cuenta mono" aria-hidden="true">{num()} / {total}</span>
-        {t.limites}
-      </h2>
-      <div class="bloque-cuerpo">
-        <p class="suave">{t.limitesIntro}</p>
-        <ul class="limites" role="list">
-          {d.limites.map((limite) => <li>{limite}</li>)}
-        </ul>
-      </div>
-    </section>
-
-    <aside class="bloque ficha" aria-labelledby="s-ficha">
-      <h2 id="s-ficha">{t.ficha}</h2>
-      <p>{d.subtitulo}</p>
-      <div class="vineta"><Vineta clave={clave} locale={locale} /></div>
-      <dl class="ficha-datos">
-        <div>
-          <dt class="rotulo">{t.stack}</dt>
-          <dd>
-            <ul class="ficha-lista" role="list">
-              {d.stack.map((pieza) => <li>{pieza}</li>)}
-            </ul>
-          </dd>
-        </div>
-        <div>
-          <dt class="rotulo">{t.enlaces}</dt>
-          <dd>
-            {
-              enlaces.length > 0 ? (
-                <ul class="ficha-lista" role="list">
-                  {enlaces.map(({ etiqueta, url }) => (
-                    <li>
-                      <a class="enlace-flecha" href={url} rel="noopener noreferrer">
-                        {etiqueta}
-                        <Flecha dir="fuera" tam={13} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span class="suave">{t.sinEnlaces}</span>
-              )
-            }
-          </dd>
-        </div>
-      </dl>
-    </aside>
-
-    <nav class="bloque siguiente" aria-label={t.otrosCasos}>
-      <a class="otro" href={rutaProyecto(siguiente.clave, locale)}>
-        <span class="mono">{t.siguiente} · {siguiente.entrada.data.titulo}</span>
-        <span class="hallazgo">{siguiente.entrada.data.hallazgo}</span>
-        <Flecha tam={26} />
-      </a>
-      <a class="boton" href={indiceProyectos}>
-        <Flecha dir="izquierda" tam={18} />
-        {t.volverIndice}
-      </a>
-    </nav>
+    <Siguiente proyecto={siguiente} locale={locale} />
   </article>
 </BaseLayout>
 
 <style>
-  .migas,
-  .metadatos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.2rem 0.7rem;
-    color: var(--c-acento);
-  }
-
-  .metadatos {
-    color: var(--c-suave);
-    column-gap: var(--esp-4);
-  }
-
-  .migas a:is(:hover, :focus-visible) :global(svg) {
-    transform: translateX(-3px);
-  }
-
-  .papel,
-  .limites,
-  .decisiones,
-  .ficha-lista {
-    padding: 0;
-    list-style: none;
-  }
-
-  .papel,
-  .limites {
-    display: grid;
-    gap: 0.65em;
-  }
-
-  .papel li,
-  .limites li {
-    position: relative;
-    padding-left: 1.4em;
-  }
-
-  .papel .tic {
-    position: absolute;
-    top: 0.52em;
-    left: 0;
-    fill: none;
-    stroke: var(--c-acento);
-    stroke-linecap: round;
-    stroke-width: 2;
-  }
-
-  .limites li::before {
-    content: '';
-    position: absolute;
-    top: 0.78em;
-    left: 0;
-    width: 0.65em;
-    height: 2px;
-    background: var(--c-acento);
-  }
-
-  .autoria {
-    padding-left: 1.3em;
-    border-left: 2px solid var(--c-acento);
-    font-style: italic;
-  }
-
-  .decisiones li {
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    gap: 0.1rem;
-  }
-
-  .decisiones li + li {
-    margin-top: var(--esp-4);
-    padding-top: var(--esp-4);
-    border-top: 1px solid var(--c-linea);
-  }
-
-  .decision-num {
-    padding-top: 0.22rem;
-    color: var(--c-acento);
-  }
-
-  .decisiones h3 {
-    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
-  }
-
-  .decisiones p {
-    margin-top: var(--esp-2);
-  }
-
-  .fallo-datos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--esp-3);
-    margin-top: var(--esp-3);
-    font-size: var(--t-s);
-    line-height: 1.5;
-  }
-
-  .fallo-datos > div {
-    flex: 1 1 15rem;
-    padding-left: var(--esp-3);
-    border-left: 1px solid var(--c-acento);
-  }
-
-  .fallo-datos dt,
-  .ficha-datos dt {
-    margin-bottom: var(--esp-2);
-    color: var(--c-acento);
-  }
-
-  .fecha-medicion {
-    max-width: calc(33 * var(--t-m));
-    margin-inline: auto;
-  }
-
-  .ficha {
-    display: grid;
-    align-items: start;
-    border-top: 1px solid var(--c-linea);
-    padding-top: var(--esp-5);
-  }
-
-  .ficha-datos {
-    margin-top: var(--esp-4);
-    font-size: var(--t-s);
-    line-height: 1.5;
-  }
-
-  .ficha-datos > div + div {
-    margin-top: var(--esp-4);
-  }
-
-  .ficha-lista {
-    display: grid;
-    gap: var(--esp-1);
-  }
-
-  .ficha-lista .enlace-flecha {
-    min-height: 2.25rem;
-  }
-
-  .vineta {
-    max-width: 16rem;
-    width: 100%;
-    margin-top: var(--esp-4);
-  }
-
-  .siguiente {
-    display: grid;
-    gap: var(--esp-5);
-    justify-items: center;
-    padding-top: var(--esp-5);
-    border-top: 1px solid var(--c-acento);
-  }
-
-  .otro {
-    display: grid;
-    width: 100%;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--esp-3);
-    text-decoration: none;
-  }
-
-  .otro .mono {
-    grid-column: 1 / -1;
-    color: var(--c-suave);
-  }
-
-  .hallazgo {
-    font: 700 clamp(1.5rem, 2.4vw, 2.08rem)/1.08 var(--fuente-base);
-    letter-spacing: -0.038em;
-    text-wrap: balance;
-  }
-
-  .otro:is(:hover, :focus-visible) .hallazgo {
-    text-decoration: underline;
-    text-decoration-thickness: 0.075em;
-    text-underline-offset: 0.12em;
-  }
-
-  @container pagina (min-width: 42rem) {
-    .ficha {
-      grid-template-columns: minmax(0, 1fr) 15rem;
-      column-gap: var(--esp-5);
-    }
-
-    .vineta {
-      grid-area: 1 / 2 / 4 / 3;
-      margin-top: 0;
-    }
-  }
-
-  @container pagina (max-width: 41.99rem) {
-    .metadatos {
-      column-gap: 0.85rem;
-      font-size: 0.78rem;
-    }
-
-    .decisiones li {
-      grid-template-columns: 1.75rem minmax(0, 1fr);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .otro :global(svg) {
-      transition: transform var(--dur-2) var(--curva);
-    }
-
-    .otro:is(:hover, :focus-visible) :global(svg) {
-      transform: translateX(4px);
-    }
+  .ilustracion {
+    grid-column: 2 / -1;
+    max-width: 55rem;
+    margin-top: 2.25rem;
   }
 </style>

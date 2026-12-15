@@ -3,8 +3,18 @@ titulo: "Sistema de orquestadores y Supervisor"
 subtitulo: "Un agente coordinador por proyecto y una auditoría diaria"
 hallazgo: "Una regla prohibía un modo de razonamiento caro y, al nombrarlo, lo activaba."
 resumen: "Tenía un orquestador de IA por proyecto, un fichero de reglas y un Supervisor que auditaba a diario. Solo me llegaba lo que me tocaba decidir."
-orden: 3
+orden: 6
 fecha: 2026-11-16
+cronica:
+  antes: "Lo prohibí."
+  trazo: "Se activó."
+  entrada: "Puse una regla para que los agentes evitaran un modo de razonamiento caro. Bastaba con leer su nombre para activarlo. Y lo había puesto en la regla."
+  apertura:
+    margen: "Las reglas"
+    titulo: "El fallo estaba en la instrucción."
+  cierre:
+    margen: "La retirada"
+    titulo: "Volví a delegar directamente."
 stack:
   - "T3 Code con herramientas MCP: delegate_task, t3_thread_send, t3_thread_list y t3_pending_request"
   - "Opus 5.5 por defecto"
@@ -16,7 +26,8 @@ stack:
   - "Supervisor con panel y auditoría diaria programada"
 problema:
   - "Acababa haciendo de mensajero entre agentes. Con tantas conversaciones abiertas, al empezar una sesión nueva ya tocaba volver a explicar lo que habíamos decidido en la anterior."
-  - "Probé a poner un coordinador por proyecto y un Supervisor que los revisara a diario. El 12 de diciembre de 2026 retiré ese sistema. Sigo delegando tareas, ahora directamente."
+  - "Diseñé un sistema con un coordinador por proyecto y un Supervisor que los revisaba a diario. Yo decidía las reglas, qué modelo hacía cada trabajo y qué proyectos entraban o salían."
+  - "El Supervisor detectó la palabra que activaba el modo caro. Se reescribió la regla y se limpiaron doce ficheros ese mismo día. La siguiente búsqueda dio cero coincidencias."
 papel:
   - "Diseñé el sistema y sus reglas."
   - "Tomé las decisiones que cambiaban el resultado, desde qué modelo hacía cada trabajo hasta qué proyectos entraban o salían del sistema."
@@ -66,7 +77,7 @@ evidencia:
       etiqueta: "lecciones registradas"
       nota: "121 de ellas confirmadas."
       mide: "Errores detectados y escritos para no repetirlos."
-      noMide: "Que no se repitieran. El tercer fallo de arriba fue una reincidencia."
+      noMide: "Que no se repitieran. Un orquestador volvió a saltarse la lectura de su estado al empezar el turno."
     - valor: "13"
       etiqueta: "días auditados"
       nota: "Del 2026-11-20 al 2026-12-05, de 21 días en marcha (desde el 2026-11-16)."
@@ -84,4 +95,12 @@ limites:
 enlaces:
   - etiqueta: "Leer por qué retiré los orquestadores"
     url: "https://x.com/pabsalme/status/2131864169008034074"
+  - etiqueta: "Lo que aprendí al delegar directamente"
+    url: "https://x.com/pabsalme/status/2132176621146657244"
 ---
+
+El 6 de diciembre tenía trece orquestadores y un Supervisor. Una petición de una sola línea tardó 220,6 s. Hubo 24 llamadas, 11 del coordinador y 13 del agente que hizo el trabajo.
+
+El 12 de diciembre retiré el sistema. Ese día probé a pedir el trabajo directamente. Fueron 164,0 s y 12 llamadas. Tengo una sola observación de cada tipo. Los historiales eran distintos y en una prueba hubo una búsqueda lenta. Con esos datos no puedo atribuirle la diferencia al coordinador ni calcular un ahorro diario.
+
+Sigo delegando. Ahora hablo directamente con el agente que va a hacer el trabajo.
