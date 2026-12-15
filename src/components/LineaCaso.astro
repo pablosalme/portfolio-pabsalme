@@ -565,7 +565,7 @@ const carrera = clave === 'suscripciones-ia';
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .linea:has(.caso:is(:hover, :focus-visible)) .leer :global(svg) {
+    .linea:has(.caso:hover, .caso:focus-visible) .leer :global(svg) {
       transform: translateX(3px);
     }
 
@@ -574,15 +574,15 @@ const carrera = clave === 'suscripciones-ia';
       transition: transform 220ms var(--curva);
     }
 
-    .linea:has(.caso:is(:hover, :focus-visible)) .fotogramas img:first-child {
+    .linea:has(.caso:hover, .caso:focus-visible) .fotogramas img:first-child {
       transform: rotate(-9deg) translateX(-6%);
     }
 
-    .linea:has(.caso:is(:hover, :focus-visible)) .fotogramas img:last-child {
+    .linea:has(.caso:hover, .caso:focus-visible) .fotogramas img:last-child {
       transform: rotate(10deg) translateX(5%);
     }
 
-    .linea:has(.caso:is(:hover, :focus-visible)) .lector {
+    .linea:has(.caso:hover, .caso:focus-visible) .lector {
       transform: rotate(-1deg);
     }
   }
